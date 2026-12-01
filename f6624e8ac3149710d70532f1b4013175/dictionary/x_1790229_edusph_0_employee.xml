@@ -22,7 +22,7 @@
         <index name="index4">
             <element name="reports_to"/>
         </index>
-        <index name="index4">
+        <index name="index5">
             <element name="user"/>
         </index>
     </element>

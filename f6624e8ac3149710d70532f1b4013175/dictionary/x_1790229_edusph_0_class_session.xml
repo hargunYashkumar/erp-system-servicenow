@@ -13,6 +13,7 @@
             </choice>
         </element>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Room" mandatory="true" max_length="32" name="room" reference="x_1790229_edusph_0_room" reference_qual="javascript: new CollegeReferenceQualifier().getRoomsForCurrentCollege()" type="reference" use_reference_qualifier="advanced"/>
+        <element label="College" max_length="32" name="college" reference="x_1790229_edusph_0_college" reference_qual="javascript: new CollegeReferenceQualifier().getLoggedInCollege()" type="reference" use_reference_qualifier="advanced"/>
         <element label="Date" mandatory="true" max_length="40" name="date" type="glide_date"/>
         <element attributes="edge_encryption_enabled=true" choice="1" label="Type" mandatory="true" max_length="40" name="type" type="choice">
             <choice>
@@ -23,6 +24,9 @@
                 <element inactive_on_update="false" label="Tutorial" sequence="2" value="Tutorial"/>
             </choice>
         </element>
+        <index name="index">
+            <element name="college"/>
+        </index>
         <index name="index2">
             <element name="faculty"/>
         </index>
