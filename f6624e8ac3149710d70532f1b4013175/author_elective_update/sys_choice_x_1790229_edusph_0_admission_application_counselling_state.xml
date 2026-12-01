@@ -1,0 +1,171 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_choice action="INSERT_OR_UPDATE" field="counselling_state" table="x_1790229_edusph_0_admission_application" version="3">
+        <sys_choice_set action="INSERT_OR_UPDATE">
+            <element>counselling_state</element>
+            <name>x_1790229_edusph_0_admission_application</name>
+            <sys_class_name>sys_choice_set</sys_class_name>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:47:25</sys_created_on>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>counselling_state</sys_name>
+            <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+            <sys_update_name>sys_choice_x_1790229_edusph_0_admission_application_counselling_state</sys_update_name>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:47:25</sys_updated_on>
+        </sys_choice_set>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>counselling_state</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Not Started</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_admission_application</name>
+            <sequence>0</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:47:25</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:47:25</sys_updated_on>
+            <value>Not Started</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>counselling_state</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>In Progress</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_admission_application</name>
+            <sequence>1</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:47:25</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:47:25</sys_updated_on>
+            <value>In Progress</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>counselling_state</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Seat Allotted</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_admission_application</name>
+            <sequence>2</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:47:25</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:47:25</sys_updated_on>
+            <value>Seat Allotted</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>counselling_state</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>No Seat Allotted</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_admission_application</name>
+            <sequence>3</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:47:25</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:47:25</sys_updated_on>
+            <value>No Seat Allotted</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>counselling_state</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Action Required</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_admission_application</name>
+            <sequence>4</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:47:25</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:47:25</sys_updated_on>
+            <value>Action Required</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>counselling_state</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Seat Accepted</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_admission_application</name>
+            <sequence>5</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:47:25</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:47:25</sys_updated_on>
+            <value>Seat Accepted</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>counselling_state</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Seat Rejected</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_admission_application</name>
+            <sequence>6</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:47:25</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:47:25</sys_updated_on>
+            <value>Seat Rejected</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>counselling_state</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Withdrawn</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_admission_application</name>
+            <sequence>7</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:47:25</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:47:25</sys_updated_on>
+            <value>Withdrawn</value>
+        </sys_choice>
+    </sys_choice>
+</record_update>

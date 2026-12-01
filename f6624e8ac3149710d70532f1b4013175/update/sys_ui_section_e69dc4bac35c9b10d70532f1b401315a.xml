@@ -3,140 +3,140 @@
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>app_no</element>
             <position>0</position>
-            <sys_created_by>Developer-Hemendra</sys_created_by>
-            <sys_created_on>2026-11-11 07:16:34</sys_created_on>
-            <sys_id>a4e5aea4c3609310d70532f1b40131a3</sys_id>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:45:48</sys_created_on>
+            <sys_id>60e20563c360d750d70532f1b401314c</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="Admission Application Basic Details" display_value="Admission Application Basic Details" name="x_1790229_edusph_0_admission_application" sys_domain="global" view="Default view">e69dc4bac35c9b10d70532f1b401315a</sys_ui_section>
-            <sys_updated_by>Developer-Hemendra</sys_updated_by>
-            <sys_updated_on>2026-11-11 07:16:34</sys_updated_on>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:45:48</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>college</element>
             <position>1</position>
-            <sys_created_by>Developer-Hemendra</sys_created_by>
-            <sys_created_on>2026-11-11 07:16:34</sys_created_on>
-            <sys_id>24e5aea4c3609310d70532f1b40131a4</sys_id>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:45:48</sys_created_on>
+            <sys_id>ece20563c360d750d70532f1b401314c</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="Admission Application Basic Details" display_value="Admission Application Basic Details" name="x_1790229_edusph_0_admission_application" sys_domain="global" view="Default view">e69dc4bac35c9b10d70532f1b401315a</sys_ui_section>
-            <sys_updated_by>Developer-Hemendra</sys_updated_by>
-            <sys_updated_on>2026-11-11 07:16:34</sys_updated_on>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:45:48</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>category</element>
             <position>2</position>
-            <sys_created_by>Developer-Hemendra</sys_created_by>
-            <sys_created_on>2026-11-11 07:16:34</sys_created_on>
-            <sys_id>a0e5aea4c3609310d70532f1b40131a5</sys_id>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:45:48</sys_created_on>
+            <sys_id>6ce20563c360d750d70532f1b401314d</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="Admission Application Basic Details" display_value="Admission Application Basic Details" name="x_1790229_edusph_0_admission_application" sys_domain="global" view="Default view">e69dc4bac35c9b10d70532f1b401315a</sys_ui_section>
-            <sys_updated_by>Developer-Hemendra</sys_updated_by>
-            <sys_updated_on>2026-11-11 07:16:34</sys_updated_on>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:45:48</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>email</element>
             <position>3</position>
-            <sys_created_by>Developer-Hemendra</sys_created_by>
-            <sys_created_on>2026-11-11 07:16:34</sys_created_on>
-            <sys_id>20e5aea4c3609310d70532f1b40131a6</sys_id>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:45:48</sys_created_on>
+            <sys_id>e8e20563c360d750d70532f1b401314e</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="Admission Application Basic Details" display_value="Admission Application Basic Details" name="x_1790229_edusph_0_admission_application" sys_domain="global" view="Default view">e69dc4bac35c9b10d70532f1b401315a</sys_ui_section>
-            <sys_updated_by>Developer-Hemendra</sys_updated_by>
-            <sys_updated_on>2026-11-11 07:16:34</sys_updated_on>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:45:48</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>date_of_birth</element>
             <position>4</position>
-            <sys_created_by>Developer-Hemendra</sys_created_by>
-            <sys_created_on>2026-11-11 07:16:34</sys_created_on>
-            <sys_id>ace5aea4c3609310d70532f1b40131a6</sys_id>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:45:48</sys_created_on>
+            <sys_id>68e20563c360d750d70532f1b401314f</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="Admission Application Basic Details" display_value="Admission Application Basic Details" name="x_1790229_edusph_0_admission_application" sys_domain="global" view="Default view">e69dc4bac35c9b10d70532f1b401315a</sys_ui_section>
-            <sys_updated_by>Developer-Hemendra</sys_updated_by>
-            <sys_updated_on>2026-11-11 07:16:34</sys_updated_on>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:45:48</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>.split</element>
             <position>5</position>
-            <sys_created_by>Developer-Hemendra</sys_created_by>
-            <sys_created_on>2026-11-11 07:16:34</sys_created_on>
-            <sys_id>2ce5aea4c3609310d70532f1b40131a7</sys_id>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:45:48</sys_created_on>
+            <sys_id>e4e20563c360d750d70532f1b4013150</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="Admission Application Basic Details" display_value="Admission Application Basic Details" name="x_1790229_edusph_0_admission_application" sys_domain="global" view="Default view">e69dc4bac35c9b10d70532f1b401315a</sys_ui_section>
-            <sys_updated_by>Developer-Hemendra</sys_updated_by>
-            <sys_updated_on>2026-11-11 07:16:34</sys_updated_on>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:45:48</sys_updated_on>
             <sys_user/>
             <type>.split</type>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>name</element>
             <position>6</position>
-            <sys_created_by>Developer-Hemendra</sys_created_by>
-            <sys_created_on>2026-11-11 07:16:34</sys_created_on>
-            <sys_id>a8e5aea4c3609310d70532f1b40131a8</sys_id>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:45:48</sys_created_on>
+            <sys_id>64e20563c360d750d70532f1b4013151</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="Admission Application Basic Details" display_value="Admission Application Basic Details" name="x_1790229_edusph_0_admission_application" sys_domain="global" view="Default view">e69dc4bac35c9b10d70532f1b401315a</sys_ui_section>
-            <sys_updated_by>Developer-Hemendra</sys_updated_by>
-            <sys_updated_on>2026-11-11 07:16:34</sys_updated_on>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:45:48</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>program</element>
             <position>7</position>
-            <sys_created_by>Developer-Hemendra</sys_created_by>
-            <sys_created_on>2026-11-11 07:16:34</sys_created_on>
-            <sys_id>28e5aea4c3609310d70532f1b40131a9</sys_id>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:45:48</sys_created_on>
+            <sys_id>e0e20563c360d750d70532f1b4013152</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="Admission Application Basic Details" display_value="Admission Application Basic Details" name="x_1790229_edusph_0_admission_application" sys_domain="global" view="Default view">e69dc4bac35c9b10d70532f1b401315a</sys_ui_section>
-            <sys_updated_by>Developer-Hemendra</sys_updated_by>
-            <sys_updated_on>2026-11-11 07:16:34</sys_updated_on>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:45:48</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>status</element>
             <position>8</position>
-            <sys_created_by>Developer-Hemendra</sys_created_by>
-            <sys_created_on>2026-11-11 07:16:34</sys_created_on>
-            <sys_id>a4e5aea4c3609310d70532f1b40131aa</sys_id>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:45:48</sys_created_on>
+            <sys_id>60e20563c360d750d70532f1b4013153</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="Admission Application Basic Details" display_value="Admission Application Basic Details" name="x_1790229_edusph_0_admission_application" sys_domain="global" view="Default view">e69dc4bac35c9b10d70532f1b401315a</sys_ui_section>
-            <sys_updated_by>Developer-Hemendra</sys_updated_by>
-            <sys_updated_on>2026-11-11 07:16:34</sys_updated_on>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:45:48</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
         <sys_ui_element action="INSERT_OR_UPDATE">
             <element>mobile</element>
             <position>9</position>
-            <sys_created_by>Developer-Hemendra</sys_created_by>
-            <sys_created_on>2026-11-11 07:16:34</sys_created_on>
-            <sys_id>24e5aea4c3609310d70532f1b40131ab</sys_id>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-11-20 07:45:48</sys_created_on>
+            <sys_id>ece20563c360d750d70532f1b4013153</sys_id>
             <sys_mod_count>0</sys_mod_count>
             <sys_ui_formatter/>
             <sys_ui_section caption="Admission Application Basic Details" display_value="Admission Application Basic Details" name="x_1790229_edusph_0_admission_application" sys_domain="global" view="Default view">e69dc4bac35c9b10d70532f1b401315a</sys_ui_section>
-            <sys_updated_by>Developer-Hemendra</sys_updated_by>
-            <sys_updated_on>2026-11-11 07:16:34</sys_updated_on>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-11-20 07:45:48</sys_updated_on>
             <sys_user/>
             <type/>
         </sys_ui_element>
