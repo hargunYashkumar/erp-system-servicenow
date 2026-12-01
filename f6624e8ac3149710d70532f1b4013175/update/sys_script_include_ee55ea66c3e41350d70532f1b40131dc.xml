@@ -15,129 +15,398 @@ ERPSecurityUtils.prototype = {
         this.session = gs.getSession();
         this.userId = gs.getUserID();
         this.userName = gs.getUserName();
+        this.cachePrefix = 'erp_' + this.userId + '_';
+    },
+
+    _val: function(v) {
+        return (v !== null && v !== undefined) ? ('' + v) : '';
     },
 
     /**
      * University-level leadership has cross-college access
      */
     isUniversityLeadership: function() {
-        return gs.hasRole('x_erp.head_dean') || 
-               gs.hasRole('x_erp.dean') || 
-               gs.hasRole('x_erp.university_office') ||
-               gs.hasRole('admin') ||
-               gs.hasRole('x_1790229_edusph_0.admin');
+        if (this.leadership === undefined) {
+            this.leadership = gs.hasRole('x_erp.head_dean') ||
+                              gs.hasRole('x_erp.dean') ||
+                              gs.hasRole('x_erp.university_office') ||
+                              gs.hasRole('x_1790229_edusph_0.admin') ||
+                              gs.hasRole('admin');
+        }
+        return this.leadership;
     },
 
     /**
-     * Resolves and caches the user's assigned college sys_id
+     * Checks if user holds any non-student/non-applicant staff role
      */
-    getUserCollege: function() {
-        if (this.isUniversityLeadership()) {
-            return null; // Cross-college view
+    hasAnyStaffRole: function() {
+        return this.isUniversityLeadership() ||
+               gs.hasRole('x_erp.director') || gs.hasRole('x_erp.principal') ||
+               gs.hasRole('x_erp.college_admin') || gs.hasRole('x_erp.hod') ||
+               gs.hasRole('x_erp.faculty') || gs.hasRole('x_erp.batch_coordinator') ||
+               gs.hasRole('x_erp.exam_head') || gs.hasRole('x_erp.tnp_head') ||
+               gs.hasRole('x_erp.hr') || gs.hasRole('x_erp.accounts') ||
+               gs.hasRole('x_erp.finance') || gs.hasRole('x_erp.scholarship_comm') ||
+               gs.hasRole('x_erp.stock_manager') || gs.hasRole('x_erp.staff_manager') ||
+               gs.hasRole('x_erp.event_head') || gs.hasRole('x_erp.event_operator') ||
+               gs.hasRole('x_erp.help_desk_agent');
+    },
+
+    isPureStudent: function() {
+        return gs.hasRole('x_erp.student') && !this.hasAnyStaffRole();
+    },
+
+    isPureApplicant: function() {
+        return gs.hasRole('x_erp.applicant') && !this.hasAnyStaffRole();
+    },
+
+    isPureFaculty: function() {
+        return gs.hasRole('x_erp.faculty') && !this.isUniversityLeadership() &&
+               !gs.hasRole('x_erp.hod') && !gs.hasRole('x_erp.principal') &&
+               !gs.hasRole('x_erp.director') && !gs.hasRole('x_erp.college_admin');
+    },
+
+    /**
+     * Loads employee AND student data once per user and caches it
+     */
+    loadUserProfile: function() {
+        if (this.session.getClientData(this.cachePrefix + 'loaded') === 'true') {
+            return;
         }
 
-        var cached = this.session.getClientData('erp_user_college');
-        if (cached) {
-            return cached;
-        }
+        var collegeId = '';
 
-        // Check Employee record
         var empGR = new GlideRecord('x_1790229_edusph_0_employee');
         empGR.addQuery('user', this.userId);
         empGR.addQuery('active', true);
         empGR.query();
         if (empGR.next()) {
-            var cId = empGR.getValue('college');
-            this.session.putClientData('erp_user_college', cId);
-            this.session.putClientData('erp_user_type', 'employee');
-            this.session.putClientData('erp_employee_id', empGR.getUniqueValue());
-            this.session.putClientData('erp_department_id', empGR.getValue('department'));
-            return cId;
+            collegeId = empGR.getValue('college') || '';
+            this.session.putClientData(this.cachePrefix + 'user_type', 'employee');
+            this.session.putClientData(this.cachePrefix + 'employee_id', empGR.getUniqueValue() || '');
+            this.session.putClientData(this.cachePrefix + 'department_id', empGR.getValue('department') || '');
         }
 
-        // Check Student record
         var stuGR = new GlideRecord('x_1790229_edusph_0_student');
         stuGR.addQuery('user', this.userId);
         stuGR.query();
         if (stuGR.next()) {
-            var cIdStu = stuGR.getValue('college');
-            this.session.putClientData('erp_user_college', cIdStu);
-            this.session.putClientData('erp_user_type', 'student');
-            this.session.putClientData('erp_student_id', stuGR.getUniqueValue());
-            this.session.putClientData('erp_section_id', stuGR.getValue('section'));
-            return cIdStu;
+            if (!collegeId) {
+                collegeId = stuGR.getValue('college') || '';
+                this.session.putClientData(this.cachePrefix + 'user_type', 'student');
+            }
+            this.session.putClientData(this.cachePrefix + 'student_id', stuGR.getUniqueValue() || '');
+            this.session.putClientData(this.cachePrefix + 'section_id', stuGR.getValue('section') || '');
+            this.session.putClientData(this.cachePrefix + 'lab_batch_id', stuGR.getValue('lab_batch') || '');
         }
 
-        return '';
+        this.session.putClientData(this.cachePrefix + 'college', collegeId);
+        this.session.putClientData(this.cachePrefix + 'loaded', 'true');
     },
 
-    /**
-     * Validates row-level college scoping
-     * Safely allows form initialization on new records
-     */
+    getUserCollege: function() {
+        if (this.isUniversityLeadership()) {
+            return null;
+        }
+        this.loadUserProfile();
+        return this.session.getClientData(this.cachePrefix + 'college') || '';
+    },
+
+    getStudentId: function() {
+        this.loadUserProfile();
+        return this.session.getClientData(this.cachePrefix + 'student_id') || '';
+    },
+
+    getStudentSection: function() {
+        this.loadUserProfile();
+        return this.session.getClientData(this.cachePrefix + 'section_id') || '';
+    },
+
+    getEmployeeId: function() {
+        this.loadUserProfile();
+        return this.session.getClientData(this.cachePrefix + 'employee_id') || '';
+    },
+
+    _isNewRec: function(record) {
+        if (record && typeof record === 'object' && record.isNewRecord && record.isNewRecord()) {
+            return true;
+        }
+        if (typeof current !== 'undefined' && current && typeof current.isNewRecord === 'function' && current.isNewRecord()) {
+            return true;
+        }
+        return false;
+    },
+
     canAccessCollege: function(recordCollegeId, record) {
         if (this.isUniversityLeadership()) {
             return true;
-        }
-        // Allow uninserted/new record form canvas rendering
-        if (record && record.isNewRecord && record.isNewRecord()) {
-            return true;
-        }
-        if (!recordCollegeId) {
-            return true; // Allow blank new form rendering until college is selected/defaulted
         }
         var userCollege = this.getUserCollege();
         if (!userCollege) {
             return false;
         }
-        return (userCollege.toString() === recordCollegeId.toString());
+        var recCol = this._val(recordCollegeId);
+        if (recCol) {
+            return String(userCollege) === recCol;
+        }
+        if (this._isNewRec(record)) {
+            return true;
+        }
+        return false;
     },
 
-    /**
-     * Validates student ownership of records
-     */
     isStudentOwner: function(studentField, record) {
         if (this.isUniversityLeadership()) return true;
-        if (record && record.isNewRecord && record.isNewRecord()) return true;
-        if (!studentField) return true;
-        var sId = (typeof studentField === 'object' && studentField != null) ? studentField.toString() : studentField;
-        var myStuId = this.session.getClientData('erp_student_id');
-        if (!myStuId) {
-            this.getUserCollege();
-            myStuId = this.session.getClientData('erp_student_id');
+        var stuId = this._val(studentField);
+        if (stuId) {
+            var myStuId = this.getStudentId();
+            return Boolean(myStuId) && String(myStuId) === stuId;
         }
-        return (myStuId && myStuId.toString() === sId.toString());
+        if (this._isNewRec(record)) return true;
+        return false;
     },
 
-    /**
-     * Validates faculty ownership of records
-     */
     isFacultyOwner: function(facultyField, record) {
         if (this.isUniversityLeadership()) return true;
-        if (record && record.isNewRecord && record.isNewRecord()) return true;
-        if (!facultyField) return true;
-        var fId = (typeof facultyField === 'object' && facultyField != null) ? facultyField.toString() : facultyField;
-        var myEmpId = this.session.getClientData('erp_employee_id');
-        if (!myEmpId) {
-            this.getUserCollege();
-            myEmpId = this.session.getClientData('erp_employee_id');
+        var facId = this._val(facultyField);
+        if (facId) {
+            var myEmpId = this.getEmployeeId();
+            return Boolean(myEmpId) && String(myEmpId) === facId;
         }
-        return (myEmpId && myEmpId.toString() === fId.toString());
+        if (this._isNewRec(record)) return true;
+        return false;
     },
 
-    /**
-     * Validates applicant ownership of admission application
-     */
     isApplicantOwner: function(createdByUser, record) {
         if (this.isUniversityLeadership()) return true;
-        if (record && record.isNewRecord && record.isNewRecord()) return true;
-        if (!createdByUser) return true;
-        return (createdByUser.toString() === this.userName.toString());
+        var cb = this._val(createdByUser);
+        if (cb) {
+            return (cb === String(this.userName) || cb === String(this.userId));
+        }
+        if (this._isNewRec(record)) return true;
+        return false;
     },
 
     /**
-     * Fallback routing: if approver is missing/unassigned, falls back to Director
+     * Checks if logged-in student is registered in a specific offering
      */
+    isStudentRegisteredInOffering: function(offeringId) {
+        var offStr = this._val(offeringId);
+        if (!offStr) return false;
+        var myStuId = this.getStudentId();
+        if (!myStuId) return false;
+        var cr = new GlideRecord('x_1790229_edusph_0_course_registration');
+        cr.addQuery('student', myStuId);
+        cr.addQuery('offering', offStr);
+        cr.addQuery('status', 'NOT IN', 'Rejected,Cancelled,Dropped');
+        cr.setLimit(1);
+        cr.query();
+        return cr.hasNext();
+    },
+
+    /**
+     * Course Offering Read: Staff read college; Students ONLY own section or registered offering
+     */
+    canReadCourseOffering: function(offeringRec) {
+        if (this.isUniversityLeadership()) return true;
+        if (!offeringRec) return false;
+        if (this.hasAnyStaffRole()) {
+            return this.canAccessCollege(offeringRec.college, offeringRec);
+        }
+        if (gs.hasRole('x_erp.student')) {
+            if (this._isNewRec(offeringRec)) return false;
+            if (!this.canAccessCollege(offeringRec.college, offeringRec)) return false;
+            var mySec = this.getStudentSection();
+            var recSec = this._val(offeringRec.section);
+            if (mySec && recSec && String(mySec) === recSec) {
+                return true;
+            }
+            return this.isStudentRegisteredInOffering(offeringRec.sys_id);
+        }
+        return false;
+    },
+
+    /**
+     * Checks if logged-in faculty is an approved proxy for a class session
+     */
+    isApprovedProxyForSession: function(sessionId) {
+        var sid = this._val(sessionId);
+        if (!sid) return false;
+        var myEmpId = this.getEmployeeId();
+        if (!myEmpId) return false;
+        var pr = new GlideRecord('x_1790229_edusph_0_proxy_request');
+        pr.addQuery('session', sid);
+        pr.addQuery('proxy_faculty', myEmpId);
+        pr.addQuery('status', 'Approved');
+        pr.setLimit(1);
+        pr.query();
+        return pr.hasNext();
+    },
+
+    /**
+     * Class Session Read: Staff read college; Students ONLY own section / registered offering
+     */
+    canReadClassSession: function(sessionRec) {
+        if (this.isUniversityLeadership()) return true;
+        if (!sessionRec) return false;
+        if (this.hasAnyStaffRole()) {
+            return this.canAccessCollege(sessionRec.college, sessionRec);
+        }
+        if (gs.hasRole('x_erp.student')) {
+            if (this._isNewRec(sessionRec)) return false;
+            if (!this.canAccessCollege(sessionRec.college, sessionRec)) return false;
+            if (!this._val(sessionRec.offering)) return false;
+            var mySec = this.getStudentSection();
+            var offSec = this._val(sessionRec.offering.section);
+            if (mySec && offSec && String(mySec) === offSec) {
+                return true;
+            }
+            return this.isStudentRegisteredInOffering(sessionRec.offering);
+        }
+        return false;
+    },
+
+    /**
+     * Lab Batch Read: Staff read college; Students ONLY corresponding section
+     */
+    canReadLabBatch: function(batchRec) {
+        if (this.isUniversityLeadership()) return true;
+        if (!batchRec) return false;
+        if (this.hasAnyStaffRole()) {
+            return this.canAccessCollege(this._val(batchRec.section) ? batchRec.section.college : '', batchRec);
+        }
+        if (gs.hasRole('x_erp.student')) {
+            if (this._isNewRec(batchRec)) return false;
+            var bSec = this._val(batchRec.section);
+            if (!bSec || !this.canAccessCollege(batchRec.section.college, batchRec)) return false;
+            var mySec = this.getStudentSection();
+            return Boolean(mySec) && String(mySec) === bSec;
+        }
+        return false;
+    },
+
+    /**
+     * Timetable Read: Staff read college; Students ONLY Published AND own section
+     */
+    canReadTimetable: function(ttRec) {
+        if (this.isUniversityLeadership()) return true;
+        if (!ttRec) return false;
+        if (this.hasAnyStaffRole()) {
+            return this.canAccessCollege(this._val(ttRec.section) ? ttRec.section.college : '', ttRec);
+        }
+        if (gs.hasRole('x_erp.student')) {
+            if (this._isNewRec(ttRec)) return false;
+            var ttSec = this._val(ttRec.section);
+            if (!ttSec || !this.canAccessCollege(ttRec.section.college, ttRec)) return false;
+            var mySec = this.getStudentSection();
+            var st = this._val(ttRec.status).toLowerCase();
+            return Boolean(mySec) && String(mySec) === ttSec && st === 'published';
+        }
+        return false;
+    },
+
+    /**
+     * Timetable Entry Read: Staff read college; Students ONLY Published timetable & own section/offering
+     */
+    canReadTimetableEntry: function(tteRec) {
+        if (this.isUniversityLeadership()) return true;
+        if (!tteRec) return false;
+        if (this.hasAnyStaffRole()) {
+            return this.canAccessCollege(this._val(tteRec.offering) ? tteRec.offering.college : '', tteRec);
+        }
+        if (gs.hasRole('x_erp.student')) {
+            if (this._isNewRec(tteRec)) return false;
+            if (!this._val(tteRec.timetable) || this._val(tteRec.timetable.status).toLowerCase() !== 'published') return false;
+            var mySec = this.getStudentSection();
+            var ttSec = this._val(tteRec.timetable.section);
+            if (ttSec && mySec && String(mySec) === ttSec) return true;
+            if (this._val(tteRec.offering)) {
+                var offSec = this._val(tteRec.offering.section);
+                if (mySec && offSec && String(mySec) === offSec) return true;
+                if (this.isStudentRegisteredInOffering(tteRec.offering)) return true;
+            }
+            return false;
+        }
+        return false;
+    },
+
+    /**
+     * Timetable Change Read: HOD/Principal/Director/Admin read college; Affected Faculty; Affected Student
+     */
+    canReadTimetableChange: function(tcRec) {
+        if (this.isUniversityLeadership()) return true;
+        if (!tcRec) return false;
+        var hasEntry = Boolean(this._val(tcRec.entry));
+        var hasOff = hasEntry && Boolean(this._val(tcRec.entry.offering));
+        var col = hasOff ? this._val(tcRec.entry.offering.college) : '';
+        if (gs.hasRole('x_erp.hod') || gs.hasRole('x_erp.principal') || gs.hasRole('x_erp.director') || gs.hasRole('x_erp.college_admin')) {
+            return this.canAccessCollege(col, tcRec);
+        }
+        if (gs.hasRole('x_erp.faculty')) {
+            if (this._isNewRec(tcRec)) return false;
+            if (!this.canAccessCollege(col, tcRec)) return false;
+            var myEmp = this.getEmployeeId();
+            if (!myEmp) return false;
+            if (this._val(tcRec.requested_by) === String(myEmp)) return true;
+            if (this._val(tcRec.new_faculty) === String(myEmp)) return true;
+            if (hasEntry && this._val(tcRec.entry.faculty) === String(myEmp)) return true;
+            if (hasOff && this._val(tcRec.entry.offering.faculty) === String(myEmp)) return true;
+            return false;
+        }
+        if (gs.hasRole('x_erp.student')) {
+            if (this._isNewRec(tcRec)) return false;
+            if (!hasOff) return false;
+            if (!this.canAccessCollege(col, tcRec)) return false;
+            var mySec = this.getStudentSection();
+            var offSec = this._val(tcRec.entry.offering.section);
+            if (mySec && offSec && String(mySec) === offSec) return true;
+            return this.isStudentRegisteredInOffering(tcRec.entry.offering);
+        }
+        return false;
+    },
+
+    /**
+     * Seating Plan Read: Staff read college; Students ONLY plans where they have a seat_assignment
+     */
+    canReadSeatingPlan: function(planRec) {
+        if (this.isUniversityLeadership()) return true;
+        if (!planRec) return false;
+        if (this.hasAnyStaffRole()) {
+            return this.canAccessCollege(this._val(planRec.exam) ? planRec.exam.college : '', planRec);
+        }
+        if (gs.hasRole('x_erp.student')) {
+            if (this._isNewRec(planRec)) return false;
+            var myStuId = this.getStudentId();
+            if (!myStuId) return false;
+            var sa = new GlideRecord('x_1790229_edusph_0_seat_assignment');
+            sa.addQuery('plan', planRec.sys_id.toString());
+            sa.addQuery('student', myStuId);
+            sa.setLimit(1);
+            sa.query();
+            return sa.hasNext();
+        }
+        return false;
+    },
+
+    /**
+     * Student Document helpers (owner student or creator/applicant, locked once verified)
+     */
+    getDocCollege: function(docRec) {
+        if (!docRec) return '';
+        if (this._val(docRec.student) && this._val(docRec.student.college)) return this._val(docRec.student.college);
+        if (this._val(docRec.application) && this._val(docRec.application.college)) return this._val(docRec.application.college);
+        return '';
+    },
+
+    isDocOwner: function(docRec) {
+        if (!docRec) return false;
+        if (this._val(docRec.student) && this.isStudentOwner(docRec.student, docRec)) return true;
+        var cb = this._val(docRec.sys_created_by);
+        if (cb && (cb === String(this.userName) || cb === String(this.userId))) return true;
+        if (this._val(docRec.application) && this._val(docRec.application.sys_created_by) === String(this.userName)) return true;
+        return false;
+    },
+
     getApprovalFallback: function(collegeId) {
         var colGR = new GlideRecord('x_1790229_edusph_0_college');
         if (colGR.get(collegeId)) {
@@ -152,13 +421,13 @@ ERPSecurityUtils.prototype = {
         <sys_created_by>developer.abhinav</sys_created_by>
         <sys_created_on>2026-11-17 12:22:05</sys_created_on>
         <sys_id>ee55ea66c3e41350d70532f1b40131dc</sys_id>
-        <sys_mod_count>1</sys_mod_count>
+        <sys_mod_count>10</sys_mod_count>
         <sys_name>ERPSecurityUtils</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_ee55ea66c3e41350d70532f1b40131dc</sys_update_name>
         <sys_updated_by>developer.abhinav</sys_updated_by>
-        <sys_updated_on>2026-11-20 06:24:46</sys_updated_on>
+        <sys_updated_on>2026-11-30 12:04:54</sys_updated_on>
     </sys_script_include>
 </record_update>

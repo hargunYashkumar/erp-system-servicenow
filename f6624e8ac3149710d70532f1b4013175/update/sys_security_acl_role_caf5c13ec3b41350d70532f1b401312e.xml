@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_security_acl_role">
+    <sys_security_acl_role action="INSERT_OR_UPDATE">
+        <sys_class_name>sys_security_acl_role</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-11-30 10:19:31</sys_created_on>
+        <sys_id>caf5c13ec3b41350d70532f1b401312e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1790229_edusph_0_service_ticket.category.x_erp.help_desk_agent</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_security_acl display_value="x_1790229_edusph_0_service_ticket.category">71f5813ec3b41350d70532f1b4013176</sys_security_acl>
+        <sys_update_name>sys_security_acl_role_caf5c13ec3b41350d70532f1b401312e</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-11-30 10:19:31</sys_updated_on>
+        <sys_user_role display_value="x_erp.help_desk_agent" name="x_erp.help_desk_agent">cd8bba5ac3d41b10d70532f1b4013138</sys_user_role>
+    </sys_security_acl_role>
+</record_update>

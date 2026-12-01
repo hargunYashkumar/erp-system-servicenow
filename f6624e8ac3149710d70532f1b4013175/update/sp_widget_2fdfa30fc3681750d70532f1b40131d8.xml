@@ -5,13 +5,14 @@
   var c = this;
 
   // Unified Theme System
-  var savedTheme = localStorage.getItem('edusphere_theme') || 'dark';
+  var savedTheme = localStorage.getItem('edusphere_portal_theme') || localStorage.getItem('edusphere_theme') || 'dark';
   c.currentTheme = savedTheme;
   document.documentElement.setAttribute('data-theme', savedTheme);
   document.body.setAttribute('data-theme', savedTheme);
 
   c.toggleTheme = function() {
     c.currentTheme = (c.currentTheme == 'dark') ? 'light' : 'dark';
+    localStorage.setItem('edusphere_portal_theme', c.currentTheme);
     localStorage.setItem('edusphere_theme', c.currentTheme);
     document.documentElement.setAttribute('data-theme', c.currentTheme);
     document.body.setAttribute('data-theme', c.currentTheme);
@@ -27,9 +28,7 @@
   c.reg = {
     first_name: '',
     last_name: '',
-    email: '',
-    mobile: '',
-    terms: false
+    email: ''
   };
   c.isSubmitting = false;
   c.submittedSuccess = false;
@@ -41,18 +40,13 @@
       c.errorMessage = 'Please complete all required fields.';
       return;
     }
-    if (!c.reg.terms) {
-      c.errorMessage = 'Please review and accept the admission regulations and terms.';
-      return;
-    }
 
     c.isSubmitting = true;
     c.server.get({
       action: 'submit_registration',
       first_name: c.reg.first_name,
       last_name: c.reg.last_name,
-      email: c.reg.email,
-      mobile: c.reg.mobile
+      email: c.reg.email
     }).then(function(response) {
       c.isSubmitting = false;
       if (response.data && response.data.success) {
@@ -720,6 +714,87 @@
   border-top: 1px solid #f1f5f9 !important;
   color: #64748b !important;
 }
+
+
+/* ========================================================================== */
+/* EXPLICIT PX TYPOGRAPHY OVERRIDES (Overrides Bootstrap 3 10px root rem)      */
+/* ========================================================================== */
+.edu-reg-root {
+  font-size: 15px !important;
+}
+.edu-nav-brand {
+  font-size: 18px !important;
+}
+.edu-nav-link {
+  font-size: 15px !important;
+}
+.edu-badge-reg {
+  font-size: 13.5px !important;
+  padding: 6px 14px !important;
+}
+.edu-reg-title {
+  font-size: 28px !important;
+  line-height: 1.25 !important;
+}
+.edu-reg-subtitle {
+  font-size: 15.5px !important;
+  line-height: 1.55 !important;
+}
+.edu-label {
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+}
+.edu-input {
+  height: 48px !important;
+  font-size: 15.5px !important;
+  padding: 12px 16px !important;
+}
+.edu-input-with-icon {
+  padding-left: 44px !important;
+}
+.edu-field-icon {
+  left: 14px !important;
+  width: 19px !important;
+  height: 19px !important;
+}
+.edu-hint, .edu-helper-text {
+  font-size: 13.5px !important;
+  color: #94a3b8 !important;
+  line-height: 1.45 !important;
+}
+[data-theme="light"] .edu-hint,
+[data-theme="light"] .edu-helper-text {
+  color: #64748b !important;
+}
+.edu-btn-reg-submit {
+  height: 50px !important;
+  font-size: 16px !important;
+  padding: 12px 24px !important;
+}
+.edu-reg-footer-links {
+  font-size: 14.5px !important;
+}
+.edu-link-gold {
+  font-size: 14.5px !important;
+}
+.edu-reg-alert, .edu-alert-success {
+  font-size: 14.5px !important;
+}
+.edu-success-title {
+  font-size: 24px !important;
+}
+.edu-success-desc, .edu-email-pill, .edu-signed-text, .edu-user-signed-badge {
+  font-size: 15px !important;
+}
+.edu-success-notice, .edu-btn-reg-primary, .edu-btn-reg-ghost {
+  font-size: 14.5px !important;
+}
+[data-theme="light"] .edu-btn-reg-ghost {
+  color: #475569 !important;
+}
+[data-theme="light"] .edu-btn-reg-ghost:hover {
+  color: #0f172a !important;
+}
 </css>
         <data_table>sp_instance</data_table>
         <demo_data/>
@@ -741,7 +816,6 @@
     var email = (input.email || '').trim().toLowerCase();
     var firstName = (input.first_name || '').trim();
     var lastName = (input.last_name || '').trim();
-    var mobile = (input.mobile || '').trim();
 
     if (!email || !firstName || !lastName) {
       data.success = false;
@@ -794,14 +868,14 @@
         <sys_created_by>developer.abhinav</sys_created_by>
         <sys_created_on>2026-11-19 07:04:37</sys_created_on>
         <sys_id>2fdfa30fc3681750d70532f1b40131d8</sys_id>
-        <sys_mod_count>4</sys_mod_count>
+        <sys_mod_count>5</sys_mod_count>
         <sys_name>EduSphere Self Registration</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sp_widget_2fdfa30fc3681750d70532f1b40131d8</sys_update_name>
         <sys_updated_by>developer.abhinav</sys_updated_by>
-        <sys_updated_on>2026-11-19 10:19:54</sys_updated_on>
+        <sys_updated_on>2026-11-25 07:16:35</sys_updated_on>
         <template><![CDATA[<div class="edu-reg-root" ng-attr-data-theme="{{c.currentTheme}}">
   <!-- NAVBAR -->
   <nav class="edu-nav">
@@ -900,23 +974,6 @@
             <input type="email" class="edu-input edu-input-with-icon" ng-model="c.reg.email" placeholder="student@example.com" required />
           </div>
           <span class="edu-hint">Activation instructions and credentials will be sent to this email address.</span>
-        </div>
-
-        <div class="edu-field-group">
-          <label class="edu-label">Mobile Number</label>
-          <div class="edu-input-icon-wrap">
-            <svg class="edu-field-icon" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>
-            </svg>
-            <input type="tel" class="edu-input edu-input-with-icon" ng-model="c.reg.mobile" placeholder="10-digit mobile number" />
-          </div>
-        </div>
-
-        <div class="edu-terms-wrap">
-          <label class="edu-checkbox-label">
-            <input type="checkbox" ng-model="c.reg.terms" required />
-            <span>I agree to the EduSphere University <a href="?id=admission_home#programs" target="_blank">Admissions Regulations &amp; Terms</a> and declare all prospective details are authentic.</span>
-          </label>
         </div>
 
         <button type="submit" class="edu-btn-reg-submit" ng-disabled="c.isSubmitting">

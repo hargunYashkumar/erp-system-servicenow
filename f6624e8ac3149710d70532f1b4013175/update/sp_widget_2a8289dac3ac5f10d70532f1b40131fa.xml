@@ -55,6 +55,10 @@
 
   c.form = angular.copy(c.data.application) || {};
   if (!c.form.category) c.form.category = 'general';
+  if (c.data.registeredUser) {
+    if (c.data.registeredUser.name) c.form.name = c.data.registeredUser.name;
+    if (c.data.registeredUser.email) c.form.email = c.data.registeredUser.email;
+  }
 
   // Format Date of Birth for input[type=date]
   if (c.form.date_of_birth && typeof c.form.date_of_birth === 'string') {
@@ -870,11 +874,20 @@
   data.userInitial = data.userName ? data.userName.charAt(0).toUpperCase() : 'U';
   data.appNo = '';
   data.application = {};
+  data.registeredUser = { name: '', email: '' };
 
   if (!data.isLoggedIn) return;
 
-  var userEmail = gs.getUser().getEmail();
-  var userName = gs.getUserName();
+  var userEmail = gs.getUser().getEmail() || '';
+  var userName = gs.getUserName() || '';
+  var regName = (gs.getUserDisplayName() || '').trim();
+  if (!userEmail && userName && userName.indexOf('@') > -1) {
+    userEmail = userName;
+  }
+  data.registeredUser = {
+    name: regName,
+    email: userEmail
+  };
 
   function normalizeCategory(cat) {
     if (!cat) return 'general';
@@ -898,8 +911,8 @@
     data.appNo = grApp.getValue('app_no') || '';
     data.application = {
       sys_id: grApp.getUniqueValue(),
-      name: grApp.getValue('name') || '',
-      email: grApp.getValue('email') || userEmail,
+      name: regName || grApp.getValue('name') || '',
+      email: userEmail || grApp.getValue('email') || '',
       mobile: grApp.getValue('mobile') || '',
       date_of_birth: grApp.getValue('date_of_birth') || '',
       category: normalizeCategory(grApp.getValue('category')),
@@ -908,12 +921,18 @@
       jee_score: parseFloat(grApp.getValue('jee_score')) || '',
       status: grApp.getValue('status') || 'draft'
     };
+  } else {
+    data.application = {
+      name: regName,
+      email: userEmail,
+      category: 'general'
+    };
   }
 
   // Save Draft Action
   if (input && input.action === 'save_draft') {
     try {
-      var f = input.formData || {};
+      var f = input.formData || input.form || {};
       var appGR = new GlideRecord('x_1790229_edusph_0_admission_application');
       var isExisting = false;
 
@@ -930,21 +949,26 @@
         } else {
           appGR.initialize();
           appGR.setValue('status', 'draft');
-          appGR.setValue('email', userEmail);
         }
       }
 
       var fields = ['name','email','mobile','date_of_birth','category','class_10_percentage','class_12_percentage','jee_score'];
       for (var i = 0; i < fields.length; i++) {
         var key = fields[i];
-        if (f[key] !== undefined && f[key] !== '') {
+        if (f[key] !== undefined && f[key] !== null && f[key] !== '') {
           if (key === 'category') {
             appGR.setValue('category', normalizeCategory(f[key]));
+          } else if (key === 'date_of_birth') {
+            var dobStr = f[key].toString().split('T')[0];
+            appGR.setValue('date_of_birth', dobStr);
           } else {
             appGR.setValue(key, f[key]);
           }
         }
       }
+      // Always enforce registered account Name & Email to prevent mismatch
+      if (regName) appGR.setValue('name', regName);
+      if (userEmail) appGR.setValue('email', userEmail);
 
       var a10 = parseFloat(f.class_10_percentage) || 0;
       var a12 = parseFloat(f.class_12_percentage) || 0;
@@ -968,7 +992,7 @@
   // Submit Application Action
   if (input && input.action === 'submit_application') {
     try {
-      var s = input.formData || {};
+      var s = input.formData || input.form || {};
       var subGR = new GlideRecord('x_1790229_edusph_0_admission_application');
       var isSubExisting = false;
 
@@ -984,21 +1008,26 @@
           isSubExisting = true;
         } else {
           subGR.initialize();
-          subGR.setValue('email', userEmail);
         }
       }
 
       var subFields = ['name','email','mobile','date_of_birth','category','class_10_percentage','class_12_percentage','jee_score'];
       for (var j = 0; j < subFields.length; j++) {
         var subKey = subFields[j];
-        if (s[subKey] !== undefined && s[subKey] !== '') {
+        if (s[subKey] !== undefined && s[subKey] !== null && s[subKey] !== '') {
           if (subKey === 'category') {
             subGR.setValue('category', normalizeCategory(s[subKey]));
+          } else if (subKey === 'date_of_birth') {
+            var sDobStr = s[subKey].toString().split('T')[0];
+            subGR.setValue('date_of_birth', sDobStr);
           } else {
             subGR.setValue(subKey, s[subKey]);
           }
         }
       }
+      // Always enforce registered account Name & Email to prevent mismatch
+      if (regName) subGR.setValue('name', regName);
+      if (userEmail) subGR.setValue('email', userEmail);
 
       var s10 = parseFloat(s.class_10_percentage) || 0;
       var s12 = parseFloat(s.class_12_percentage) || 0;
@@ -1007,7 +1036,6 @@
         subGR.setValue('merit_score', ((s10 + s12 + sJee) / 3).toFixed(2));
       }
 
-      // Set initial status to submitted
       subGR.setValue('status', 'submitted');
       subGR.setValue('applied_on', new GlideDate().getValue());
 
@@ -1031,14 +1059,14 @@
         <sys_created_by>developer.abhinav</sys_created_by>
         <sys_created_on>2026-11-16 10:31:54</sys_created_on>
         <sys_id>2a8289dac3ac5f10d70532f1b40131fa</sys_id>
-        <sys_mod_count>17</sys_mod_count>
+        <sys_mod_count>19</sys_mod_count>
         <sys_name>EduSphere Application Wizard</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sp_widget_2a8289dac3ac5f10d70532f1b40131fa</sys_update_name>
         <sys_updated_by>developer.abhinav</sys_updated_by>
-        <sys_updated_on>2026-11-20 13:42:25</sys_updated_on>
+        <sys_updated_on>2026-11-25 07:18:50</sys_updated_on>
         <template><![CDATA[<div class="edu-wizard-root" ng-attr-data-theme="{{c.currentTheme}}" ng-class="{'edu-dark-mode': c.currentTheme === 'dark'}">
   <!-- NAVBAR -->
   <nav class="edu-nav">
@@ -1130,13 +1158,15 @@
 
       <div class="edu-grid-2">
         <div class="edu-group">
-          <label class="edu-label">Full Legal Name *</label>
-          <input class="edu-input" type="text" ng-model="c.form.name" placeholder="e.g. Abhinav Kumar Yadav" required />
+          <label class="edu-label">Full Legal Name * <span ng-if="c.data.registeredUser && c.data.registeredUser.name" style="font-size:11px; color:#10b981; font-weight:600; margin-left:6px;">&#128274; Verified Account</span></label>
+          <input class="edu-input" type="text" ng-model="c.form.name" ng-readonly="!!(c.data.registeredUser && c.data.registeredUser.name)" ng-style="(c.data.registeredUser && c.data.registeredUser.name) ? {'opacity':'0.85', 'cursor':'not-allowed'} : {}" placeholder="e.g. Abhinav Kumar Yadav" required />
+          <small class="edu-help" ng-if="c.data.registeredUser && c.data.registeredUser.name">Synced from your registered account.</small>
         </div>
 
         <div class="edu-group">
-          <label class="edu-label">Email Address *</label>
-          <input class="edu-input" type="email" ng-model="c.form.email" placeholder="name@example.com" required />
+          <label class="edu-label">Email Address * <span ng-if="c.data.registeredUser && c.data.registeredUser.email" style="font-size:11px; color:#10b981; font-weight:600; margin-left:6px;">&#128274; Registered Email</span></label>
+          <input class="edu-input" type="email" ng-model="c.form.email" ng-readonly="!!(c.data.registeredUser && c.data.registeredUser.email)" ng-style="(c.data.registeredUser && c.data.registeredUser.email) ? {'opacity':'0.85', 'cursor':'not-allowed'} : {}" placeholder="name@example.com" required />
+          <small class="edu-help" ng-if="c.data.registeredUser && c.data.registeredUser.email">Synced from your registered account.</small>
         </div>
 
         <div class="edu-group">
@@ -1183,15 +1213,9 @@
         </div>
       </div>
 
-      <div class="edu-merit-preview">
-        <div class="edu-merit-formula">
-          <span class="edu-formula-label">Composite Merit Formula:</span>
-          <code>(Class 10% + Class 12% + JEE Score) / 3</code>
-        </div>
-        <div class="edu-merit-calc-val">
-          <span>Projected Merit Score:</span>
-          <strong>{{c.getMeritScore()}}</strong>
-        </div>
+      <div class="edu-merit-preview" style="background: rgba(99, 102, 241, 0.08); border-left: 4px solid #6366f1; border-radius: 8px; padding: 14px 18px; margin-top: 18px;">
+        <div style="font-weight: 600; color: #4f46e5; margin-bottom: 4px;">&#9989; Academic Evaluation System</div>
+        <div style="font-size: 13px; color: var(--text-muted, #64748b);">Your submitted academic qualifications will be verified and evaluated by the Central Admissions Committee for the merit ranking and counselling allotment pool.</div>
       </div>
     </div>
 
@@ -1217,7 +1241,7 @@
           <div class="edu-review-line"><span>Class 10th</span><strong>{{c.form.class_10_percentage}}%</strong></div>
           <div class="edu-review-line"><span>Class 12th</span><strong>{{c.form.class_12_percentage}}%</strong></div>
           <div class="edu-review-line"><span>JEE Mains Score</span><strong>{{c.form.jee_score}} Percentile</strong></div>
-          <div class="edu-review-line edu-highlight-line"><span>Composite Merit</span><strong class="edu-merit-accent">{{c.getMeritScore()}}</strong></div>
+          <div class="edu-review-line edu-highlight-line"><span>Academic Evaluation</span><strong class="edu-merit-accent" style="color:#10b981;">&#10003; Eligible for Central Merit Pool</strong></div>
         </div>
 
         <div class="edu-review-card edu-span-2">

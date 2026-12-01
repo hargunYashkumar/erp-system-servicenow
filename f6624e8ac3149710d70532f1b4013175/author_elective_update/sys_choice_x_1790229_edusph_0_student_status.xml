@@ -129,5 +129,100 @@
             <sys_updated_on>2026-11-05 12:25:19</sys_updated_on>
             <value>Dropout</value>
         </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>status</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Deferred</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_student</name>
+            <sequence>5</sequence>
+            <synonyms/>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-01 06:40:09</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-01 06:40:09</sys_updated_on>
+            <value>Deferred</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>status</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Semester Repeat</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_student</name>
+            <sequence>6</sequence>
+            <synonyms/>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-01 06:40:09</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-01 06:40:09</sys_updated_on>
+            <value>Semester Repeat</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>status</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Withdrawn</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_student</name>
+            <sequence>7</sequence>
+            <synonyms/>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-01 06:40:09</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-01 06:40:09</sys_updated_on>
+            <value>Withdrawn</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>status</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Transferred</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_student</name>
+            <sequence>8</sequence>
+            <synonyms/>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-01 06:40:09</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-01 06:40:09</sys_updated_on>
+            <value>Transferred</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>status</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Alumni</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_student</name>
+            <sequence>9</sequence>
+            <synonyms/>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-01 06:40:09</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-01 06:40:09</sys_updated_on>
+            <value>Alumni</value>
+        </sys_choice>
     </sys_choice>
 </record_update>

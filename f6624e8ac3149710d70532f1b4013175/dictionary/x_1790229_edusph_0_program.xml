@@ -3,9 +3,12 @@
         <element display="true" label="Name" mandatory="true" max_length="40" name="name" type="string"/>
         <element label="Active" max_length="255" name="active" type="boolean"/>
         <element label="Duration Sem" max_length="40" name="duration_sem" type="integer"/>
-        <element label="Code" mandatory="true" max_length="40" name="code" type="string"/>
+        <element label="Code" mandatory="true" max_length="40" name="code" type="string" unique="true"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="University" mandatory="true" max_length="32" name="university" reference="x_1790229_edusph_0_university" reference_qual="active=true^EQ" reference_qual_condition="active=true^EQ" type="reference"/>
-        <index name="index">
+        <index name="index" unique="true">
+            <element name="code"/>
+        </index>
+        <index name="index2">
             <element name="university"/>
         </index>
     </element>

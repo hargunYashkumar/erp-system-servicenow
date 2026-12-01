@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>false</active>
+        <api_name>x_1790229_edusph_0.FacultyReferenceQualifier</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>FacultyReferenceQualifier</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var FacultyReferenceQualifier = Class.create();
+FacultyReferenceQualifier.prototype = {
+    initialize: function() {},
+
+    getFacultyEmployees: function() {
+
+        var employeeIds = [];
+
+        var roleGR = new GlideRecord('sys_user_has_role');
+        roleGR.addQuery('role.name', 'x_erp.faculty');
+        roleGR.query();
+
+        while (roleGR.next()) {
+
+            var employeeGR = new GlideRecord(
+                'x_1790229_edusph_0_employee'
+            );
+
+            employeeGR.addQuery(
+                'user',
+                roleGR.getValue('user')
+            );
+
+            employeeGR.query();
+
+            while (employeeGR.next()) {
+                employeeIds.push(employeeGR.getUniqueValue());
+            }
+        }
+
+        return employeeIds.length > 0 ?
+            'sys_idIN' + employeeIds.join(',') :
+            'sys_idISEMPTY';
+    },
+
+    type: 'FacultyReferenceQualifier'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-11-13 07:27:09</sys_created_on>
+        <sys_id>df2b3011c32c9710d70532f1b4013170</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>FacultyReferenceQualifier</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_df2b3011c32c9710d70532f1b4013170</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-11-30 10:38:44</sys_updated_on>
+    </sys_script_include>
+</record_update>

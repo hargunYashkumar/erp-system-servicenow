@@ -20,19 +20,114 @@
             <element>category</element>
             <hint/>
             <inactive>false</inactive>
-            <label>Other</label>
+            <label>GEN</label>
             <language>en</language>
             <name>x_1790229_edusph_0_elective_quota</name>
-            <sequence>7</sequence>
+            <sequence>1</sequence>
             <synonyms/>
-            <sys_created_by>Developer-Vayu</sys_created_by>
-            <sys_created_on>2026-11-05 09:52:17</sys_created_on>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-01 06:40:09</sys_created_on>
             <sys_domain>global</sys_domain>
             <sys_domain_path>/</sys_domain_path>
             <sys_mod_count>0</sys_mod_count>
-            <sys_updated_by>Developer-Vayu</sys_updated_by>
-            <sys_updated_on>2026-11-05 09:52:17</sys_updated_on>
-            <value>other</value>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-01 06:40:09</sys_updated_on>
+            <value>GEN</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>category</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Female</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_elective_quota</name>
+            <sequence>2</sequence>
+            <synonyms/>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-01 06:40:09</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-01 06:40:09</sys_updated_on>
+            <value>Female</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>category</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>OBC</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_elective_quota</name>
+            <sequence>3</sequence>
+            <synonyms/>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-01 06:40:09</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-01 06:40:09</sys_updated_on>
+            <value>OBC</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>category</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>EWS</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_elective_quota</name>
+            <sequence>4</sequence>
+            <synonyms/>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-01 06:40:09</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-01 06:40:09</sys_updated_on>
+            <value>EWS</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>category</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>PwD</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_elective_quota</name>
+            <sequence>5</sequence>
+            <synonyms/>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-01 06:40:09</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-01 06:40:09</sys_updated_on>
+            <value>PwD</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>category</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>SC/ST</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_elective_quota</name>
+            <sequence>6</sequence>
+            <synonyms/>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-01 06:40:09</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-01 06:40:09</sys_updated_on>
+            <value>SC/ST</value>
         </sys_choice>
     </sys_choice>
 </record_update>

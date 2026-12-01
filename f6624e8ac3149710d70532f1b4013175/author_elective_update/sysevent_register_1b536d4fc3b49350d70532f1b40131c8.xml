@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sysevent_register">
+    <sysevent_register action="DELETE">
+        <caller_access/>
+        <derived_priority>100</derived_priority>
+        <description>Weekly audit digest of colleges/departments/sections missing leadership approvers. parm1=HR &amp; Univ O</description>
+        <event_name>x_1790229_edusph_0.hierarchy.audit_diges</event_name>
+        <fired_by>JOB-PPL-001</fired_by>
+        <priority>100</priority>
+        <queue/>
+        <suffix>hierarchy.audit_digest</suffix>
+        <sys_class_name>sysevent_register</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-01 07:06:26</sys_created_on>
+        <sys_id>1b536d4fc3b49350d70532f1b40131c8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1790229_edusph_0.hierarchy.audit_diges</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sysevent_register_1b536d4fc3b49350d70532f1b40131c8</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-01 07:06:26</sys_updated_on>
+        <table>x_1790229_edusph_0_university</table>
+    </sysevent_register>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</application>
+        <file_path/>
+        <instance_id>899734a8db923d582f082a5913961960</instance_id>
+        <instance_name>dev199710</instance_name>
+        <name>sysevent_register_1b536d4fc3b49350d70532f1b40131c8</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sysevent_register"><sysevent_register action="INSERT_OR_UPDATE"><caller_access/><derived_priority>100</derived_priority><description>Weekly audit digest of colleges/departments/sections missing leadership approvers. parm1=HR &amp; Univ O</description><event_name>x_1790229_edusph_0.hierarchy.audit_diges</event_name><fired_by>JOB-PPL-001</fired_by><priority>100</priority><queue/><suffix>hierarchy.audit_digest</suffix><sys_class_name>sysevent_register</sys_class_name><sys_created_by>developer.abhinav</sys_created_by><sys_created_on>2026-12-01 07:06:26</sys_created_on><sys_id>1b536d4fc3b49350d70532f1b40131c8</sys_id><sys_mod_count>0</sys_mod_count><sys_name>x_1790229_edusph_0.hierarchy.audit_diges</sys_name><sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package><sys_policy/><sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope><sys_update_name>sysevent_register_1b536d4fc3b49350d70532f1b40131c8</sys_update_name><sys_updated_by>developer.abhinav</sys_updated_by><sys_updated_on>2026-12-01 07:06:26</sys_updated_on><table>x_1790229_edusph_0_university</table></sysevent_register></record_update>]]></payload>
+        <payload_hash>25311368</payload_hash>
+        <record_name>x_1790229_edusph_0.hierarchy.audit_diges</record_name>
+        <reverted_from/>
+        <source>e082a5cbc3b49350d70532f1b40131cc</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-01 07:06:31</sys_created_on>
+        <sys_id>2463ad4fc3b49350d70532f1b4013139</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a2306d30220000001</sys_recorded_at>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-01 07:06:31</sys_updated_on>
+        <type>Event Registration</type>
+        <update_guid>a863ad4fc2b49350c9acf230a1c96637</update_guid>
+        <update_guid_history>a863ad4fc2b49350c9acf230a1c96637:25311368</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-01 07:09:33</sys_created_on>
+        <sys_db_object display_value="" name="sysevent_register">sysevent_register</sys_db_object>
+        <sys_id>1a9f744eac3443839af33c96f7864a01</sys_id>
+        <sys_metadata>1b536d4fc3b49350d70532f1b40131c8</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1790229_edusph_0.hierarchy.audit_diges</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_parent display_value="University">f9d332342e964fbda15e1d8774292145</sys_parent>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_scope_delete display_value="">496efbe1a9de4fe0a3807b4e0edc8400</sys_scope_delete>
+        <sys_update_name>sysevent_register_1b536d4fc3b49350d70532f1b40131c8</sys_update_name>
+        <sys_update_version display_value="sysevent_register_1b536d4fc3b49350d70532f1b40131c8">2463ad4fc3b49350d70532f1b4013139</sys_update_version>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-01 07:09:33</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

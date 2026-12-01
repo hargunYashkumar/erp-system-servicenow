@@ -70,6 +70,22 @@
     return dtStr;
   };
 
+  c.formatDateTime = function(dtStr) {
+    if (!dtStr) return '—';
+    var datePart = c.formatDate(dtStr);
+    var parts = dtStr.split(' ');
+    if (parts.length > 1 && parts[1]) {
+      var t = parts[1].split(':');
+      if (t.length >= 2) {
+        var hr = parseInt(t[0], 10);
+        var ampm = hr >= 12 ? 'PM' : 'AM';
+        hr = hr % 12 || 12;
+        return datePart + ', ' + hr + ':' + t[1] + ' ' + ampm;
+      }
+    }
+    return datePart;
+  };
+
   // Helper to identify "In Merit" status reliably
   c.isInMerit = function() {
     if (!c.data.app || !c.data.app.status) return false;
@@ -90,7 +106,8 @@
     var map = {
       'draft': 'Draft Application',
       'submitted': 'Under Review',
-      'document pending': 'Docs Resubmission Required',
+      'document pending': 'Upload Relevant Documents',
+      'document_pending': 'Upload Relevant Documents',
       'verified': 'Documents Verified',
       'in merit': 'Ranked in Merit List',
       'offered': 'Seat Allocated',
@@ -127,7 +144,8 @@
     if (!roundObj) return false;
     if (c.isEnrolled()) return false;
     var dec = (roundObj.decision || '').toLowerCase().trim();
-    if (dec === 'accepted' || dec === 'rejected') return false;
+    // If student has made ANY decision (Accepted, Float, Rejected, Declined, Withdrawn), hide buttons!
+    if (dec && dec !== 'pending' && dec !== '') return false;
     var st = (roundObj.status || '').toLowerCase().trim();
     return st === 'action required' || st === 'seat allotted';
   };
@@ -779,7 +797,7 @@
 .edu-modal-head h3 { margin: 0; font-size: 18px; font-weight: 800; }
 .edu-close { background: none; border: none; font-size: 24px; cursor: pointer; color: #94a3b8; }
 .edu-modal-body { padding: 24px; }
-.edu-modal-foot { display: flex; justify-content: flex-end; gap: 10px; padding: 16px 24px; background: #0b1120 !important; color: #f8fafc !important; border-top: 1px solid #f1f5f9; }
+.edu-modal-foot { display: flex; justify-content: flex-end; align-items: center; gap: 12px; padding: 16px 24px; }
 
 @media (max-width: 768px) {
   .edu-dash-cols { grid-template-columns: 1fr; }
@@ -1829,6 +1847,159 @@ body[data-theme="dark"] .edu-dash-root {
   cursor: not-allowed !important;
   transform: none !important;
 }
+
+
+/* ========================================================================== */
+/* MODAL THEME CONTRAST &amp; SCHEDULE TIMELINE POLISH                            */
+/* ========================================================================== */
+[data-theme="light"] .edu-modal-head {
+  background: #ffffff !important;
+  border-bottom: 1px solid #e2e8f0 !important;
+}
+[data-theme="light"] .edu-modal-body {
+  background: #ffffff !important;
+  color: #334155 !important;
+}
+[data-theme="light"] .edu-modal-foot {
+  background: #f8fafc !important;
+  border-top: 1px solid #e2e8f0 !important;
+  color: #0f172a !important;
+}
+[data-theme="light"] .edu-modal-foot .edu-btn-ghost {
+  background: #ffffff !important;
+  border: 1px solid #cbd5e1 !important;
+  color: #334155 !important;
+  padding: 10px 18px !important;
+  border-radius: 10px !important;
+}
+[data-theme="light"] .edu-modal-foot .edu-btn-ghost:hover {
+  background: #f1f5f9 !important;
+  border-color: #94a3b8 !important;
+  color: #0f172a !important;
+}
+[data-theme="light"] .edu-modal-summary-box span {
+  color: #64748b !important;
+}
+[data-theme="light"] .edu-modal-summary-box strong {
+  color: #0f172a !important;
+}
+
+[data-theme="dark"] .edu-modal-head,
+:root:not([data-theme="light"]) .edu-modal-head {
+  background: #1e293b !important;
+  border-bottom: 1px solid #334155 !important;
+}
+[data-theme="dark"] .edu-modal-body,
+:root:not([data-theme="light"]) .edu-modal-body {
+  background: #1e293b !important;
+  color: #cbd5e1 !important;
+}
+[data-theme="dark"] .edu-modal-foot,
+:root:not([data-theme="light"]) .edu-modal-foot {
+  background: #0f172a !important;
+  border-top: 1px solid #334155 !important;
+  color: #f8fafc !important;
+}
+[data-theme="dark"] .edu-modal-foot .edu-btn-ghost,
+:root:not([data-theme="light"]) .edu-modal-foot .edu-btn-ghost {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border: 1px solid rgba(255, 255, 255, 0.22) !important;
+  color: #f1f5f9 !important;
+  padding: 10px 18px !important;
+  border-radius: 10px !important;
+}
+[data-theme="dark"] .edu-modal-foot .edu-btn-ghost:hover,
+:root:not([data-theme="light"]) .edu-modal-foot .edu-btn-ghost:hover {
+  background: rgba(255, 255, 255, 0.16) !important;
+  border-color: rgba(255, 255, 255, 0.4) !important;
+  color: #ffffff !important;
+}
+
+/* Schedule Grid */
+.edu-schedule-grid {
+  display: grid !important;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)) !important;
+  gap: 16px !important;
+}
+.edu-sched-round-box {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(148, 163, 184, 0.25) !important;
+  border-radius: 14px !important;
+  padding: 16px 18px !important;
+}
+[data-theme="light"] .edu-sched-round-box {
+  background: #f8fafc !important;
+  border: 1px solid #e2e8f0 !important;
+}
+.edu-sched-round-head {
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  margin-bottom: 12px !important;
+}
+.edu-sched-state {
+  font-size: 12px !important;
+  font-weight: 700 !important;
+  padding: 4px 10px !important;
+  border-radius: 20px !important;
+  background: rgba(148, 163, 184, 0.18) !important;
+  color: #94a3b8 !important;
+}
+[data-theme="light"] .edu-sched-state {
+  background: #e2e8f0 !important;
+  color: #475569 !important;
+}
+.edu-sched-state.active {
+  background: rgba(14, 165, 233, 0.18) !important;
+  color: #38bdf8 !important;
+}
+[data-theme="light"] .edu-sched-state.active {
+  background: #e0f2fe !important;
+  color: #0369a1 !important;
+}
+.edu-sched-state.done {
+  background: rgba(16, 185, 129, 0.18) !important;
+  color: #34d399 !important;
+}
+[data-theme="light"] .edu-sched-state.done {
+  background: #dcfce7 !important;
+  color: #15803d !important;
+}
+.edu-sched-dates {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 8px !important;
+  font-size: 13.5px !important;
+}
+.edu-sched-dates div {
+  display: flex !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+}
+.edu-sched-dates span {
+  color: #94a3b8 !important;
+}
+[data-theme="light"] .edu-sched-dates span {
+  color: #64748b !important;
+}
+[data-theme="light"] .edu-r2-pending-note {
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  color: #1e40af !important;
+  opacity: 1 !important;
+}
+[data-theme="dark"] .edu-r2-pending-note,
+:root:not([data-theme="light"]) .edu-r2-pending-note {
+  background: rgba(14, 165, 233, 0.12) !important;
+  border: 1px solid rgba(14, 165, 233, 0.3) !important;
+  color: #bae6fd !important;
+  opacity: 1 !important;
+}
+[data-theme="light"] .edu-alert-info {
+  background: #eff6ff !important;
+  border: 1px solid #bfdbfe !important;
+  color: #1e40af !important;
+}
 </css>
         <data_table>sp_instance</data_table>
         <demo_data/>
@@ -1960,14 +2131,15 @@ body[data-theme="dark"] .edu-dash-root {
       if (grApp.getValue('correction_reason')) {
         data.docStatusMessage += " Remarks: " + grApp.getValue('correction_reason');
       }
-    } else if (curSt === 'verified' || curSt === 'in_merit') {
+    } else if (curSt === 'verified' || curSt === 'in_merit' || curSt === 'accepted' || curSt === 'enrolled') {
       data.docsLocked = true;
       data.docMessageType = "success";
-      data.docStatusMessage = "Your application has been verified successfully. Please wait for the counselling process to begin.";
+      data.docStatusMessage = "Your application and documents have been verified successfully.";
     }
 
     // Load Student Preferences
     data.preferences = [];
+    data.preferencesLocked = false;
     var pGr = new GlideRecord('x_1790229_edusph_0_counselling_preference');
     pGr.addQuery('application', appSysId);
     pGr.addQuery('active', true);
@@ -1976,6 +2148,8 @@ body[data-theme="dark"] .edu-dash-root {
     while (pGr.next()) {
       var prefCol = pGr.college.name ? pGr.college.name.toString() : pGr.college.getDisplayValue();
       var prefProg = pGr.program.name ? pGr.program.name.toString() : pGr.program.getDisplayValue();
+      var isLck = (pGr.getValue('locked') === '1' || pGr.getValue('locked') === true || pGr.getValue('locked') === 'true');
+      if (isLck) data.preferencesLocked = true;
       data.preferences.push({
         sys_id: pGr.getUniqueValue(),
         preference_order: parseInt(pGr.getValue('preference_order')) || 1,
@@ -1983,7 +2157,7 @@ body[data-theme="dark"] .edu-dash-root {
         college_name: prefCol,
         program_id: pGr.getValue('program'),
         program_name: prefProg,
-        locked: pGr.getValue('locked') === '1' || pGr.getValue('locked') === true
+        locked: isLck
       });
     }
 
@@ -1993,6 +2167,9 @@ body[data-theme="dark"] .edu-dash-root {
     cpGr.addQuery('approved', true);
     cpGr.query();
     var sMerit = parseFloat(data.app.merit_score) || 0;
+    if (!sMerit && m10 && m12 && jee) {
+      sMerit = (m10 + m12 + jee) / 3;
+    }
     while (cpGr.next()) {
       var pCut = parseFloat(cpGr.getValue('merit_cutoff')) || 50.0;
       var cId = cpGr.getValue('college');
@@ -2008,6 +2185,11 @@ body[data-theme="dark"] .edu-dash-root {
         intake: parseInt(cpGr.getValue('intake_seats')) || 60,
         eligible: (sMerit >= pCut || curSt === 'in_merit')
       });
+    }
+
+    // If counselling allotments exist, lock preferences
+    if (data.counselling && (data.counselling.round1 || data.counselling.round2)) {
+      data.preferencesLocked = true;
     }
 
     // 2. Fetch / Ensure Round 1 Allotment Record
@@ -2170,6 +2352,13 @@ body[data-theme="dark"] .edu-dash-root {
         d.uploaded = true;
         d.fileName = grAtt.getValue('file_name');
         d.attSysId = grAtt.getUniqueValue();
+        if ((curSt === 'verified' || curSt === 'in_merit' || curSt === 'accepted') && (d.verify_status === 'Pending' || d.verify_status === 'Under Verification')) {
+          d.verify_status = 'Verified';
+          if (grDoc.isValidRecord()) {
+            grDoc.setValue('verify_status', 'Verified');
+            grDoc.update();
+          }
+        }
       } else {
         d.uploaded = false;
         d.fileName = '';
@@ -2395,14 +2584,14 @@ body[data-theme="dark"] .edu-dash-root {
         <sys_created_by>developer.abhinav</sys_created_by>
         <sys_created_on>2026-11-16 10:33:31</sys_created_on>
         <sys_id>12e24d5ec3ac5f10d70532f1b40131de</sys_id>
-        <sys_mod_count>16</sys_mod_count>
+        <sys_mod_count>18</sys_mod_count>
         <sys_name>EduSphere Applicant Dashboard</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sp_widget_12e24d5ec3ac5f10d70532f1b40131de</sys_update_name>
         <sys_updated_by>developer.abhinav</sys_updated_by>
-        <sys_updated_on>2026-11-20 13:49:06</sys_updated_on>
+        <sys_updated_on>2026-11-25 07:19:03</sys_updated_on>
         <template><![CDATA[<div class="edu-dash-root" ng-attr-data-theme="{{c.currentTheme}}">
   <!-- HIDDEN SINGLE FILE INPUT -->
   <input type="file" id="portal_file_input" style="display:none;" 
@@ -2501,7 +2690,7 @@ body[data-theme="dark"] .edu-dash-root {
         <div class="edu-merit-info">
           <div class="edu-merit-tag">&#10024; MERIT LIST POSITION SECURED</div>
           <h2>You are In Merit!</h2>
-          <p>Congratulations, your application is ranked in the central merit list with a Composite Score of <strong>{{c.data.app.merit_score}}</strong>. Your application has been moved into the Counselling &amp; Seat Allotment phase below.</p>
+          <p>Congratulations, your application is ranked and qualified in the central merit list. Your application has been moved into the Counselling &amp; Seat Allotment phase below.</p>
         </div>
       </div>
 
@@ -2634,8 +2823,57 @@ body[data-theme="dark"] .edu-dash-root {
               <strong>{{c.data.app.program_name}}</strong>
             </div>
             <div class="edu-summary-item">
-              <span class="edu-label-dim">Composite Merit Score</span>
-              <strong class="edu-text-gold">{{c.data.app.merit_score}}</strong>
+              <span class="edu-label-dim">Merit Evaluation</span>
+              <strong class="edu-text-gold" style="color:#10b981;">&#10003; Qualified</strong>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1.2 COUNSELLING SCHEDULE TIMELINE -->
+        <div class="edu-card edu-schedule-card" ng-if="c.data.schedule">
+          <div class="edu-card-top" style="margin-bottom: 12px;">
+            <div style="display:flex; align-items:center; gap:10px;">
+              <span class="edu-round-tag" style="background:#0ea5e9;">Schedule</span>
+              <h3 class="edu-card-heading" style="margin:0;">Counselling Round Dates &amp; Deadlines</h3>
+            </div>
+            <span class="edu-badge edu-badge-primary" ng-if="c.data.phase && c.data.phase.round">
+              Round {{c.data.phase.round}} Active
+            </span>
+          </div>
+
+          <div class="edu-alert-box edu-alert-info" ng-if="c.data.phase && c.data.phase.message" style="margin-bottom:16px;">
+            &#8505;&#65039; <strong>Current Stage:</strong> {{c.data.phase.message}}
+          </div>
+
+          <div class="edu-schedule-grid">
+            <div class="edu-sched-round-box">
+              <div class="edu-sched-round-head">
+                <span class="edu-round-tag">Round 1</span>
+                <span class="edu-sched-state" ng-class="{'active': !c.data.counselling.round1_published, 'done': c.data.counselling.round1_published}">
+                  {{c.data.counselling.round1_published ? 'Allotment Published' : 'Open / Scheduled'}}
+                </span>
+              </div>
+              <div class="edu-sched-dates">
+                <div><span>Start Date:</span> <strong>{{c.formatDate(c.data.schedule.round1_start_date || c.data.schedule.counselling_start_date)}}</strong></div>
+                <div><span>Preference End Date:</span> <strong>{{c.formatDateTime(c.data.schedule.round1_pref_deadline)}}</strong></div>
+                <div><span>Result Date:</span> <strong>{{c.formatDate(c.data.schedule.round1_result_date)}}</strong></div>
+                <div><span>Acceptance Deadline:</span> <strong>{{c.formatDateTime(c.data.schedule.round1_acceptance_deadline)}}</strong></div>
+              </div>
+            </div>
+
+            <div class="edu-sched-round-box">
+              <div class="edu-sched-round-head">
+                <span class="edu-round-tag edu-round2-tag">Round 2</span>
+                <span class="edu-sched-state" ng-class="{'active': c.data.counselling.round2_enabled && !c.data.counselling.round2_published, 'done': c.data.counselling.round2_published}">
+                  {{c.data.counselling.round2_published ? 'Allotment Published' : (c.data.counselling.round2_enabled ? 'Active' : 'Starts ' + c.formatDate(c.data.schedule.round2_start_date))}}
+                </span>
+              </div>
+              <div class="edu-sched-dates">
+                <div><span>Start Date:</span> <strong>{{c.formatDate(c.data.schedule.round2_start_date)}}</strong></div>
+                <div><span>Preference / Cutoffs End:</span> <strong>{{c.formatDateTime(c.data.schedule.round2_pref_deadline)}}</strong></div>
+                <div><span>Result Date:</span> <strong>{{c.formatDate(c.data.schedule.round2_result_date)}}</strong></div>
+                <div><span>Acceptance Deadline:</span> <strong>{{c.formatDateTime(c.data.schedule.round2_acceptance_deadline)}}</strong></div>
+              </div>
             </div>
           </div>
         </div>
@@ -2881,7 +3119,14 @@ body[data-theme="dark"] .edu-dash-root {
 
         <!-- Note if Round 2 is not enabled yet -->
         <div ng-if="!c.data.counselling.round2_enabled && !c.data.counselling.round2 && c.data.counselling.round1.decision != 'Accepted'" class="edu-r2-pending-note">
-          &#8505;&#65039; <em>Note: Round 2 (Second Counselling) will be officially activated by the Admissions Committee if vacancies remain after Round 1 confirmations.</em>
+          &#128197; <strong>Round 2 Schedule:</strong>
+          <span ng-if="c.data.schedule && c.data.schedule.round2_start_date">
+            Round 2 (Second Counselling) has not started yet. It is scheduled to start on <strong>{{c.formatDate(c.data.schedule.round2_start_date)}}</strong>
+            <span ng-if="c.data.schedule.round2_result_date"> (Results: <strong>{{c.formatDate(c.data.schedule.round2_result_date)}}</strong><span ng-if="c.data.schedule.round2_acceptance_deadline">, Acceptance Deadline: <strong>{{c.formatDateTime(c.data.schedule.round2_acceptance_deadline)}}</strong></span>)</span>.
+          </span>
+          <span ng-if="!c.data.schedule || !c.data.schedule.round2_start_date">
+            Round 2 (Second Counselling) will be officially activated by the Admissions Committee if vacancies remain after Round 1 confirmations.
+          </span>
         </div>
       </div>
 
@@ -2900,14 +3145,14 @@ body[data-theme="dark"] .edu-dash-root {
           </div>
 
           <div class="edu-data-table">
-            <div class="edu-data-row"><span>Target College</span><strong>{{c.data.app.college_name}}</strong></div>
-            <div class="edu-data-row"><span>Chosen Program</span><strong>{{c.data.app.program_name}}</strong></div>
+            <div class="edu-data-row" ng-if="c.data.app.college_name && c.data.app.status == 'accepted'"><span>Enrolled College</span><strong>{{c.data.app.college_name}}</strong></div>
+            <div class="edu-data-row" ng-if="c.data.app.program_name && c.data.app.status == 'accepted'"><span>Enrolled Program</span><strong>{{c.data.app.program_name}}</strong></div>
             <div class="edu-data-row"><span>Class 10th Score</span><strong>{{c.data.app.class_10_percentage}}%</strong></div>
             <div class="edu-data-row"><span>Class 12th Score</span><strong>{{c.data.app.class_12_percentage}}%</strong></div>
             <div class="edu-data-row"><span>JEE Mains Score</span><strong>{{c.data.app.jee_score}} Percentile</strong></div>
             <div class="edu-data-row edu-row-accent">
-              <span>Composite Merit Score</span>
-              <strong class="edu-merit-val">{{c.data.app.merit_score}}</strong>
+              <span>Central Merit Evaluation</span>
+              <strong class="edu-merit-val" style="color:#10b981;">&#10003; Active in Central Merit Pool</strong>
             </div>
           </div>
         </div>
@@ -3060,33 +3305,6 @@ body[data-theme="dark"] .edu-dash-root {
       </div>
     </div>
   </div>
-
-  <!-- WITHDRAWAL MODAL -->
-  <div ng-if="c.showWithdrawModal" class="edu-modal-backdrop">
-    <div class="edu-modal-box">
-      <div class="edu-modal-head">
-        <h3>&#9888; Confirm Admission Withdrawal</h3>
-        <button class="edu-close" ng-click="c.closeWithdrawModal()">&times;</button>
-      </div>
-      <div class="edu-modal-body">
-        <p>You are requesting to withdraw your confirmed admission and surrender your institutional seat.</p>
-        <p style="margin-top:10px; font-size:13.5px; color:#ef4444;">
-          <strong>Warning:</strong> Withdrawing will permanently cancel your enrollment, release your seat back to the university vacancy pool, and exit you from the admission cycle.
-        </p>
-        <div style="margin-top:14px;">
-          <label class="edu-label">Reason for Withdrawal *</label>
-          <textarea class="edu-input" rows="3" ng-model="c.withdrawalReason" placeholder="Please provide withdrawal reason (e.g. Admitted to another institution)..."></textarea>
-        </div>
-      </div>
-      <div class="edu-modal-foot">
-        <button class="edu-btn edu-btn-ghost" ng-click="c.closeWithdrawModal()">Cancel</button>
-        <button class="edu-btn edu-btn-decline" ng-click="c.confirmWithdraw()" ng-disabled="!c.withdrawalReason || c.actionLoading">
-          Yes, Withdraw Admission
-        </button>
-      </div>
-    </div>
-  </div>
-
 
   <!-- WITHDRAWAL CONFIRMATION MODAL -->
   <div ng-if="c.showWithdrawModal" class="edu-modal-backdrop">

@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sysevent_register">
+    <sysevent_register action="DELETE">
+        <caller_access/>
+        <derived_priority>100</derived_priority>
+        <description>Fired when Student status changes (Deferred, Repeat, Withdrawn, Transferred, Terminated). parm1=reci</description>
+        <event_name>x_1790229_edusph_0.student.lifecycle_upd</event_name>
+        <fired_by>FLW-STU-002 / Lifecycle BR</fired_by>
+        <priority>100</priority>
+        <queue/>
+        <suffix>student.lifecycle_updated</suffix>
+        <sys_class_name>sysevent_register</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-01 07:06:32</sys_created_on>
+        <sys_id>3063ed4fc3b49350d70532f1b401314c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1790229_edusph_0.student.lifecycle_upd</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sysevent_register_3063ed4fc3b49350d70532f1b401314c</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-01 07:06:32</sys_updated_on>
+        <table>x_1790229_edusph_0_student</table>
+    </sysevent_register>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</application>
+        <file_path/>
+        <instance_id>899734a8db923d582f082a5913961960</instance_id>
+        <instance_name>dev199710</instance_name>
+        <name>sysevent_register_3063ed4fc3b49350d70532f1b401314c</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sysevent_register"><sysevent_register action="INSERT_OR_UPDATE"><caller_access/><derived_priority>100</derived_priority><description>Fired when Student status changes (Deferred, Repeat, Withdrawn, Transferred, Terminated). parm1=reci</description><event_name>x_1790229_edusph_0.student.lifecycle_upd</event_name><fired_by>FLW-STU-002 / Lifecycle BR</fired_by><priority>100</priority><queue/><suffix>student.lifecycle_updated</suffix><sys_class_name>sysevent_register</sys_class_name><sys_created_by>developer.abhinav</sys_created_by><sys_created_on>2026-12-01 07:06:32</sys_created_on><sys_id>3063ed4fc3b49350d70532f1b401314c</sys_id><sys_mod_count>0</sys_mod_count><sys_name>x_1790229_edusph_0.student.lifecycle_upd</sys_name><sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package><sys_policy/><sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope><sys_update_name>sysevent_register_3063ed4fc3b49350d70532f1b401314c</sys_update_name><sys_updated_by>developer.abhinav</sys_updated_by><sys_updated_on>2026-12-01 07:06:32</sys_updated_on><table>x_1790229_edusph_0_student</table></sysevent_register></record_update>]]></payload>
+        <payload_hash>-1352831307</payload_hash>
+        <record_name>x_1790229_edusph_0.student.lifecycle_upd</record_name>
+        <reverted_from/>
+        <source>e082a5cbc3b49350d70532f1b40131cc</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-01 07:06:32</sys_created_on>
+        <sys_id>3c63ed4fc3b49350d70532f1b401314f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a2306d33a40000001</sys_recorded_at>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-01 07:06:32</sys_updated_on>
+        <type>Event Registration</type>
+        <update_guid>b863ed4ff0b49350328f0b7117b4d54e</update_guid>
+        <update_guid_history>b863ed4ff0b49350328f0b7117b4d54e:-1352831307</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-01 07:09:34</sys_created_on>
+        <sys_db_object display_value="" name="sysevent_register">sysevent_register</sys_db_object>
+        <sys_id>4b5c8234483f48e4a10390c3d4429224</sys_id>
+        <sys_metadata>3063ed4fc3b49350d70532f1b401314c</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1790229_edusph_0.student.lifecycle_upd</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_parent display_value="Student">08d9a3a2c3589b10d70532f1b40131bf</sys_parent>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_scope_delete display_value="">496efbe1a9de4fe0a3807b4e0edc8400</sys_scope_delete>
+        <sys_update_name>sysevent_register_3063ed4fc3b49350d70532f1b401314c</sys_update_name>
+        <sys_update_version display_value="sysevent_register_3063ed4fc3b49350d70532f1b401314c">3c63ed4fc3b49350d70532f1b401314f</sys_update_version>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-01 07:09:34</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

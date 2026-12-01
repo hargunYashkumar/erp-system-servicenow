@@ -1,0 +1,438 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.ERPHierarchyResolver</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>Shared Wave 1 cross-module institutional leadership and approval chain resolver (Head Dean, Dean, Director, Principal, HOD, Batch Coordinator, and cycle-safe reports_to walk).</description>
+        <mobile_callable>false</mobile_callable>
+        <name>ERPHierarchyResolver</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var ERPHierarchyResolver = Class.create();
+ERPHierarchyResolver.prototype = {
+    TABLE_UNIVERSITY: 'x_1790229_edusph_0_university',
+    TABLE_COLLEGE: 'x_1790229_edusph_0_college',
+    TABLE_DEPARTMENT: 'x_1790229_edusph_0_department',
+    TABLE_SECTION: 'x_1790229_edusph_0_section',
+    TABLE_EMPLOYEE: 'x_1790229_edusph_0_employee',
+    TABLE_COLL_PROG: 'x_1790229_edusph_0_coll_prog',
+
+    ROLE_HEAD_DEAN: 'x_erp.head_dean',
+    ROLE_DEAN: 'x_erp.dean',
+    ROLE_DIRECTOR: 'x_erp.director',
+    ROLE_PRINCIPAL: 'x_erp.principal',
+    ROLE_HOD: 'x_erp.hod',
+    ROLE_BATCH_COORDINATOR: 'x_erp.batch_coordinator',
+
+    GROUP_HEAD_DEAN: 'ERP - Head Dean Office',
+    GROUP_DEANS: 'ERP - University Deans',
+    GROUP_DIRECTORS: 'ERP - College Directors',
+    GROUP_PRINCIPALS: 'ERP - College Principals',
+    GROUP_HODS: 'ERP - Department Heads (HODs)',
+    GROUP_BATCH_COORDINATORS: 'ERP - Batch Coordinators & Mentors',
+
+    initialize: function() {
+    },
+
+    _str: function(val) {
+        return (val !== null && val !== undefined) ? ('' + val).trim() : '';
+    },
+
+    _getActiveEmployee: function(empSysId) {
+        var id = this._str(empSysId);
+        if (!id) return null;
+        var empGR = new GlideRecord(this.TABLE_EMPLOYEE);
+        if (!empGR.get(id)) return null;
+        if (String(empGR.getValue('active')) !== 'true' && String(empGR.getValue('active')) !== '1') {
+            return null;
+        }
+        var userId = this._str(empGR.getValue('user'));
+        if (!userId) return null;
+        var userGR = new GlideRecord('sys_user');
+        if (!userGR.get(userId) || (String(userGR.getValue('active')) !== 'true' && String(userGR.getValue('active')) !== '1')) {
+            return null;
+        }
+        return {
+            employee_sys_id: empGR.getUniqueValue(),
+            emp_id: this._str(empGR.getValue('emp_id')),
+            user_sys_id: userId,
+            name: this._str(empGR.getValue('name')) || this._str(userGR.getValue('name')),
+            designation: this._str(empGR.getValue('designation')),
+            college_sys_id: this._str(empGR.getValue('college')),
+            department_sys_id: this._str(empGR.getValue('department')),
+            reports_to: this._str(empGR.getValue('reports_to'))
+        };
+    },
+
+    getEmployeeUserId: function(empSysId) {
+        var emp = this._getActiveEmployee(empSysId);
+        return emp ? emp.user_sys_id : '';
+    },
+
+    getEmployeeByUserId: function(userId) {
+        var uid = this._str(userId);
+        if (!uid) return null;
+        var empGR = new GlideRecord(this.TABLE_EMPLOYEE);
+        empGR.addQuery('user', uid);
+        empGR.addQuery('active', true);
+        empGR.setLimit(1);
+        empGR.query();
+        if (empGR.next()) {
+            return this._getActiveEmployee(empGR.getUniqueValue());
+        }
+        return null;
+    },
+
+    _getRoleUserIds: function(roleName) {
+        var ids = [];
+        var roleGR = new GlideRecord('sys_user_has_role');
+        roleGR.addQuery('role.name', roleName);
+        roleGR.addQuery('user.active', true);
+        roleGR.query();
+        while (roleGR.next()) {
+            var uid = this._str(roleGR.getValue('user'));
+            if (uid && ids.indexOf(uid) === -1) {
+                ids.push(uid);
+            }
+        }
+        return ids;
+    },
+
+    _findEmployeeByRole: function(roleName, collegeId, departmentId, allowCollegeEmpty) {
+        var roleUsers = this._getRoleUserIds(roleName);
+        if (roleUsers.length === 0) return null;
+
+        var empGR = new GlideRecord(this.TABLE_EMPLOYEE);
+        empGR.addQuery('active', true);
+        empGR.addQuery('user.active', true);
+        empGR.addQuery('user', 'IN', roleUsers.join(','));
+        if (departmentId) {
+            empGR.addQuery('department', departmentId);
+        } else if (collegeId) {
+            if (allowCollegeEmpty) {
+                var qc = empGR.addQuery('college', collegeId);
+                qc.addOrCondition('college', 'ISEMPTY', '');
+            } else {
+                empGR.addQuery('college', collegeId);
+            }
+        }
+        empGR.orderBy('emp_id');
+        empGR.setLimit(1);
+        empGR.query();
+        if (empGR.next()) {
+            return this._getActiveEmployee(empGR.getUniqueValue());
+        }
+        return null;
+    },
+
+    _findActiveGroupUsers: function(groupName, collegeId, requireEmployee) {
+        var userIds = [];
+        var memGR = new GlideRecord('sys_user_grmember');
+        memGR.addQuery('group.name', groupName);
+        memGR.addQuery('group.active', true);
+        memGR.addQuery('user.active', true);
+        memGR.query();
+        while (memGR.next()) {
+            var uid = this._str(memGR.getValue('user'));
+            if (!uid || userIds.indexOf(uid) !== -1) continue;
+            if (collegeId || requireEmployee) {
+                var emp = this.getEmployeeByUserId(uid);
+                if (!emp) continue;
+                if (collegeId && emp.college_sys_id && emp.college_sys_id !== this._str(collegeId)) {
+                    continue;
+                }
+            }
+            userIds.push(uid);
+        }
+        return userIds;
+    },
+
+    getGroupUsers: function(groupName, collegeId) {
+        var scoped = this._findActiveGroupUsers(groupName, collegeId, Boolean(collegeId));
+        if (scoped.length > 0 || !collegeId) {
+            return scoped;
+        }
+        // Fallback to any active employee-backed member of group, then active group user
+        var empBacked = this._findActiveGroupUsers(groupName, '', true);
+        if (empBacked.length > 0) return empBacked;
+        return this._findActiveGroupUsers(groupName, '', false);
+    },
+
+    getHeadDeanEmployee: function(universityId) {
+        var uniId = this._str(universityId);
+        if (uniId) {
+            var uniGR = new GlideRecord(this.TABLE_UNIVERSITY);
+            if (uniGR.get(uniId) && uniGR.getValue('head_dean')) {
+                var hd = this._getActiveEmployee(uniGR.getValue('head_dean'));
+                if (hd) return hd.employee_sys_id;
+            }
+        }
+
+        var anyUniGR = new GlideRecord(this.TABLE_UNIVERSITY);
+        anyUniGR.addQuery('active', true);
+        anyUniGR.addNotNullQuery('head_dean');
+        anyUniGR.orderBy('name');
+        anyUniGR.query();
+        while (anyUniGR.next()) {
+            var hd2 = this._getActiveEmployee(anyUniGR.getValue('head_dean'));
+            if (hd2) return hd2.employee_sys_id;
+        }
+
+        var byRole = this._findEmployeeByRole(this.ROLE_HEAD_DEAN, '', '', false);
+        return byRole ? byRole.employee_sys_id : '';
+    },
+
+    getHeadDean: function(universityId) {
+        var empId = this.getHeadDeanEmployee(universityId);
+        if (empId) {
+            return this.getEmployeeUserId(empId);
+        }
+        var grpUsers = this.getGroupUsers(this.GROUP_HEAD_DEAN, '');
+        return grpUsers.length > 0 ? grpUsers[0] : '';
+    },
+
+    getDeanEmployeeForCollege: function(collegeId) {
+        var colId = this._str(collegeId);
+        if (colId) {
+            var colDean = this._findEmployeeByRole(this.ROLE_DEAN, colId, '', true);
+            if (colDean) return colDean.employee_sys_id;
+        }
+        var anyDean = this._findEmployeeByRole(this.ROLE_DEAN, '', '', false);
+        if (anyDean) return anyDean.employee_sys_id;
+
+        var uniId = '';
+        if (colId) {
+            var cGR = new GlideRecord(this.TABLE_COLLEGE);
+            if (cGR.get(colId)) uniId = this._str(cGR.getValue('university'));
+        }
+        return this.getHeadDeanEmployee(uniId);
+    },
+
+    getDeanForCollege: function(collegeId) {
+        var colId = this._str(collegeId);
+        if (colId) {
+            var colDean = this._findEmployeeByRole(this.ROLE_DEAN, colId, '', true);
+            if (colDean) return colDean.user_sys_id;
+        }
+        var anyDean = this._findEmployeeByRole(this.ROLE_DEAN, '', '', false);
+        if (anyDean) return anyDean.user_sys_id;
+
+        var grpUsers = this.getGroupUsers(this.GROUP_DEANS, colId);
+        if (grpUsers.length > 0) return grpUsers[0];
+
+        var uniId = '';
+        if (colId) {
+            var cGR = new GlideRecord(this.TABLE_COLLEGE);
+            if (cGR.get(colId)) uniId = this._str(cGR.getValue('university'));
+        }
+        return this.getHeadDean(uniId);
+    },
+
+    getDirectorEmployee: function(collegeId) {
+        var colId = this._str(collegeId);
+        if (colId) {
+            var colGR = new GlideRecord(this.TABLE_COLLEGE);
+            if (colGR.get(colId) && colGR.getValue('director')) {
+                var dirId = this._str(colGR.getValue('director'));
+                var emp = this._getActiveEmployee(dirId);
+                if (emp) return emp.employee_sys_id;
+                // Legacy check if college.director temporarily stored sys_user sys_id
+                var legacyEmp = this.getEmployeeByUserId(dirId);
+                if (legacyEmp) return legacyEmp.employee_sys_id;
+            }
+            var byRole = this._findEmployeeByRole(this.ROLE_DIRECTOR, colId, '', false);
+            if (byRole) return byRole.employee_sys_id;
+        }
+        return '';
+    },
+
+    getDirector: function(collegeId) {
+        var colId = this._str(collegeId);
+        if (colId) {
+            var empId = this.getDirectorEmployee(colId);
+            if (empId) return this.getEmployeeUserId(empId);
+
+            // Legacy fallback if college.director holds an active sys_user sys_id directly
+            var colGR = new GlideRecord(this.TABLE_COLLEGE);
+            if (colGR.get(colId) && colGR.getValue('director')) {
+                var uGR = new GlideRecord('sys_user');
+                if (uGR.get(colGR.getValue('director')) && (String(uGR.getValue('active')) === 'true' || String(uGR.getValue('active')) === '1')) {
+                    return uGR.getUniqueValue();
+                }
+            }
+            var grpUsers = this.getGroupUsers(this.GROUP_DIRECTORS, colId);
+            if (grpUsers.length > 0) return grpUsers[0];
+        }
+        return '';
+    },
+
+    getPrincipalEmployee: function(collegeId) {
+        var colId = this._str(collegeId);
+        if (colId) {
+            var byRole = this._findEmployeeByRole(this.ROLE_PRINCIPAL, colId, '', false);
+            if (byRole) return byRole.employee_sys_id;
+        }
+        gs.warn('ERPHierarchyResolver.getPrincipalEmployee: No active Principal found for college ' + colId + '; falling back to Director.');
+        return this.getDirectorEmployee(colId);
+    },
+
+    getPrincipal: function(collegeId) {
+        var colId = this._str(collegeId);
+        if (colId) {
+            var byRole = this._findEmployeeByRole(this.ROLE_PRINCIPAL, colId, '', false);
+            if (byRole) return byRole.user_sys_id;
+
+            var grpUsers = this.getGroupUsers(this.GROUP_PRINCIPALS, colId);
+            if (grpUsers.length > 0) return grpUsers[0];
+        }
+        gs.warn('ERPHierarchyResolver.getPrincipal: No active Principal found for college ' + colId + '; falling back to Director.');
+        return this.getDirector(colId);
+    },
+
+    getHODEmployee: function(departmentId) {
+        var deptId = this._str(departmentId);
+        var collegeId = '';
+        if (deptId) {
+            var deptGR = new GlideRecord(this.TABLE_DEPARTMENT);
+            if (deptGR.get(deptId)) {
+                collegeId = this._str(deptGR.getValue('college'));
+                if (deptGR.getValue('hod')) {
+                    var hod = this._getActiveEmployee(deptGR.getValue('hod'));
+                    if (hod) return hod.employee_sys_id;
+                }
+            }
+            var byRole = this._findEmployeeByRole(this.ROLE_HOD, collegeId, deptId, false);
+            if (byRole) return byRole.employee_sys_id;
+        }
+        gs.warn('ERPHierarchyResolver.getHODEmployee: No active HOD found for department ' + deptId + '; falling back to Principal.');
+        return this.getPrincipalEmployee(collegeId);
+    },
+
+    getHOD: function(departmentId) {
+        var deptId = this._str(departmentId);
+        var collegeId = '';
+        if (deptId) {
+            var deptGR = new GlideRecord(this.TABLE_DEPARTMENT);
+            if (deptGR.get(deptId)) {
+                collegeId = this._str(deptGR.getValue('college'));
+                if (deptGR.getValue('hod')) {
+                    var hod = this._getActiveEmployee(deptGR.getValue('hod'));
+                    if (hod) return hod.user_sys_id;
+                }
+            }
+            var byRole = this._findEmployeeByRole(this.ROLE_HOD, collegeId, deptId, false);
+            if (byRole) return byRole.user_sys_id;
+        }
+        gs.warn('ERPHierarchyResolver.getHOD: No active HOD found for department ' + deptId + '; falling back to Principal.');
+        return this.getPrincipal(collegeId);
+    },
+
+    getHODEmployeeForCollegeProgram: function(collegeId, programId) {
+        var colId = this._str(collegeId);
+        var progId = this._str(programId);
+        if (colId && progId) {
+            var cpGR = new GlideRecord(this.TABLE_COLL_PROG);
+            cpGR.addQuery('college', colId);
+            cpGR.addQuery('program', progId);
+            cpGR.orderByDesc('approved');
+            cpGR.setLimit(1);
+            cpGR.query();
+            if (cpGR.next() && cpGR.getValue('department')) {
+                return this.getHODEmployee(cpGR.getValue('department'));
+            }
+        }
+        return this.getPrincipalEmployee(colId);
+    },
+
+    getHODForCollegeProgram: function(collegeId, programId) {
+        var empId = this.getHODEmployeeForCollegeProgram(collegeId, programId);
+        if (empId) return this.getEmployeeUserId(empId);
+        return this.getPrincipal(collegeId);
+    },
+
+    getBatchCoordinatorEmployee: function(sectionId) {
+        var secId = this._str(sectionId);
+        var collegeId = '';
+        var progId = '';
+        if (secId) {
+            var secGR = new GlideRecord(this.TABLE_SECTION);
+            if (secGR.get(secId)) {
+                collegeId = this._str(secGR.getValue('college'));
+                progId = this._str(secGR.getValue('program'));
+                if (secGR.getValue('batch_coordinator')) {
+                    var bc = this._getActiveEmployee(secGR.getValue('batch_coordinator'));
+                    if (bc) return bc.employee_sys_id;
+                }
+            }
+        }
+        if (progId && collegeId) {
+            return this.getHODEmployeeForCollegeProgram(collegeId, progId);
+        }
+        return this.getPrincipalEmployee(collegeId);
+    },
+
+    getBatchCoordinator: function(sectionId) {
+        var empId = this.getBatchCoordinatorEmployee(sectionId);
+        if (empId) return this.getEmployeeUserId(empId);
+        return '';
+    },
+
+    getApprovalChainForUser: function(empOrUserId, maxHops) {
+        var id = this._str(empOrUserId);
+        var limit = parseInt(maxHops, 10);
+        if (isNaN(limit) || limit <= 0) limit = 5;
+        if (limit > 15) limit = 15;
+
+        var startEmp = this._getActiveEmployee(id) || this.getEmployeeByUserId(id);
+        if (!startEmp) return [];
+
+        var chain = [];
+        var visited = {};
+        visited[startEmp.employee_sys_id] = true;
+
+        var currentMgrId = startEmp.reports_to;
+        var hop = 1;
+        while (currentMgrId && hop <= limit) {
+            if (visited[currentMgrId]) {
+                gs.warn('ERPHierarchyResolver.getApprovalChainForUser: Cycle detected at employee ' + currentMgrId);
+                break;
+            }
+            visited[currentMgrId] = true;
+            var mgr = this._getActiveEmployee(currentMgrId);
+            if (!mgr) break;
+
+            chain.push({
+                level: hop,
+                employee_sys_id: mgr.employee_sys_id,
+                emp_id: mgr.emp_id,
+                user_sys_id: mgr.user_sys_id,
+                name: mgr.name,
+                designation: mgr.designation,
+                college_sys_id: mgr.college_sys_id,
+                department_sys_id: mgr.department_sys_id
+            });
+
+            currentMgrId = mgr.reports_to;
+            hop++;
+        }
+        return chain;
+    },
+
+    type: 'ERPHierarchyResolver'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-01 07:02:42</sys_created_on>
+        <sys_id>a482e5cbc3b49350d70532f1b401314e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ERPHierarchyResolver</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_a482e5cbc3b49350d70532f1b401314e</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-01 07:02:42</sys_updated_on>
+    </sys_script_include>
+</record_update>

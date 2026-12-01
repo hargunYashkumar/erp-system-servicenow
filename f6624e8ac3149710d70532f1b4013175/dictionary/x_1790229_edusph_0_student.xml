@@ -16,14 +16,19 @@
             </choice>
         </element>
         <element label="Graduated On" max_length="40" name="graduated_on" type="glide_date"/>
-        <element label="Roll No" mandatory="true" max_length="40" name="roll_no" type="string"/>
+        <element label="Roll No" mandatory="true" max_length="40" name="roll_no" type="string" unique="true"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Previous Enrollment" max_length="32" name="previous_enrollment" reference="x_1790229_edusph_0_student" reference_qual="userSAMEASuser^EQ" reference_qual_condition="userSAMEASuser^EQ" type="reference"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" display="true" label="User" mandatory="true" max_length="32" name="user" reference="sys_user" reference_qual="roles=x_erp.student^EQ" reference_qual_condition="roles=x_erp.student^EQ" type="reference"/>
         <element attributes="edge_encryption_enabled=true" choice="1" label="Status" mandatory="true" max_length="40" name="status" type="choice">
             <choice>
+                <element inactive_on_update="false" label="Withdrawn" sequence="7" value="Withdrawn"/>
+                <element inactive_on_update="false" label="Alumni" sequence="9" value="Alumni"/>
                 <element inactive_on_update="false" label="Alumini" sequence="1" value="Alumini"/>
                 <element inactive="true" inactive_on_update="true" label="Lateral Entry" sequence="0" value="Lateral Entry"/>
+                <element inactive_on_update="false" label="Deferred" sequence="5" value="Deferred"/>
                 <element inactive_on_update="false" label="Dropout" sequence="4" value="Dropout"/>
+                <element inactive_on_update="false" label="Semester Repeat" sequence="6" value="Semester Repeat"/>
+                <element inactive_on_update="false" label="Transferred" sequence="8" value="Transferred"/>
                 <element inactive_on_update="false" label="Suspended" sequence="3" value="Suspended"/>
                 <element inactive_on_update="false" label="Terminated" sequence="0" value="Terminated"/>
                 <element inactive_on_update="false" label="Active" sequence="2" value="Active"/>
@@ -47,13 +52,16 @@
         <index name="index5">
             <element name="program"/>
         </index>
-        <index name="index6">
-            <element name="section"/>
+        <index name="index6" unique="true">
+            <element name="roll_no"/>
         </index>
         <index name="index7">
-            <element name="semester"/>
+            <element name="section"/>
         </index>
         <index name="index8">
+            <element name="semester"/>
+        </index>
+        <index name="index9">
             <element name="user"/>
         </index>
     </element>

@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.AttendanceRefQual</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>AttendanceRefQual</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var AttendanceRefQual = Class.create();
+AttendanceRefQual.prototype = {
+    initialize: function() {},
+  
+    getStudentsForLoggedUser: function() {
+
+    var employee = new GlideRecord('x_1790229_edusph_0_employee');
+    employee.addQuery('user', gs.getUserID());
+    employee.addQuery('active', true);
+    employee.setLimit(1);
+    employee.query();
+
+    if (!employee.next()) {
+        return 'sys_idISEMPTY';
+    }
+
+    var collegeId = employee.getValue('college');
+
+    if (!collegeId) {
+        return 'sys_idISEMPTY';
+    }
+
+    return 'college=' + collegeId;
+},
+
+
+
+ getSemestersForStudent: function(student) {
+
+    if (!student) {
+        return 'sys_idISEMPTY';
+    }
+
+    var studentGR = new GlideRecord('x_1790229_edusph_0_student');
+
+    if (!studentGR.get(student)) {
+        return 'sys_idISEMPTY';
+    }
+
+    var programId = studentGR.getValue('program');
+    var semesterId = studentGR.getValue('semester');
+
+    if (!programId || !semesterId) {
+        return 'sys_idISEMPTY';
+    }
+
+    return 'sys_id=' + semesterId + '^program=' + programId;
+},
+
+
+    getEmployeesForCurrentCollege: function() {
+
+        var employee = new GlideRecord(
+            'x_1790229_edusph_0_employee'
+        );
+
+        employee.addQuery('user', gs.getUserID());
+        employee.setLimit(1);
+        employee.query();
+
+        if (!employee.next()) {
+            return 'sys_idISEMPTY';
+        }
+
+        var collegeId = employee.getValue('college');
+
+        if (!collegeId) {
+            return 'sys_idISEMPTY';
+        }
+
+        return 'college=' + collegeId;
+    },
+
+
+
+    getScheduledSessionsForCurrentCollege: function() {
+
+        // Get logged-in employee
+        var employee = new GlideRecord(
+            'x_1790229_edusph_0_employee'
+        );
+
+        employee.addQuery('user', gs.getUserID());
+        employee.setLimit(1);
+        employee.query();
+
+        if (!employee.next()) {
+            return 'sys_idISEMPTY';
+        }
+
+        var collegeId = employee.getValue('college');
+
+        if (!collegeId) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Filter sessions by College and Scheduled status
+        return 'college=' + collegeId +
+            '^session_status=Scheduled';
+    },
+
+
+
+    getEligibleRequesters: function() {
+
+        var employeeIds = [];
+
+        // Get selected Session from ProxyRequest
+        var sessionId = current.getValue('session');
+
+        if (!sessionId) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Get original Faculty assigned to the Session
+        var session = new GlideRecord(
+            'x_1790229_edusph_0_class_session'
+        );
+
+        if (session.get(sessionId)) {
+            var originalFaculty = session.getValue('faculty');
+
+            if (originalFaculty) {
+                employeeIds.push(originalFaculty);
+            }
+        }
+
+        // Get logged-in Employee
+        var employee = new GlideRecord(
+            'x_1790229_edusph_0_employee'
+        );
+
+        employee.addQuery('user', gs.getUserID());
+        employee.setLimit(1);
+        employee.query();
+
+        if (employee.next()) {
+
+            // Include logged-in Employee if Faculty
+            if (gs.hasRole('x_erp.faculty')) {
+                employeeIds.push(employee.getUniqueValue());
+            }
+        }
+
+        // Find HOD users
+        var hodRole = new GlideRecord('sys_user_has_role');
+        hodRole.addQuery('role.name', 'x_erp.hod');
+        hodRole.query();
+
+        while (hodRole.next()) {
+
+            var hodEmployee = new GlideRecord(
+                'x_1790229_edusph_0_employee'
+            );
+
+            hodEmployee.addQuery(
+                'user',
+                hodRole.getValue('user')
+            );
+
+            hodEmployee.query();
+
+            while (hodEmployee.next()) {
+                employeeIds.push(hodEmployee.getUniqueValue());
+            }
+        }
+
+        // Remove duplicate Employee sys_ids
+        var uniqueIds = [];
+
+        for (var i = 0; i < employeeIds.length; i++) {
+            if (uniqueIds.indexOf(employeeIds[i]) === -1) {
+                uniqueIds.push(employeeIds[i]);
+            }
+        }
+
+        return uniqueIds.length > 0 ?
+            'sys_idIN' + uniqueIds.join(',') :
+            'sys_idISEMPTY';
+    },
+
+
+
+    getAvailableProxyFaculty: function() {
+
+        var employeeTable = 'x_1790229_edusph_0_employee';
+        var sessionTable = 'x_1790229_edusph_0_class_session';
+
+        // Get selected Session from ProxyRequest
+        var sessionId = current.getValue('session');
+
+        if (!sessionId) {
+            return 'sys_idISEMPTY';
+        }
+
+        var session = new GlideRecord(sessionTable);
+
+        if (!session.get(sessionId)) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Get scheduling details
+        var sessionDate = session.getValue('date');
+        var periodId = session.getValue('period');
+        var collegeId = session.getValue('college');
+        var originalFaculty = session.getValue('faculty');
+
+        if (!sessionDate || !periodId || !collegeId) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Find users having Faculty role
+        var facultyUsers = [];
+
+        var roleGR = new GlideRecord('sys_user_has_role');
+        roleGR.addQuery('role.name', 'x_erp.faculty');
+        roleGR.query();
+
+        while (roleGR.next()) {
+            facultyUsers.push(roleGR.getValue('user'));
+        }
+
+        if (facultyUsers.length === 0) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Find Faculty Employees belonging to same College
+        var facultyEmployees = new GlideRecord(employeeTable);
+
+        facultyEmployees.addQuery('college', collegeId);
+        facultyEmployees.addQuery('user', 'IN', facultyUsers.join(','));
+
+        // Exclude original Faculty
+        if (originalFaculty) {
+            facultyEmployees.addQuery(
+                'sys_id',
+                '!=',
+                originalFaculty
+            );
+        }
+
+        facultyEmployees.query();
+
+        var candidateIds = [];
+
+        while (facultyEmployees.next()) {
+            candidateIds.push(facultyEmployees.getUniqueValue());
+        }
+
+        if (candidateIds.length === 0) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Find already assigned Faculty during the same
+        // Date, Period and College
+        var busyFaculty = {};
+
+        var conflictSession = new GlideRecord(sessionTable);
+
+        conflictSession.addQuery('date', sessionDate);
+        conflictSession.addQuery('period', periodId);
+        conflictSession.addQuery('college', collegeId);
+        conflictSession.addQuery('session_status', 'Scheduled');
+        conflictSession.addQuery('faculty', 'IN', candidateIds.join(','));
+
+        // Exclude the selected session itself
+        conflictSession.addQuery('sys_id', '!=', sessionId);
+
+        conflictSession.query();
+
+        while (conflictSession.next()) {
+            var busyId = conflictSession.getValue('faculty');
+
+            if (busyId) {
+                busyFaculty[busyId] = true;
+            }
+        }
+
+        // Keep only available Faculty
+        var availableIds = [];
+
+        for (var i = 0; i < candidateIds.length; i++) {
+
+            if (!busyFaculty[candidateIds[i]]) {
+                availableIds.push(candidateIds[i]);
+            }
+        }
+
+        return availableIds.length > 0 ?
+            'sys_idIN' + availableIds.join(',') :
+            'sys_idISEMPTY';
+    },
+
+
+
+
+    getSectionsForCurrentCollege: function() {
+
+        // Get logged-in Employee
+        var employee = new GlideRecord(
+            'x_1790229_edusph_0_employee'
+        );
+
+        employee.addQuery('user', gs.getUserID());
+        employee.setLimit(1);
+        employee.query();
+
+        if (!employee.next()) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Get Employee's College
+        var collegeId = employee.getValue('college');
+
+        if (!collegeId) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Filter Sections by College
+        return 'college=' + collegeId;
+    },
+
+
+
+
+    getSessionsForCurrentCollege: function() {
+
+        // Get logged-in Employee
+        var employee = new GlideRecord(
+            'x_1790229_edusph_0_employee'
+        );
+
+        employee.addQuery('user', gs.getUserID());
+        employee.setLimit(1);
+        employee.query();
+
+        if (!employee.next()) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Get Employee's College
+        var collegeId = employee.getValue('college');
+
+        if (!collegeId) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Filter Class Sessions by College
+        return 'college=' + collegeId;
+    },
+
+
+
+    getStudentsForSelectedCollegeAndSection: function() {
+
+        // Get logged-in Employee
+        var employee = new GlideRecord(
+            'x_1790229_edusph_0_employee'
+        );
+
+        employee.addQuery('user', gs.getUserID());
+        employee.setLimit(1);
+        employee.query();
+
+        if (!employee.next()) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Get Employee's College
+        var collegeId = employee.getValue('college');
+
+        if (!collegeId) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Get selected Section from StudentAttendance
+        var sectionId = current.getValue('section');
+
+        if (!sectionId) {
+            return 'sys_idISEMPTY';
+        }
+
+        // Filter Students by College and Section
+        return 'college=' + collegeId +
+            '^section=' + sectionId;
+    },
+
+
+
+    type: 'AttendanceRefQual'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-11-13 11:56:59</sys_created_on>
+        <sys_id>0f19f195c3e0d710d70532f1b4013147</sys_id>
+        <sys_mod_count>10</sys_mod_count>
+        <sys_name>AttendanceRefQual</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_0f19f195c3e0d710d70532f1b4013147</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-11-30 10:38:43</sys_updated_on>
+    </sys_script_include>
+</record_update>

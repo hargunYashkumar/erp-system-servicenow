@@ -1,0 +1,233 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.ERPNotificationService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>Shared Wave 1 event dispatch, property lookup, and multi-college recipient resolution wrapper.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>ERPNotificationService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var ERPNotificationService = Class.create();
+
+ERPNotificationService.EVENTS = {
+    ONBOARDING_SUBMITTED: 'x_1790229_edusph_0.onb.submitted',
+    ONBOARDING_IN_REVIEW: 'x_1790229_edusph_0.onb.in_review',
+    ONBOARDING_APPROVED: 'x_1790229_edusph_0.onb.approved',
+    ONBOARDING_REJECTED: 'x_1790229_edusph_0.onb.rejected',
+    ONBOARDING_GOLIVE: 'x_1790229_edusph_0.onb.golive',
+    AFFILIATION_RENEWAL_DUE: 'x_1790229_edusph_0.aff.renewal_due',
+    AFFILIATION_EXPIRED: 'x_1790229_edusph_0.aff.expired',
+    AFFILIATION_SUSPENDED: 'x_1790229_edusph_0.aff.suspended',
+    COLL_PROG_APPROVED: 'x_1790229_edusph_0.colprog.approved',
+    EMPLOYEE_WELCOME: 'x_1790229_edusph_0.emp.welcome',
+    EMPLOYEE_OFFBOARDED_IMPACT: 'x_1790229_edusph_0.emp.offboarded',
+    AUTHORITY_ASSIGNED: 'x_1790229_edusph_0.auth.assigned',
+    AUTHORITY_REVOKED: 'x_1790229_edusph_0.auth.revoked',
+    HIERARCHY_AUDIT_DIGEST: 'x_1790229_edusph_0.hier.audit_digest',
+    OFFERING_FACULTY_ASSIGNED: 'x_1790229_edusph_0.off.faculty_set',
+    SECTION_COORDINATOR_ASSIGNED: 'x_1790229_edusph_0.sec.coord_set',
+    REGISTRATION_WINDOW_OPEN: 'x_1790229_edusph_0.reg.win_open',
+    REGISTRATION_LATE_STARTED: 'x_1790229_edusph_0.reg.late_start',
+    REGISTRATION_WINDOW_CLOSED: 'x_1790229_edusph_0.reg.win_close',
+    ACADEMIC_YEAR_ROLLOVER: 'x_1790229_edusph_0.ay.rollover',
+    ADMISSION_DUPLICATE_FLAGGED: 'x_1790229_edusph_0.adm.dup_flagged',
+    ADMISSION_CORRECTION_REQUESTED: 'x_1790229_edusph_0.adm.corr_req',
+    STUDENT_ENROLLED: 'x_1790229_edusph_0.stu.enrolled',
+    STUDENT_LIFECYCLE_UPDATED: 'x_1790229_edusph_0.stu.lifecycle',
+    STUDENT_DEFERRAL_EXPIRING: 'x_1790229_edusph_0.stu.defer_due',
+    COURSE_REG_SUBMITTED: 'x_1790229_edusph_0.creg.submitted',
+    COURSE_REG_APPROVED: 'x_1790229_edusph_0.creg.approved',
+    COURSE_REG_REJECTED: 'x_1790229_edusph_0.creg.rejected',
+    COURSE_REG_DROPPED: 'x_1790229_edusph_0.creg.dropped'
+};
+
+ERPNotificationService.prototype = {
+    EVENTS: ERPNotificationService.EVENTS,
+    PROP_PREFIX: 'x_1790229_edusph_0.',
+
+    initialize: function() {
+        this.resolver = new ERPHierarchyResolver();
+    },
+
+    _str: function(val) {
+        return (val !== null && val !== undefined) ? ('' + val).trim() : '';
+    },
+
+    _formatParm: function(parm) {
+        if (parm === null || parm === undefined) return '';
+        if (Array.isArray(parm)) {
+            var clean = [];
+            for (var i = 0; i < parm.length; i++) {
+                var s = this._str(parm[i]);
+                if (s && clean.indexOf(s) === -1) clean.push(s);
+            }
+            return clean.join(',');
+        }
+        return '' + parm;
+    },
+
+    getProperty: function(propSuffix, defaultValue) {
+        var key = propSuffix.indexOf(this.PROP_PREFIX) === 0 ? propSuffix : (this.PROP_PREFIX + propSuffix);
+        return gs.getProperty(key, defaultValue !== undefined ? '' + defaultValue : '');
+    },
+
+    getIntProperty: function(propSuffix, defaultValue) {
+        var raw = this.getProperty(propSuffix, defaultValue);
+        var parsed = parseInt(raw, 10);
+        return isNaN(parsed) ? defaultValue : parsed;
+    },
+
+    isNotificationsEnabled: function() {
+        return String(this.getProperty('notifications.enabled', 'true')).toLowerCase() !== 'false';
+    },
+
+    fireEvent: function(eventName, recordOrTable, sysIdOrParm1, parm1OrParm2, parm2Opt) {
+        if (!eventName) {
+            gs.warn('ERPNotificationService.fireEvent: eventName is required.');
+            return false;
+        }
+        if (!this.isNotificationsEnabled()) {
+            gs.info('ERPNotificationService.fireEvent: notifications disabled via system property; skipped ' + eventName);
+            return false;
+        }
+
+        var targetGR = null;
+        var p1 = '';
+        var p2 = '';
+
+        if (typeof recordOrTable === 'string') {
+            var tbl = this._str(recordOrTable);
+            var recId = this._str(sysIdOrParm1);
+            if (tbl && recId) {
+                var gr = new GlideRecord(tbl);
+                if (gr.get(recId)) {
+                    targetGR = gr;
+                }
+            }
+            p1 = this._formatParm(parm1OrParm2);
+            p2 = this._formatParm(parm2Opt);
+        } else if (recordOrTable && typeof recordOrTable.isValidRecord === 'function') {
+            targetGR = recordOrTable;
+            p1 = this._formatParm(sysIdOrParm1);
+            p2 = this._formatParm(parm1OrParm2);
+        } else if (recordOrTable && typeof recordOrTable.getTableName === 'function') {
+            targetGR = recordOrTable;
+            p1 = this._formatParm(sysIdOrParm1);
+            p2 = this._formatParm(parm1OrParm2);
+        }
+
+        if (!targetGR || !targetGR.isValidRecord()) {
+            gs.warn('ERPNotificationService.fireEvent: Invalid or unsaved GlideRecord for event ' + eventName);
+            return false;
+        }
+
+        gs.eventQueue(eventName, targetGR, p1, p2);
+        return true;
+    },
+
+    getGroupRecipients: function(groupName, collegeId) {
+        return this.resolver.getGroupUsers(groupName, collegeId);
+    },
+
+    getGroupRecipientsString: function(groupName, collegeId) {
+        return this._formatParm(this.getGroupRecipients(groupName, collegeId));
+    },
+
+    getRoleRecipients: function(roleName, collegeId) {
+        var roleUsers = this.resolver._getRoleUserIds(roleName);
+        if (roleUsers.length === 0) return [];
+        if (!collegeId) return roleUsers;
+
+        var empGR = new GlideRecord('x_1790229_edusph_0_employee');
+        empGR.addQuery('active', true);
+        empGR.addQuery('user', 'IN', roleUsers.join(','));
+        empGR.addQuery('college', this._str(collegeId));
+        empGR.query();
+        var ids = [];
+        while (empGR.next()) {
+            var uid = this._str(empGR.getValue('user'));
+            if (uid && ids.indexOf(uid) === -1) ids.push(uid);
+        }
+        return ids;
+    },
+
+    getRoleRecipientsString: function(roleName, collegeId) {
+        return this._formatParm(this.getRoleRecipients(roleName, collegeId));
+    },
+
+    getCollegeLeadershipRecipients: function(collegeId, includeAdminOffice) {
+        var ids = [];
+        var colId = this._str(collegeId);
+        if (!colId) return '';
+
+        var dir = this.resolver.getDirector(colId);
+        var prin = this.resolver.getPrincipal(colId);
+        if (dir && ids.indexOf(dir) === -1) ids.push(dir);
+        if (prin && ids.indexOf(prin) === -1) ids.push(prin);
+
+        if (includeAdminOffice) {
+            var admins = this.getGroupRecipients('ERP - Admission & Registration Office', colId);
+            for (var i = 0; i < admins.length; i++) {
+                if (ids.indexOf(admins[i]) === -1) ids.push(admins[i]);
+            }
+        }
+        return ids.join(',');
+    },
+
+    getUniversityAdminRecipients: function(universityId) {
+        var ids = [];
+        var hd = this.resolver.getHeadDean(universityId);
+        if (hd) ids.push(hd);
+        var office = this.getGroupRecipients('ERP - University Administration Office', '');
+        for (var i = 0; i < office.length; i++) {
+            if (ids.indexOf(office[i]) === -1) ids.push(office[i]);
+        }
+        return ids.join(',');
+    },
+
+    resolveRecipientsString: function(items) {
+        var arr = Array.isArray(items) ? items : this._str(items).split(',');
+        var out = [];
+        for (var i = 0; i < arr.length; i++) {
+            var item = this._str(arr[i]);
+            if (!item) continue;
+            if (item.indexOf('group:') === 0) {
+                var grpName = item.substring(6).trim();
+                var grpIds = this.getGroupRecipients(grpName, '');
+                for (var g = 0; g < grpIds.length; g++) {
+                    if (out.indexOf(grpIds[g]) === -1) out.push(grpIds[g]);
+                }
+                continue;
+            }
+            // Check if active sys_user sys_id
+            var uGR = new GlideRecord('sys_user');
+            if (uGR.get(item) && (String(uGR.getValue('active')) === 'true' || String(uGR.getValue('active')) === '1')) {
+                if (out.indexOf(item) === -1) out.push(item);
+                continue;
+            }
+            // Else check if active Employee sys_id
+            var uid = this.resolver.getEmployeeUserId(item);
+            if (uid && out.indexOf(uid) === -1) out.push(uid);
+        }
+        return out.join(',');
+    },
+
+    type: 'ERPNotificationService'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-01 07:04:27</sys_created_on>
+        <sys_id>52e2a10fc3b49350d70532f1b401318e</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name>ERPNotificationService</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_52e2a10fc3b49350d70532f1b401318e</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-01 07:09:40</sys_updated_on>
+    </sys_script_include>
+</record_update>

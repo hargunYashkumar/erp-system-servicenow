@@ -17,12 +17,15 @@
                 <element inactive="true" inactive_on_update="true" label="other" sequence="5" value="other"/>
             </choice>
         </element>
-        <element label="Code" mandatory="true" max_length="40" name="code" type="string"/>
+        <element label="Code" mandatory="true" max_length="40" name="code" type="string" unique="true"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Prerequisite" max_length="32" name="prerequisite" reference="x_1790229_edusph_0_course" type="reference"/>
-        <index name="index">
-            <element name="prerequisite"/>
+        <index name="index" unique="true">
+            <element name="code"/>
         </index>
         <index name="index2">
+            <element name="prerequisite"/>
+        </index>
+        <index name="index3">
             <element name="university"/>
         </index>
     </element>

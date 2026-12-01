@@ -5,13 +5,14 @@
   var c = this;
 
   // Unified Theme System
-  var savedTheme = localStorage.getItem('edusphere_theme') || 'dark';
+  var savedTheme = localStorage.getItem('edusphere_portal_theme') || localStorage.getItem('edusphere_theme') || 'dark';
   c.currentTheme = savedTheme;
   document.documentElement.setAttribute('data-theme', savedTheme);
   document.body.setAttribute('data-theme', savedTheme);
 
   c.toggleTheme = function() {
     c.currentTheme = (c.currentTheme == 'dark') ? 'light' : 'dark';
+    localStorage.setItem('edusphere_portal_theme', c.currentTheme);
     localStorage.setItem('edusphere_theme', c.currentTheme);
     document.documentElement.setAttribute('data-theme', c.currentTheme);
     document.body.setAttribute('data-theme', c.currentTheme);
@@ -583,6 +584,87 @@
   border-top: 1px solid #f1f5f9 !important;
   color: #64748b !important;
 }
+
+
+/* ========================================================================== */
+/* EXPLICIT PX TYPOGRAPHY OVERRIDES (Overrides Bootstrap 3 10px root rem)      */
+/* ========================================================================== */
+.edu-reg-root {
+  font-size: 15px !important;
+}
+.edu-nav-brand {
+  font-size: 18px !important;
+}
+.edu-nav-link {
+  font-size: 15px !important;
+}
+.edu-badge-reg {
+  font-size: 13.5px !important;
+  padding: 6px 14px !important;
+}
+.edu-reg-title {
+  font-size: 28px !important;
+  line-height: 1.25 !important;
+}
+.edu-reg-subtitle {
+  font-size: 15.5px !important;
+  line-height: 1.55 !important;
+}
+.edu-label {
+  font-size: 14.5px !important;
+  font-weight: 600 !important;
+}
+.edu-input {
+  height: 48px !important;
+  font-size: 15.5px !important;
+  padding: 12px 16px !important;
+}
+.edu-input-with-icon {
+  padding-left: 44px !important;
+}
+.edu-field-icon {
+  left: 14px !important;
+  width: 19px !important;
+  height: 19px !important;
+}
+.edu-hint, .edu-helper-text {
+  font-size: 13.5px !important;
+  color: #94a3b8 !important;
+  line-height: 1.45 !important;
+}
+[data-theme="light"] .edu-hint,
+[data-theme="light"] .edu-helper-text {
+  color: #64748b !important;
+}
+.edu-btn-reg-submit {
+  height: 50px !important;
+  font-size: 16px !important;
+  padding: 12px 24px !important;
+}
+.edu-reg-footer-links {
+  font-size: 14.5px !important;
+}
+.edu-link-gold {
+  font-size: 14.5px !important;
+}
+.edu-reg-alert, .edu-alert-success {
+  font-size: 14.5px !important;
+}
+.edu-success-title {
+  font-size: 24px !important;
+}
+.edu-success-desc, .edu-email-pill, .edu-signed-text, .edu-user-signed-badge {
+  font-size: 15px !important;
+}
+.edu-success-notice, .edu-btn-reg-primary, .edu-btn-reg-ghost {
+  font-size: 14.5px !important;
+}
+[data-theme="light"] .edu-btn-reg-ghost {
+  color: #475569 !important;
+}
+[data-theme="light"] .edu-btn-reg-ghost:hover {
+  color: #0f172a !important;
+}
 </css>
         <data_table>sp_instance</data_table>
         <demo_data/>
@@ -628,14 +710,14 @@
         <sys_created_by>developer.abhinav</sys_created_by>
         <sys_created_on>2026-11-16 10:34:36</sys_created_on>
         <sys_id>4223c19ec3ac5f10d70532f1b401314a</sys_id>
-        <sys_mod_count>8</sys_mod_count>
+        <sys_mod_count>9</sys_mod_count>
         <sys_name>EduSphere Admission Auth</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sp_widget_4223c19ec3ac5f10d70532f1b401314a</sys_update_name>
         <sys_updated_by>developer.abhinav</sys_updated_by>
-        <sys_updated_on>2026-11-19 10:19:51</sys_updated_on>
+        <sys_updated_on>2026-11-25 07:16:36</sys_updated_on>
         <template><![CDATA[<div class="edu-reg-root" ng-attr-data-theme="{{c.currentTheme}}">
   <!-- NAVBAR -->
   <nav class="edu-nav">

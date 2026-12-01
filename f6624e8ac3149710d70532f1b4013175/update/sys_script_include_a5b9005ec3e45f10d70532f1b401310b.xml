@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
     <sys_script_include action="INSERT_OR_UPDATE">
-        <access>package_private</access>
+        <access>public</access>
         <active>true</active>
         <api_name>x_1790229_edusph_0.ExaminationRefQual </api_name>
         <caller_access/>
@@ -14,33 +14,48 @@ ExaminationRefQual.prototype = {
     initialize: function() {},
 
   // exam event 
-    getLoggedInCollege: function() {
-		
-        var emp = new GlideRecord('x_1790229_edusph_0_employee');
-        emp.addQuery('user', gs.getUserID());
-        emp.addQuery('active', true);
-        emp.setLimit(1);
-        emp.query();
+   getLoggedInCollege: function() {
+        var userId = gs.getUserID();
+        var collegeId = '';
 
-        if (emp.next()) {
-            var collegeId = emp.getValue('college');
-       
+        // 1. Check Student table first
+        var student = new GlideRecord('x_1790229_edusph_0_student');
+        student.addQuery('user', userId);
+        student.setLimit(1);
+        student.query();
+
+        if (student.next()) {
+            collegeId = student.getValue('college');
+        } else {
+            // 2. Fallback to Employee table if not found in Student
+            var emp = new GlideRecord('x_1790229_edusph_0_employee');
+            emp.addQuery('user', userId);
+            emp.addQuery('active', true);
+            emp.setLimit(1);
+            emp.query();
+
+            if (emp.next()) {
+                collegeId = emp.getValue('college');
+            }
+        }
+
+        // 3. Validate that the resolved college exists and is active
+        if (collegeId) {
             var college = new GlideRecord('x_1790229_edusph_0_college');
             college.addQuery('sys_id', collegeId);
             college.addQuery('status', 'active');
             college.setLimit(1);
             college.query();
-          
+
             if (college.next()) {
-                 return 'sys_idIN=' + collegeId;
+                return 'sys_idIN' + collegeId;
             }
         }
 
-        return "sys_idINempty" ;
+        return 'sys_idINempty';
     },
-
+	
 	getSemesterByCollege: function(collegeId) {
-
     if (!collegeId) {
         return 'sys_idINempty';
     }
@@ -51,14 +66,15 @@ ExaminationRefQual.prototype = {
  
  // Exam Schedule 	
 getExamByCollege: function() {
-
     var collegeQuery = this.getLoggedInCollege();
 
     if (!collegeQuery || collegeQuery == 'sys_idINempty') {
         return 'sys_idINempty';
     }
 
-    return collegeQuery;
+    // Strip 'sys_idIN' so it becomes 'college=<sys_id>'
+    var collegeId = collegeQuery.replace('sys_idIN', '');
+    return 'college=' + collegeId;
 },
 
 getCourseByExam: function(examId) {
@@ -108,8 +124,8 @@ getCourseByExam: function(examId) {
         return 'sys_idINempty';
     }
 
-    var collegeId = collegeQuery.replace('sys_idIN=', '');
-
+    var collegeId = collegeQuery.replace('sys_idIN', '');
+	
     return 'college=' + collegeId;
 },
 
@@ -117,9 +133,9 @@ getCourseByExam: function(examId) {
 
   getFinalizedPlanByCollege: function() {
 
-    var collegeId = this.getLoggedInCollege();
-
-    gs.info('Seat Plan Qualifier - College ID: ' + collegeId);
+    var collegeQuery = this.getLoggedInCollege();
+	var collegeId = collegeQuery.replace('sys_idIN', '');
+    gs.addInfoMessage('Seat Plan Qualifier - College ID: ' + collegeId);
 
     if (!collegeId) {
         return 'sys_id=-1';
@@ -130,7 +146,7 @@ getCourseByExam: function(examId) {
     plan.addQuery('finalized', true);
     plan.addQuery('exam.college', collegeId);
     plan.query();
-
+	gs.addInfoMessage("Plan row Count "+plan.getRowCount());
     var planIds = [];
 
     while (plan.next()) {
@@ -148,11 +164,13 @@ getCourseByExam: function(examId) {
 
 getStudentByCollege: function() {
 
-    var collegeId = this.getLoggedInCollege();
-    if (!collegeId) {
+    var collegeQuery = this.getLoggedInCollege();
+	
+    if (!collegeQuery) {
         return 'sys_idINempty';
     }
-
+	var collegeId = collegeQuery.replace('sys_idIN', '');
+	
     return 'college=' + collegeId;
 },
 
@@ -177,7 +195,8 @@ getStudentByCollege: function() {
     // Get College and Semester from Exam
     var examCollege = exam.getValue('college');
     var semesterId = exam.getValue('semester');
-
+	
+	collegeId = collegeId.replace('sys_idIN', '');
     // Validate Exam belongs to logged-in user's College
     if (examCollege != collegeId || !semesterId) {
         return 'sys_idINempty';
@@ -222,7 +241,7 @@ getStudentByCollege: function() {
  getSemesterForLoggedInCollege: function() {
 
     var collegeId = this.getLoggedInCollege();
-
+	collegeId = collegeId.replace('sys_idIN', '');
     if (!collegeId) {
         return 'sys_idINempty';
     }
@@ -233,7 +252,7 @@ getStudentByCollege: function() {
  getStudentsBySemester: function(semesterId) {
 
     var collegeId = this.getLoggedInCollege();
-
+     collegeId = collegeId.replace('sys_idIN', '');
     if (!collegeId || !semesterId) {
         return 'sys_idINempty';
     }
@@ -247,7 +266,7 @@ getStudentByCollege: function() {
   getEligibleBacklogStudents: function() {
 
     var collegeId = this.getLoggedInCollege();
-
+  collegeId = collegeId.replace('sys_idIN', '');
     if (!collegeId) {
         return 'sys_idINempty';
     }
@@ -285,49 +304,31 @@ getStudentByCollege: function() {
 },
 
 getEligibleBacklogCourses: function(studentId) {
-
     if (!studentId) {
         return 'sys_idINempty';
     }
 
-    var eligibleCourses = {};
-
+    var eligibleOfferings = {};
     var mark = new GlideRecord('x_1790229_edusph_0_mark');
     mark.addQuery('student', studentId);
     mark.addQuery('obtained', '<', 36);
+    mark.addNotNullQuery('offering.sys_id'); // Validates the offering record exists without a 2nd GlideRecord
     mark.query();
 
     while (mark.next()) {
-
         var offeringId = mark.getValue('offering');
-
-        if (!offeringId) {
-            continue;
-        }
-
-        var offering = new GlideRecord(
-            'x_1790229_edusph_0_course_offering'
-        );
-
-        if (offering.get(offeringId)) {
-
-            var courseId = offering.getValue('course');
-
-            if (courseId) {
-                eligibleCourses[courseId] = true;
-            }
+        if (offeringId) {
+            eligibleOfferings[offeringId] = true;
         }
     }
 
-    var courseIds = Object.keys(eligibleCourses);
-
-    if (courseIds.length > 0) {
-        return 'sys_idIN' + courseIds.join(',');
+    var offeringIds = Object.keys(eligibleOfferings);
+    if (offeringIds.length > 0) {
+        return 'sys_idIN' + offeringIds.join(',');
     }
 
     return 'sys_idINempty';
 },
-
  getPaidFeeByStudent: function(studentId) {
 
     if (!studentId) {
@@ -349,7 +350,7 @@ getPaymentByFee: function(feeId) {
 getBacklogExamByCollege: function() {
 
     var collegeId = this.getLoggedInCollege();
-
+     collegeId = collegeId.replace('sys_idIN', '');
     if (!collegeId) {
         return 'sys_idINempty';
     }
@@ -362,13 +363,13 @@ getBacklogExamByCollege: function() {
         <sys_created_by>Developer-Rakshit</sys_created_by>
         <sys_created_on>2026-11-16 06:25:45</sys_created_on>
         <sys_id>a5b9005ec3e45f10d70532f1b401310b</sys_id>
-        <sys_mod_count>32</sys_mod_count>
+        <sys_mod_count>68</sys_mod_count>
         <sys_name>ExaminationRefQual </sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_a5b9005ec3e45f10d70532f1b401310b</sys_update_name>
-        <sys_updated_by>Developer-Rakshit</sys_updated_by>
-        <sys_updated_on>2026-11-16 10:07:54</sys_updated_on>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-11-30 10:38:44</sys_updated_on>
     </sys_script_include>
 </record_update>

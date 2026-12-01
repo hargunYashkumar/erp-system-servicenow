@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
     <sys_script_include action="INSERT_OR_UPDATE">
-        <access>package_private</access>
+        <access>public</access>
         <active>true</active>
         <api_name>x_1790229_edusph_0.EmployeeRefQual</api_name>
         <caller_access/>
@@ -76,23 +76,63 @@ EmployeeRefQual.prototype = {
      * Users with Faculty role from the same college.
      */
     getUsers: function(current) {
-
         var noRecords = 'sys_id=-1';
 
-        if (!current)
+        // Collect all active users holding any internal staff x_erp.* role (exclude student & applicant)
+        var staffUserIds = [];
+        var roleGR = new GlideRecord('sys_user_has_role');
+        roleGR.addQuery('role.name', 'STARTSWITH', 'x_erp.');
+        roleGR.addQuery('role.name', '!=', 'x_erp.student');
+        roleGR.addQuery('role.name', '!=', 'x_erp.applicant');
+        roleGR.addQuery('user.active', true);
+        roleGR.query();
+        while (roleGR.next()) {
+            var uid = roleGR.getValue('user');
+            if (uid && staffUserIds.indexOf(uid) === -1) {
+                staffUserIds.push(uid);
+            }
+        }
+
+        if (staffUserIds.length === 0) {
             return noRecords;
+        }
 
-        var collegeId = current.getValue('college');
+        // Exclude users already linked to another active Employee record
+        var assignedUserIds = [];
+        var empGR = new GlideRecord(this.EMPLOYEE_TABLE);
+        empGR.addQuery('active', true);
+        empGR.addNotNullQuery('user');
+        if (current && typeof current.isNewRecord === 'function' && !current.isNewRecord()) {
+            empGR.addQuery('sys_id', '!=', current.getUniqueValue());
+        }
+        empGR.query();
+        while (empGR.next()) {
+            var linkedUid = empGR.getValue('user');
+            if (linkedUid && assignedUserIds.indexOf(linkedUid) === -1) {
+                assignedUserIds.push(linkedUid);
+            }
+        }
 
-        if (!collegeId)
+        var availableIds = [];
+        for (var i = 0; i < staffUserIds.length; i++) {
+            if (assignedUserIds.indexOf(staffUserIds[i]) === -1) {
+                availableIds.push(staffUserIds[i]);
+            }
+        }
+
+        // Always keep current record's user selectable when editing
+        if (current) {
+            var curUserId = current.getValue('user');
+            if (curUserId && availableIds.indexOf(curUserId) === -1) {
+                availableIds.push(curUserId);
+            }
+        }
+
+        if (availableIds.length === 0) {
             return noRecords;
+        }
 
-        var facultyUserIds = this._getFacultyUserIds(collegeId);
-
-        if (facultyUserIds.length === 0)
-            return noRecords;
-
-        return 'sys_idIN' + facultyUserIds.join(',');
+        return 'sys_idIN' + availableIds.join(',');
     },
 
     /**
@@ -101,42 +141,33 @@ EmployeeRefQual.prototype = {
      * the Faculty role and belong to the same college.
      */
     getReportsTo: function(current) {
-
         var noRecords = 'sys_id=-1';
-
-        if (!current)
-            return noRecords;
-
-        var collegeId = current.getValue('college');
-
-        if (!collegeId)
-            return noRecords;
-
-        var facultyUserIds = this._getFacultyUserIds(collegeId);
-
-        if (facultyUserIds.length === 0)
-            return noRecords;
+        var collegeId = current ? current.getValue('college') : '';
 
         var employeeGR = new GlideRecord(this.EMPLOYEE_TABLE);
-        employeeGR.addQuery('college', collegeId);
         employeeGR.addQuery('active', true);
-        employeeGR.addQuery('user', 'IN', facultyUserIds.join(','));
 
-        // Prevent an employee from reporting to themselves.
-        if (!current.isNewRecord())
+        if (collegeId) {
+            var qc = employeeGR.addQuery('college', collegeId);
+            qc.addOrCondition('college', 'ISEMPTY', '');
+        } else {
+            employeeGR.addNullQuery('college');
+        }
+
+        if (current && typeof current.isNewRecord === 'function' && !current.isNewRecord()) {
             employeeGR.addQuery('sys_id', '!=', current.getUniqueValue());
+        }
 
         employeeGR.query();
 
         var employeeIds = [];
-
         while (employeeGR.next()) {
-
             employeeIds.push(employeeGR.getUniqueValue());
         }
 
-        if (employeeIds.length === 0)
+        if (employeeIds.length === 0) {
             return noRecords;
+        }
 
         return 'sys_idIN' + employeeIds.join(',');
     },
@@ -181,13 +212,13 @@ EmployeeRefQual.prototype = {
         <sys_created_by>Developer-NikhilP</sys_created_by>
         <sys_created_on>2026-11-13 12:56:00</sys_created_on>
         <sys_id>84b60215c364d710d70532f1b40131a9</sys_id>
-        <sys_mod_count>2</sys_mod_count>
+        <sys_mod_count>4</sys_mod_count>
         <sys_name>EmployeeRefQual</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_84b60215c364d710d70532f1b40131a9</sys_update_name>
-        <sys_updated_by>Developer-NikhilP</sys_updated_by>
-        <sys_updated_on>2026-11-13 13:07:03</sys_updated_on>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:38:17</sys_updated_on>
     </sys_script_include>
 </record_update>

@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sysevent_register">
+    <sysevent_register action="INSERT_OR_UPDATE">
+        <caller_access/>
+        <derived_priority>100</derived_priority>
+        <description>Employee relieved from leadership authority. parm1=user_id, parm2=role title.</description>
+        <event_name>x_1790229_edusph_0.auth.revoked</event_name>
+        <fired_by>Organization Hierarchy BR</fired_by>
+        <priority>100</priority>
+        <queue/>
+        <suffix>auth.revoked</suffix>
+        <sys_class_name>sysevent_register</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-01 07:09:39</sys_created_on>
+        <sys_id>ee1429cfc3b49350d70532f1b4013154</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>x_1790229_edusph_0.auth.revoked</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sysevent_register_ee1429cfc3b49350d70532f1b4013154</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-01 07:09:39</sys_updated_on>
+        <table>x_1790229_edusph_0_employee</table>
+    </sysevent_register>
+</record_update>

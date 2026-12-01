@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
     <sys_script_include action="INSERT_OR_UPDATE">
-        <access>package_private</access>
+        <access>public</access>
         <active>true</active>
         <api_name>x_1790229_edusph_0.AcademicStructureRefQual</api_name>
         <caller_access/>
@@ -103,7 +103,7 @@ AcademicStructureRefQual.prototype = {
 
         var noRecords = 'sys_id=-1';
 
-        var today = gs.nowDate();
+        var today = new GlideDate().getValue();
 
         var academicYearGR = new GlideRecord(
             'x_1790229_edusph_0_academic_year'
@@ -319,13 +319,13 @@ AcademicStructureRefQual.prototype = {
         <sys_created_by>Developer-NikhilP</sys_created_by>
         <sys_created_on>2026-11-13 12:37:10</sys_created_on>
         <sys_id>48624a59c324d710d70532f1b40131bc</sys_id>
-        <sys_mod_count>4</sys_mod_count>
+        <sys_mod_count>6</sys_mod_count>
         <sys_name>AcademicStructureRefQual</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_48624a59c324d710d70532f1b40131bc</sys_update_name>
-        <sys_updated_by>Developer-Hemendra</sys_updated_by>
-        <sys_updated_on>2026-11-20 07:47:06</sys_updated_on>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-01 06:38:17</sys_updated_on>
     </sys_script_include>
 </record_update>
