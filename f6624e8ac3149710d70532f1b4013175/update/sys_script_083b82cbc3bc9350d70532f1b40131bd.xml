@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_section</collection>
+        <condition>current.isNewRecord() || current.strength.changes() || current.batch_coordinator.changes() || current.college.changes()</condition>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Validate Section strength &amp; coordinator</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+
+    var MIN_STRENGTH = 20;
+    var MAX_STRENGTH = 66;
+
+    if (!current.strength.nil()) {
+        var raw = (current.getValue('strength') + '').trim();
+
+        if (!/^\d+$/.test(raw)) {
+            gs.addErrorMessage('Strength must be a whole number.');
+            current.setAbortAction(true);
+            return;
+        }
+
+        var strength = parseInt(raw, 10);
+        current.setValue('strength', strength);
+
+        if (strength < MIN_STRENGTH || strength > MAX_STRENGTH) {
+            // gs.hasRole() also returns true for admin
+            if (gs.hasRole('x_erp.director')) {
+                gs.addInfoMessage('Strength ' + strength + ' is outside the normal range (' +
+                    MIN_STRENGTH + '-' + MAX_STRENGTH + '). Saved using director/admin override.');
+            } else {
+                gs.addErrorMessage('Strength must be between ' + MIN_STRENGTH + ' and ' +
+                    MAX_STRENGTH + '. Only a director or admin can override this.');
+                current.setAbortAction(true);
+                return;
+            }
+        }
+    }
+
+    if (!current.batch_coordinator.nil() && !current.college.nil()) {
+        var coordinatorCollege = current.batch_coordinator.college + '';
+
+        if (coordinatorCollege != current.getValue('college')) {
+            gs.addErrorMessage('Batch Coordinator ' + current.batch_coordinator.getDisplayValue() +
+                ' does not belong to ' + current.college.getDisplayValue() +
+                '. Choose a coordinator from the same college.');
+            current.setAbortAction(true);
+        }
+    }
+
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-NikhilN</sys_created_by>
+        <sys_created_on>2026-12-01 10:05:38</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>083b82cbc3bc9350d70532f1b40131bd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Validate Section strength &amp; coordinator</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_083b82cbc3bc9350d70532f1b40131bd</sys_update_name>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-01 10:05:38</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=083b82cbc3bc9350d70532f1b40131bd"/>
+</record_update>

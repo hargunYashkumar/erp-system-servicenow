@@ -13,7 +13,7 @@
                 <element inactive_on_update="false" label="Draft" sequence="0" value="draft"/>
             </choice>
         </element>
-        <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Course" mandatory="true" max_length="32" name="course" reference="x_1790229_edusph_0_course" type="reference"/>
+        <element attributes="edge_encryption_enabled=true,encode_utf8=false" display="true" label="Course" mandatory="true" max_length="32" name="course" reference="x_1790229_edusph_0_course" type="reference"/>
         <index name="index">
             <element name="college"/>
         </index>

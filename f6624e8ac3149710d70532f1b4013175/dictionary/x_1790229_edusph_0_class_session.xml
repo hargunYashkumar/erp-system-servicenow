@@ -3,7 +3,7 @@
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Period" mandatory="true" max_length="32" name="period" reference="x_1790229_edusph_0_period" type="reference"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Lab Batch" max_length="32" name="lab_batch" reference="x_1790229_edusph_0_lab_batch" reference_qual="javascript: new LabBatchReferenceQualifier().getLabBatches(current.getValue('offering'))" type="reference" use_reference_qualifier="advanced"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Faculty" max_length="32" name="faculty" reference="x_1790229_edusph_0_employee" reference_qual="javascript: new FacultyReferenceQualifier().getFacultyEmployees()" type="reference" use_reference_qualifier="advanced"/>
-        <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Offering" mandatory="true" max_length="32" name="offering" reference="x_1790229_edusph_0_course_offering" type="reference"/>
+        <element attributes="edge_encryption_enabled=true,encode_utf8=false" display="true" label="Offering" mandatory="true" max_length="32" name="offering" reference="x_1790229_edusph_0_course_offering" reference_qual="javascript: new CollegeReferenceQualifier().getCourseOfferingsForCollege(current.college)" type="reference" use_reference_qualifier="advanced"/>
         <element attributes="edge_encryption_enabled=true" choice="1" label="Session Status" mandatory="true" max_length="40" name="session_status" type="choice">
             <choice>
                 <element inactive_on_update="false" label="Completed" sequence="1" value="Completed"/>
@@ -33,7 +33,7 @@
         <index name="index3">
             <element name="lab_batch"/>
         </index>
-        <index name="index3">
+        <index name="index4">
             <element name="offering"/>
         </index>
         <index name="index5">

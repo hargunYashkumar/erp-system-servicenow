@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_elective_quota</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Validate Elective Quota</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current) {
+
+    var seats = parseInt(current.getValue('seats'), 10);
+    var filled = parseInt(current.getValue('filled'), 10);
+
+    if (isNaN(seats) || seats < 0) {
+        gs.addErrorMessage('Seats must be a number that is zero or greater.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    if (isNaN(filled) || filled < 0) {
+        gs.addErrorMessage('Filled must be a number that is zero or greater.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    if (seats < filled) {
+        gs.addErrorMessage('Seats (' + seats + ') cannot be less than students already enrolled (' + filled + ').');
+        current.setAbortAction(true);
+    }
+
+})(current);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-NikhilN</sys_created_by>
+        <sys_created_on>2026-12-01 12:32:01</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>338caacbc3b0d350d70532f1b4013194</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Validate Elective Quota</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_338caacbc3b0d350d70532f1b4013194</sys_update_name>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-01 12:32:01</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=338caacbc3b0d350d70532f1b4013194"/>
+</record_update>
