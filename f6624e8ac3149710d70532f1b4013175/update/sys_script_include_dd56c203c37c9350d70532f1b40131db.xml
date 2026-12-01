@@ -1,0 +1,506 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.AcademicStructureEngine</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>AcademicStructureEngine</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var AcademicStructureEngine = Class.create();
+AcademicStructureEngine.prototype = {
+
+    // ---------- Tables ----------
+    TABLE_ACADEMIC_YEAR: 'x_1790229_edusph_0_academic_year',
+    TABLE_PROGRAM: 'x_1790229_edusph_0_program',
+    TABLE_SEMESTER: 'x_1790229_edusph_0_semester',
+    TABLE_CURRICULUM: 'x_1790229_edusph_0_curriculum_course',
+    TABLE_SECTION: 'x_1790229_edusph_0_section',
+    TABLE_LAB_BATCH: 'x_1790229_edusph_0_lab_batch',
+    TABLE_OFFERING: 'x_1790229_edusph_0_course_offering',
+    TABLE_QUOTA: 'x_1790229_edusph_0_elective_quota',
+    TABLE_STUDENT: 'x_1790229_edusph_0_student',
+
+    // ---------- Rules (HLD 7.3) ----------
+    LAB_BATCH_CAP: 30,
+    BASE_STRENGTH: 60,
+    // Reserved seats for a class of 60. General = remainder.
+    QUOTA_BASE: {
+        female: 5,
+        backward_class: 4,
+        ews: 4,
+        pwd: 2
+    },
+    QUOTA_CATEGORIES: ['general', 'female', 'backward_class', 'ews', 'pwd'],
+    ACTIVE_OFFERING_STATUSES: ['draft', 'planned', 'active'],
+    // Students in these statuses are ignored when splitting lab batches
+    INACTIVE_STUDENT_STATUSES: [
+        'Dropout', 'dropout', 'Terminated', 'terminated', 'Alumni', 'alumni',
+        'Alumini', 'alumini', 'Withdrawn', 'withdrawn', 'Transferred', 'transferred'
+    ],
+
+    initialize: function() {},
+
+    // =====================================================================
+    // 1. generateSemestersForYear
+    //    One set of semesters per (Program, AcademicYear, number).
+    //    Odd number  -> 1 Aug  to 15 Dec  (year YYYY)
+    //    Even number -> 5 Jan  to 20 May  (year YYYY+1)
+    //    Idempotent: existing (program, year, number) rows are skipped.
+    // =====================================================================
+    generateSemestersForYear: function(academicYearSysId) {
+        var result = {
+            success: false,
+            created: 0,
+            skipped: 0,
+            message: '',
+            errors: []
+        };
+
+        var ayGR = new GlideRecord(this.TABLE_ACADEMIC_YEAR);
+        if (!academicYearSysId || !ayGR.get(academicYearSysId)) {
+            result.message = 'Academic Year not found.';
+            return result;
+        }
+
+        var startStr = String(ayGR.getValue('start_date') || '');
+        var startYear = parseInt(startStr.substring(0, 4), 10);
+        if (isNaN(startYear)) {
+            result.message = 'Academic Year has no valid start date.';
+            return result;
+        }
+        var universityId = String(ayGR.getValue('university') || '');
+
+        var progGR = new GlideRecord(this.TABLE_PROGRAM);
+        if (universityId) {
+            progGR.addQuery('university', universityId);
+        }
+        if (progGR.isValidField('active')) {
+            progGR.addQuery('active', true);
+        }
+        progGR.query();
+
+        while (progGR.next()) {
+            var duration = parseInt(progGR.getValue('duration_sem'), 10);
+            if (isNaN(duration) || duration <= 0) {
+                result.errors.push('Program ' + progGR.getDisplayValue() + ' has invalid duration_sem; skipped.');
+                continue;
+            }
+
+            for (var n = 1; n <= duration; n++) {
+                var existing = new GlideRecord(this.TABLE_SEMESTER);
+                existing.addQuery('program', progGR.getUniqueValue());
+                existing.addQuery('year', academicYearSysId);
+                existing.addQuery('number', n);
+                existing.setLimit(1);
+                existing.query();
+                if (existing.next()) {
+                    result.skipped++;
+                    continue;
+                }
+
+                var isOdd = (n % 2 === 1);
+                var sem = new GlideRecord(this.TABLE_SEMESTER);
+                sem.initialize();
+                sem.setValue('program', progGR.getUniqueValue());
+                sem.setValue('year', academicYearSysId);
+                sem.setValue('number', n);
+                sem.setValue('start_date', isOdd ? (startYear + '-08-01') : ((startYear + 1) + '-01-05'));
+                sem.setValue('end_date', isOdd ? (startYear + '-12-15') : ((startYear + 1) + '-05-20'));
+                var sysId = sem.insert();
+                if (sysId) {
+                    result.created++;
+                } else {
+                    result.errors.push('Could not create semester ' + n + ' for ' + progGR.getDisplayValue());
+                }
+            }
+        }
+
+        result.success = (result.errors.length === 0);
+        result.message = 'Semesters created: ' + result.created + ', already existed: ' + result.skipped +
+            (result.errors.length ? ', errors: ' + result.errors.length : '') + '.';
+        this._log('generateSemestersForYear(' + ayGR.getDisplayValue() + '): ' + result.message);
+        return result;
+    },
+
+    // =====================================================================
+    // 2. generateOfferingsFromCurriculum
+    //    Creates draft CourseOffering rows for a section + semester
+    //    from CurriculumCourse (program, sem_no = semester.number).
+    //    Skips offerings that already exist for (course, semester, section).
+    // =====================================================================
+    generateOfferingsFromCurriculum: function(sectionSysId, semesterSysId) {
+        var result = {
+            success: false,
+            created: 0,
+            skipped: 0,
+            message: '',
+            errors: []
+        };
+
+        var secGR = new GlideRecord(this.TABLE_SECTION);
+        if (!sectionSysId || !secGR.get(sectionSysId)) {
+            result.message = 'Section not found.';
+            return result;
+        }
+        var semGR = new GlideRecord(this.TABLE_SEMESTER);
+        if (!semesterSysId || !semGR.get(semesterSysId)) {
+            result.message = 'Semester not found.';
+            return result;
+        }
+
+        var secProgram = String(secGR.getValue('program') || '');
+        if (String(semGR.getValue('program') || '') !== secProgram) {
+            result.message = 'Semester belongs to a different program than the section.';
+            return result;
+        }
+        var secYear = String(secGR.getValue('year') || '');
+        if (secYear && String(semGR.getValue('year') || '') !== secYear) {
+            result.message = 'Semester belongs to a different academic year than the section.';
+            return result;
+        }
+
+        var semNumber = parseInt(semGR.getValue('number'), 10);
+        var collegeId = String(secGR.getValue('college') || '');
+
+        var ccGR = new GlideRecord(this.TABLE_CURRICULUM);
+        ccGR.addQuery('program', secProgram);
+        ccGR.addQuery('sem_no', semNumber);
+        ccGR.query();
+
+        if (!ccGR.hasNext()) {
+            result.message = 'No curriculum courses defined for this program and semester ' + semNumber + '.';
+            return result;
+        }
+
+        while (ccGR.next()) {
+            var courseId = String(ccGR.getValue('course') || '');
+            if (!courseId) continue;
+
+            var dup = new GlideRecord(this.TABLE_OFFERING);
+            dup.addQuery('course', courseId);
+            dup.addQuery('semester', semesterSysId);
+            dup.addQuery('section', sectionSysId);
+            dup.addQuery('status', '!=', 'cancelled');
+            dup.setLimit(1);
+            dup.query();
+            if (dup.next()) {
+                result.skipped++;
+                continue;
+            }
+
+            var off = new GlideRecord(this.TABLE_OFFERING);
+            off.initialize();
+            off.setValue('course', courseId);
+            off.setValue('semester', semesterSysId);
+            off.setValue('section', sectionSysId);
+            off.setValue('college', collegeId);
+            off.setValue('status', 'draft');
+            if (off.insert()) {
+                result.created++;
+            } else {
+                result.errors.push('Could not create offering for course ' + ccGR.course.getDisplayValue());
+            }
+        }
+
+        result.success = (result.errors.length === 0);
+        result.message = 'Offerings created: ' + result.created + ', already existed: ' + result.skipped +
+            (result.errors.length ? ', errors: ' + result.errors.length : '') + '.';
+        this._log('generateOfferingsFromCurriculum(' + secGR.getDisplayValue() + '): ' + result.message);
+        return result;
+    },
+
+    // =====================================================================
+    // 3. syncLabBatches
+    //    Batch count = ceil(strength / 30):
+    //      1-30 -> 1 | 31-60 -> 2 | 61-66 -> 3
+    //    Students (sorted by roll_no) are split evenly across the batches
+    //    (66 -> 22/22/22, 64 -> 22/21/21) and roll_from / roll_to are set.
+    //    No students yet -> batch records exist with blank roll range.
+    // =====================================================================
+    syncLabBatches: function(sectionSysId) {
+        var result = {
+            success: false,
+            batches: 0,
+            strength: 0,
+            students: 0,
+            sizes: [],
+            warnings: [],
+            message: ''
+        };
+
+        var secGR = new GlideRecord(this.TABLE_SECTION);
+        if (!sectionSysId || !secGR.get(sectionSysId)) {
+            result.message = 'Section not found.';
+            return result;
+        }
+
+        // Collect active students sorted by roll number
+        var students = [];
+        var stuGR = new GlideRecord(this.TABLE_STUDENT);
+        stuGR.addQuery('section', sectionSysId);
+        stuGR.addQuery('status', 'NOT IN', this.INACTIVE_STUDENT_STATUSES.join(','));
+        stuGR.orderBy('roll_no');
+        stuGR.query();
+        while (stuGR.next()) {
+            students.push({
+                sys_id: stuGR.getUniqueValue(),
+                roll_no: String(stuGR.getValue('roll_no') || ''),
+                lab_batch: String(stuGR.getValue('lab_batch') || '')
+            });
+        }
+
+        var strength = parseInt(secGR.getValue('strength'), 10);
+        if (isNaN(strength) || strength <= 0) {
+            strength = students.length;
+        }
+        if (students.length > strength) {
+            result.warnings.push('Enrolled students (' + students.length + ') exceed section strength (' + strength + '); using enrolled count.');
+            strength = students.length;
+        }
+        if (strength <= 0) {
+            result.message = 'Section has no strength and no students; nothing to split.';
+            return result;
+        }
+
+        var batchCount = this.getBatchCount(strength);
+        result.strength = strength;
+        result.batches = batchCount;
+        result.students = students.length;
+
+        // Existing batches
+        var existing = [];
+        var lbGR = new GlideRecord(this.TABLE_LAB_BATCH);
+        lbGR.addQuery('section', sectionSysId);
+        lbGR.orderBy('label');
+        lbGR.query();
+        while (lbGR.next()) {
+            existing.push(lbGR.getUniqueValue());
+        }
+
+        // Ensure the required batches exist
+        var batchIds = [];
+        for (var i = 0; i < batchCount; i++) {
+            if (existing[i]) {
+                batchIds.push(existing[i]);
+            } else {
+                var nb = new GlideRecord(this.TABLE_LAB_BATCH);
+                nb.initialize();
+                nb.setValue('section', sectionSysId);
+                nb.setValue('label', 'Batch ' + (i + 1));
+                var newId = nb.insert();
+                if (!newId) {
+                    result.message = 'Could not create lab batch ' + (i + 1) + '.';
+                    return result;
+                }
+                batchIds.push(newId);
+            }
+        }
+
+        // Remove surplus batches only when nobody is assigned to them
+        for (var j = batchCount; j < existing.length; j++) {
+            var inUse = new GlideAggregate(this.TABLE_STUDENT);
+            inUse.addQuery('lab_batch', existing[j]);
+            inUse.addAggregate('COUNT');
+            inUse.query();
+            var used = inUse.next() ? parseInt(inUse.getAggregate('COUNT'), 10) : 0;
+            if (used > 0) {
+                result.warnings.push('Surplus lab batch kept because it still has students assigned.');
+                continue;
+            }
+            var del = new GlideRecord(this.TABLE_LAB_BATCH);
+            if (del.get(existing[j])) {
+                del.deleteRecord();
+            }
+        }
+
+        // Split students evenly by roll number
+        var sizes = this._splitSizes(students.length, batchCount);
+        result.sizes = sizes;
+
+        var cursor = 0;
+        for (var b = 0; b < batchCount; b++) {
+            var chunk = students.slice(cursor, cursor + sizes[b]);
+            cursor += sizes[b];
+
+            for (var s = 0; s < chunk.length; s++) {
+                if (chunk[s].lab_batch !== batchIds[b]) {
+                    var upd = new GlideRecord(this.TABLE_STUDENT);
+                    if (upd.get(chunk[s].sys_id)) {
+                        upd.setValue('lab_batch', batchIds[b]);
+                        upd.setWorkflow(false); // avoid student BR side effects for a system re-assignment
+                        upd.update();
+                    }
+                }
+            }
+
+            var lb = new GlideRecord(this.TABLE_LAB_BATCH);
+            if (lb.get(batchIds[b])) {
+                lb.setValue('roll_from', chunk.length ? chunk[0].roll_no : '');
+                lb.setValue('roll_to', chunk.length ? chunk[chunk.length - 1].roll_no : '');
+                lb.update();
+            }
+        }
+
+        result.success = true;
+        result.message = 'Lab batches: ' + batchCount + ' (' + sizes.join('/') + ') for ' + students.length + ' student(s).';
+        this._log('syncLabBatches(' + secGR.getDisplayValue() + '): ' + result.message);
+        return result;
+    },
+
+    // =====================================================================
+    // 4. recalculateOfferingQuotas
+    //    Elective offerings only. Upserts one ElectiveQuota row per category
+    //    from the section strength. Never lowers seats below filled.
+    // =====================================================================
+    recalculateOfferingQuotas: function(offeringSysId) {
+        var result = {
+            success: false,
+            skipped: false,
+            strength: 0,
+            seats: {},
+            message: ''
+        };
+
+        var offGR = new GlideRecord(this.TABLE_OFFERING);
+        if (!offeringSysId || !offGR.get(offeringSysId)) {
+            result.message = 'Course offering not found.';
+            return result;
+        }
+
+        var isElective = String(offGR.course.is_elective) === 'true';
+        if (!isElective) {
+            result.skipped = true;
+            result.success = true;
+            result.message = 'Not an elective offering; no quota needed.';
+            return result;
+        }
+
+        var secGR = new GlideRecord(this.TABLE_SECTION);
+        if (!secGR.get(offGR.getValue('section'))) {
+            result.message = 'Offering has no valid section.';
+            return result;
+        }
+
+        var strength = parseInt(secGR.getValue('strength'), 10) || this.BASE_STRENGTH;
+        var programId = String(secGR.getValue('program') || '');
+        var split = this.computeQuotaSplit(strength);
+        result.strength = strength;
+
+        for (var i = 0; i < this.QUOTA_CATEGORIES.length; i++) {
+            var cat = this.QUOTA_CATEGORIES[i];
+            var seats = split[cat];
+
+            var qGR = new GlideRecord(this.TABLE_QUOTA);
+            qGR.addQuery('offering', offeringSysId);
+            qGR.addQuery('category', cat);
+            qGR.setLimit(1);
+            qGR.query();
+
+            if (qGR.next()) {
+                var filled = parseInt(qGR.getValue('filled'), 10) || 0;
+                if (seats < filled) {
+                    seats = filled; // never shrink below enrolled
+                }
+                if (parseInt(qGR.getValue('seats'), 10) !== seats) {
+                    qGR.setValue('seats', seats);
+                    qGR.update();
+                }
+            } else {
+                var nq = new GlideRecord(this.TABLE_QUOTA);
+                nq.initialize();
+                nq.setValue('offering', offeringSysId);
+                nq.setValue('program', programId);
+                nq.setValue('category', cat);
+                nq.setValue('seats', seats);
+                nq.setValue('filled', 0);
+                nq.insert();
+            }
+            result.seats[cat] = seats;
+        }
+
+        result.success = true;
+        result.message = 'Quota set for strength ' + strength + ': ' + JSON.stringify(result.seats);
+        this._log('recalculateOfferingQuotas(' + offGR.getDisplayValue() + '): ' + result.message);
+        return result;
+    },
+
+    // Recalculates quotas for every live elective offering of a section
+    // (used by the Section BR when strength changes).
+    recalculateQuotasForSection: function(sectionSysId) {
+        var count = 0;
+        var offGR = new GlideRecord(this.TABLE_OFFERING);
+        offGR.addQuery('section', sectionSysId);
+        offGR.addQuery('status', 'IN', this.ACTIVE_OFFERING_STATUSES.join(','));
+        offGR.addQuery('course.is_elective', true);
+        offGR.query();
+        while (offGR.next()) {
+            var r = this.recalculateOfferingQuotas(offGR.getUniqueValue());
+            if (r.success && !r.skipped) count++;
+        }
+        return count;
+    },
+
+    // =====================================================================
+    // Helpers (public so they can be tested from Scripts - Background)
+    // =====================================================================
+
+    // Number of lab batches for a strength: ceil(strength / 30), min 1
+    getBatchCount: function(strength) {
+        var n = parseInt(strength, 10);
+        if (isNaN(n) || n <= 0) return 1;
+        return Math.max(1, Math.ceil(n / this.LAB_BATCH_CAP));
+    },
+
+    // Seat split for any strength. Reserved = round(strength * base / 60),
+    // General = remainder. 60 -> 45/5/4/4/2.
+    computeQuotaSplit: function(strength) {
+        var n = parseInt(strength, 10);
+        if (isNaN(n) || n <= 0) n = this.BASE_STRENGTH;
+
+        var split = {};
+        var reserved = 0;
+        for (var cat in this.QUOTA_BASE) {
+            if (this.QUOTA_BASE.hasOwnProperty(cat)) {
+                split[cat] = Math.round(n * this.QUOTA_BASE[cat] / this.BASE_STRENGTH);
+                reserved += split[cat];
+            }
+        }
+        split.general = Math.max(0, n - reserved);
+        return split;
+    },
+
+    // Even split of N items over k groups, extras go to the first groups
+    // 66/3 -> [22,22,22]  64/3 -> [22,21,21]  31/2 -> [16,15]
+    _splitSizes: function(total, groups) {
+        var sizes = [];
+        var base = Math.floor(total / groups);
+        var extra = total % groups;
+        for (var i = 0; i < groups; i++) {
+            sizes.push(base + (i < extra ? 1 : 0));
+        }
+        return sizes;
+    },
+
+    _log: function(msg) {
+        gs.info('[AcademicStructureEngine] ' + msg);
+    },
+
+    type: 'AcademicStructureEngine'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-01 09:41:32</sys_created_on>
+        <sys_id>dd56c203c37c9350d70532f1b40131db</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>AcademicStructureEngine</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_dd56c203c37c9350d70532f1b40131db</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-01 09:41:32</sys_updated_on>
+    </sys_script_include>
+</record_update>

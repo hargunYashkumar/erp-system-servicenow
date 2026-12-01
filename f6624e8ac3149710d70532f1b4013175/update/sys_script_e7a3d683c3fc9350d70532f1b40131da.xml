@@ -1,0 +1,114 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_section</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Section: Batch Coordinator Group Sync</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+
+    var GROUP_NAME = 'ERP - Batch Coordinators & Mentors';
+    var EVENT_NAME = 'x_1790229_edusph_0.section.coordinator_a';
+
+    // Condition already filters this; repeated so the script stays safe if the condition is edited
+    if (!current.batch_coordinator.changes() || current.batch_coordinator.nil()) {
+        return;
+    }
+
+    try {
+        // 1. Employee -> active sys_user (the resolver checks both are active)
+        var resolver = new ERPHierarchyResolver();
+        var userId = resolver.getEmployeeUserId(current.getValue('batch_coordinator'));
+
+        if (!userId) {
+            gs.warn('Section: Batch Coordinator Group Sync: no active user found for coordinator on section ' +
+                current.getDisplayValue());
+            gs.addInfoMessage('Batch Coordinator saved, but the employee has no active user account, so the group was not updated.');
+            return;
+        }
+
+        // 2. Add to the group (skip if already a member)
+        var grpGR = new GlideRecord('sys_user_group');
+        grpGR.addQuery('name', GROUP_NAME);
+        grpGR.addQuery('active', true);
+        grpGR.setLimit(1);
+        grpGR.query();
+
+        if (grpGR.next()) {
+            var memGR = new GlideRecord('sys_user_grmember');
+            memGR.addQuery('group', grpGR.getUniqueValue());
+            memGR.addQuery('user', userId);
+            memGR.setLimit(1);
+            memGR.query();
+
+            if (!memGR.hasNext()) {
+                var newMem = new GlideRecord('sys_user_grmember');
+                newMem.initialize();
+                newMem.setValue('group', grpGR.getUniqueValue());
+                newMem.setValue('user', userId);
+                if (!newMem.insert()) {
+                    gs.warn('Section: Batch Coordinator Group Sync: could not add user ' + userId + ' to ' + GROUP_NAME);
+                }
+            }
+        } else {
+            gs.warn('Section: Batch Coordinator Group Sync: group "' + GROUP_NAME + '" not found or inactive.');
+        }
+
+        // 3. Mentor assignment notification (N-Mentor)
+        //    parm1 = coordinator's sys_user sys_id (notification recipient)
+        //    parm2 = section name
+        gs.eventQueue(EVENT_NAME, current, userId, current.getDisplayValue());
+
+    } catch (ex) {
+        gs.error('Section: Batch Coordinator Group Sync failed for ' + current.getUniqueValue() + ': ' + ex.message);
+        gs.addErrorMessage('The section was saved, but the Batch Coordinator group or notification could not be updated. Please contact the administrator.');
+    }
+
+})(current, previous);
+
+
+
+
+// Cross-scope access. This rule writes to sys_user_grmember, which is in the global scope. If the insert fails silently on dev199710, check System Applications > Application Cross-Scope Access for a "Create" privilege on sys_user_grmember, or the log for a cross-scope warning.]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-01 10:38:17</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>e7a3d683c3fc9350d70532f1b40131da</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>Section: Batch Coordinator Group Sync</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_e7a3d683c3fc9350d70532f1b40131da</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-01 10:43:59</sys_updated_on>
+        <template/>
+        <when>after</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=e7a3d683c3fc9350d70532f1b40131da"/>
+</record_update>
