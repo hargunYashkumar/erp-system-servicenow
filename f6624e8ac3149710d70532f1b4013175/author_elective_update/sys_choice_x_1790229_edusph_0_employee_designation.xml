@@ -1,0 +1,532 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_choice action="INSERT_OR_UPDATE" field="designation" table="x_1790229_edusph_0_employee" version="3">
+        <sys_choice_set action="INSERT_OR_UPDATE">
+            <element>designation</element>
+            <name>x_1790229_edusph_0_employee</name>
+            <sys_class_name>sys_choice_set</sys_class_name>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:48:51</sys_created_on>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>designation</sys_name>
+            <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+            <sys_update_name>sys_choice_x_1790229_edusph_0_employee_designation</sys_update_name>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:48:51</sys_updated_on>
+        </sys_choice_set>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Head Dean</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>10</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:48:51</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:48:51</sys_updated_on>
+            <value>head_dean</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>University Registry Officer</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>30</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:48:53</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:48:53</sys_updated_on>
+            <value>university_registry_officer</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>College Director</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>40</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:48:55</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:48:55</sys_updated_on>
+            <value>college_director</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>College Principal</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>50</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:48:56</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:48:56</sys_updated_on>
+            <value>college_principal</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Head of Department (HOD)</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>60</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:48:58</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:48:58</sys_updated_on>
+            <value>hod</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Professor</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>70</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:48:59</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:48:59</sys_updated_on>
+            <value>professor</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Associate Professor</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>80</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:00</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:00</sys_updated_on>
+            <value>associate_professor</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Assistant Professor</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>90</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:01</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:01</sys_updated_on>
+            <value>assistant_professor</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Visiting / Adjunct Faculty</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>100</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:02</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:02</sys_updated_on>
+            <value>visiting_faculty</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Lab Instructor</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>110</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:03</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:03</sys_updated_on>
+            <value>lab_instructor</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>College Administrator</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>120</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:04</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:04</sys_updated_on>
+            <value>college_administrator</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Examination Head</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>130</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:05</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:05</sys_updated_on>
+            <value>examination_head</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Training &amp; Placement Head</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>140</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:06</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:06</sys_updated_on>
+            <value>tnp_head</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>HR Manager</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>150</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:07</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:07</sys_updated_on>
+            <value>hr_manager</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Accounts Officer</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>160</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:08</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:08</sys_updated_on>
+            <value>accounts_officer</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Finance Officer</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>170</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:09</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:09</sys_updated_on>
+            <value>finance_officer</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Scholarship Committee Member</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>180</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:10</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:10</sys_updated_on>
+            <value>scholarship_committee_member</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Campus Asset Manager</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>190</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:11</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:11</sys_updated_on>
+            <value>campus_asset_manager</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Event Head</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>200</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:12</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:12</sys_updated_on>
+            <value>event_head</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Event QR Operator</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>210</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:13</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:13</sys_updated_on>
+            <value>event_qr_operator</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Help Desk Support (L1)</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>220</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:15</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:15</sys_updated_on>
+            <value>help_desk_l1</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Help Desk Support (L2)</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>230</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:16</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:16</sys_updated_on>
+            <value>help_desk_l2</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Chief Warden</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>240</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:17</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:17</sys_updated_on>
+            <value>chief_warden</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Hostel Warden</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>250</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:19</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:19</sys_updated_on>
+            <value>hostel_warden</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Facilities &amp; Transport Staff</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>260</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:20</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:20</sys_updated_on>
+            <value>facilities_staff</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Librarian</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>270</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:21</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:21</sys_updated_on>
+            <value>librarian</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>designation</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>Non-Teaching Staff</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_employee</name>
+            <sequence>280</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilP</sys_created_by>
+            <sys_created_on>2026-12-02 10:49:22</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilP</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:49:22</sys_updated_on>
+            <value>non_teaching_staff</value>
+        </sys_choice>
+    </sys_choice>
+</record_update>

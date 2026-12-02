@@ -5,10 +5,40 @@
         <element attributes="edge_encryption_enabled=true" label="Active" max_length="40" name="active" type="boolean"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="College" max_length="32" name="college" reference="x_1790229_edusph_0_college" reference_qual="status=active^EQ" reference_qual_condition="status=active^EQ" type="reference"/>
         <element display="true" label="Name" mandatory="true" max_length="121" name="name" type="string"/>
-        <element label="Emp ID" mandatory="true" max_length="40" name="emp_id" type="string" unique="true"/>
+        <element default="javascript:global.getNextObjNumberPadded();" label="Emp ID" mandatory="true" max_length="40" name="emp_id" type="string" unique="true"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Reports To" max_length="32" name="reports_to" reference="x_1790229_edusph_0_employee" reference_qual="javascript: new x_1790229_edusph_0.EmployeeRefQual().getReportsTo(current)" type="reference" use_reference_qualifier="advanced"/>
-        <element label="Roles" max_length="40" name="roles" type="string"/>
-        <element label="Designation" max_length="40" name="designation" type="string"/>
+        <element attributes="no_sort=true,slushbucket_ref_no_expand=true" label="Roles" max_length="4000" name="roles" reference="sys_user_role" reference_qual="nameSTARTSWITHx_erp.^ORnameSTARTSWITHx_1790229_edusph_0.^ORname=admin^EQ" reference_qual_condition="nameSTARTSWITHx_erp.^ORnameSTARTSWITHx_1790229_edusph_0.^ORname=admin^EQ" type="glide_list"/>
+        <element choice="1" label="Designation" max_length="40" name="designation" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Lab Instructor" sequence="110" value="lab_instructor"/>
+                <element inactive_on_update="false" label="College Director" sequence="40" value="college_director"/>
+                <element inactive_on_update="false" label="Chief Warden" sequence="240" value="chief_warden"/>
+                <element inactive_on_update="false" label="Event Head" sequence="200" value="event_head"/>
+                <element inactive_on_update="false" label="Finance Officer" sequence="170" value="finance_officer"/>
+                <element inactive_on_update="false" label="Hostel Warden" sequence="250" value="hostel_warden"/>
+                <element inactive_on_update="false" label="Training &amp; Placement Head" sequence="140" value="tnp_head"/>
+                <element inactive_on_update="false" label="Help Desk Support (L1)" sequence="220" value="help_desk_l1"/>
+                <element inactive_on_update="false" label="Campus Asset Manager" sequence="190" value="campus_asset_manager"/>
+                <element inactive_on_update="false" label="Professor" sequence="70" value="professor"/>
+                <element inactive_on_update="false" label="Associate Professor" sequence="80" value="associate_professor"/>
+                <element inactive_on_update="false" label="Librarian" sequence="270" value="librarian"/>
+                <element inactive_on_update="false" label="Accounts Officer" sequence="160" value="accounts_officer"/>
+                <element inactive_on_update="false" label="Head Dean" sequence="10" value="head_dean"/>
+                <element inactive_on_update="false" label="Event QR Operator" sequence="210" value="event_qr_operator"/>
+                <element inactive_on_update="false" label="Assistant Professor" sequence="90" value="assistant_professor"/>
+                <element inactive_on_update="false" label="Visiting / Adjunct Faculty" sequence="100" value="visiting_faculty"/>
+                <element inactive_on_update="false" label="Help Desk Support (L2)" sequence="230" value="help_desk_l2"/>
+                <element inactive_on_update="false" label="Facilities &amp; Transport Staff" sequence="260" value="facilities_staff"/>
+                <element inactive_on_update="false" label="College Principal" sequence="50" value="college_principal"/>
+                <element inactive_on_update="false" label="Head of Department (HOD)" sequence="60" value="hod"/>
+                <element inactive_on_update="false" label="Non-Teaching Staff" sequence="280" value="non_teaching_staff"/>
+                <element inactive_on_update="false" label="HR Manager" sequence="150" value="hr_manager"/>
+                <element inactive_on_update="false" label="College Administrator" sequence="120" value="college_administrator"/>
+                <element inactive_on_update="false" label="Examination Head" sequence="130" value="examination_head"/>
+                <element inactive_on_update="false" label="Scholarship Committee Member" sequence="180" value="scholarship_committee_member"/>
+                <element inactive_on_update="false" label="University Registry Officer" sequence="30" value="university_registry_officer"/>
+            </choice>
+        </element>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Department" max_length="32" name="department" reference="x_1790229_edusph_0_department" reference_qual="javascript: new x_1790229_edusph_0.EmployeeRefQual().getDepartments(current)" type="reference" use_reference_qualifier="advanced"/>
         <index name="index">
             <element name="college"/>

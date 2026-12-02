@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.OrgRoleSyncService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>Synchronizes x_erp and scoped sys_user_role sys_ids from sys_user_has_role into employee.roles glide_list.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>OrgRoleSyncService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var OrgRoleSyncService = Class.create();
+OrgRoleSyncService.prototype = {
+    TABLE_EMPLOYEE: 'x_1790229_edusph_0_employee',
+    ROLE_QUERY: 'role.nameSTARTSWITHx_erp.^ORrole.nameSTARTSWITHx_1790229_edusph_0.^ORrole.name=admin',
+
+    initialize: function() {},
+
+    _normalizeList: function(val) {
+        if (!val) return '';
+        var parts = ('' + val).split(',');
+        var clean = [];
+        for (var i = 0; i < parts.length; i++) {
+            var s = parts[i].trim();
+            if (s && clean.indexOf(s) === -1) {
+                clean.push(s);
+            }
+        }
+        clean.sort();
+        return clean.join(',');
+    },
+
+    getRoleIdsForUser: function(userSysId) {
+        var uid = (userSysId || '') + '';
+        uid = uid.trim();
+        if (!uid) return [];
+
+        var roleIds = [];
+        var hrGR = new GlideRecord('sys_user_has_role');
+        hrGR.addQuery('user', uid);
+        var qc = hrGR.addQuery('role.name', 'STARTSWITH', 'x_erp.');
+        qc.addOrCondition('role.name', 'STARTSWITH', 'x_1790229_edusph_0.');
+        qc.addOrCondition('role.name', 'admin');
+        hrGR.orderBy('role.name');
+        hrGR.query();
+
+        while (hrGR.next()) {
+            var rid = (hrGR.getValue('role') || '') + '';
+            if (rid && roleIds.indexOf(rid) === -1) {
+                roleIds.push(rid);
+            }
+        }
+        return roleIds;
+    },
+
+    syncIntoEmployeeGR: function(employeeGR) {
+        if (!employeeGR) return false;
+        var uid = (employeeGR.getValue('user') || '') + '';
+        if (!uid) {
+            if (employeeGR.getValue('roles')) {
+                employeeGR.setValue('roles', '');
+                return true;
+            }
+            return false;
+        }
+        var roleIds = this.getRoleIdsForUser(uid);
+        var nextVal = roleIds.join(',');
+        var curNorm = this._normalizeList(employeeGR.getValue('roles'));
+        var nextNorm = this._normalizeList(nextVal);
+        if (curNorm !== nextNorm) {
+            employeeGR.setValue('roles', nextVal);
+            return true;
+        }
+        return false;
+    },
+
+    syncEmployeeByUser: function(userSysId) {
+        var uid = (userSysId || '') + '';
+        uid = uid.trim();
+        if (!uid) return 0;
+
+        var empGR = new GlideRecord(this.TABLE_EMPLOYEE);
+        empGR.addQuery('user', uid);
+        empGR.query();
+
+        var updated = 0;
+        var roleIds = this.getRoleIdsForUser(uid);
+        var nextVal = roleIds.join(',');
+        var nextNorm = this._normalizeList(nextVal);
+
+        while (empGR.next()) {
+            var curNorm = this._normalizeList(empGR.getValue('roles'));
+            if (curNorm !== nextNorm) {
+                empGR.setValue('roles', nextVal);
+                empGR.update();
+                updated++;
+            }
+        }
+        return updated;
+    },
+
+    reconcileAllEmployees: function() {
+        var empGR = new GlideRecord(this.TABLE_EMPLOYEE);
+        empGR.query();
+        var updated = 0;
+        while (empGR.next()) {
+            if (this.syncIntoEmployeeGR(empGR)) {
+                empGR.update();
+                updated++;
+            }
+        }
+        return updated;
+    },
+
+    type: 'OrgRoleSyncService'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-NikhilP</sys_created_by>
+        <sys_created_on>2026-12-02 11:00:18</sys_created_on>
+        <sys_id>b672ab17c3745750d70532f1b40131ca</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>OrgRoleSyncService</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_b672ab17c3745750d70532f1b40131ca</sys_update_name>
+        <sys_updated_by>Developer-NikhilP</sys_updated_by>
+        <sys_updated_on>2026-12-02 11:00:18</sys_updated_on>
+    </sys_script_include>
+</record_update>

@@ -11,10 +11,12 @@
         <sandbox_callable>false</sandbox_callable>
         <script><![CDATA[var CollegeReferenceQualifier = Class.create();
 CollegeReferenceQualifier.prototype = {
-    initialiCollegeReferenceQualifiere: function() {},
+    initialize: function() {},
 
-	getLoggedInCollege: function() {
-		
+    getLoggedInCollege: function() {
+        if (new x_1790229_edusph_0.ERPSecurityUtils().isUniversityLeadership()) {
+            return 'status=active';
+        }
         var emp = new GlideRecord('x_1790229_edusph_0_employee');
         emp.addQuery('user', gs.getUserID());
         emp.addQuery('active', true);
@@ -41,7 +43,7 @@ CollegeReferenceQualifier.prototype = {
 
     getCourseOfferingsForCollege: function(collegeId) {
     if (!collegeId) {
-        return 'sys_idINempty';
+        return 'sys_id=-1';
     }
 
     return 'college=' + collegeId;
@@ -73,6 +75,9 @@ CollegeReferenceQualifier.prototype = {
     },
 
     getEmployeesForLoggedInUserCollege: function() {
+        if (new x_1790229_edusph_0.ERPSecurityUtils().isUniversityLeadership()) {
+            return 'active=true';
+        }
 
         // Get logged-in user
         var userId = gs.getUserID();
@@ -217,48 +222,48 @@ CollegeReferenceQualifier.prototype = {
             'sys_idIN' + eligibleStudentIds.join(',') :
             'sys_idISEMPTY';
     },
-	getAvailableDirectors: function(currentRecord) {
+	_getAvailableCollegeRoleEmployees: function(currentRecord, roleName, collegeFieldName) {
         var cur = currentRecord || (typeof current !== 'undefined' ? current : null);
-        var directorUserIds = [];
+        var roleUserIds = [];
 
         var roleGR = new GlideRecord('sys_user_has_role');
-        roleGR.addQuery('role.name', 'x_erp.director');
+        roleGR.addQuery('role.name', roleName);
         roleGR.addQuery('user.active', true);
         roleGR.query();
         while (roleGR.next()) {
             var uid = roleGR.getValue('user');
-            if (uid && directorUserIds.indexOf(uid) === -1) {
-                directorUserIds.push(uid);
+            if (uid && roleUserIds.indexOf(uid) === -1) {
+                roleUserIds.push(uid);
             }
         }
 
-        if (directorUserIds.length === 0) {
+        if (roleUserIds.length === 0) {
             return 'sys_id=-1';
         }
 
-        var assignedDirectorIds = [];
+        var assignedIds = [];
         var collegeGR = new GlideRecord('x_1790229_edusph_0_college');
-        collegeGR.addNotNullQuery('director');
+        collegeGR.addNotNullQuery(collegeFieldName);
         if (cur && typeof cur.isNewRecord === 'function' && !cur.isNewRecord()) {
             collegeGR.addQuery('sys_id', '!=', cur.getUniqueValue());
         }
         collegeGR.query();
         while (collegeGR.next()) {
-            var dirId = collegeGR.getValue('director');
-            if (dirId && assignedDirectorIds.indexOf(dirId) === -1) {
-                assignedDirectorIds.push(dirId);
+            var assignedId = collegeGR.getValue(collegeFieldName);
+            if (assignedId && assignedIds.indexOf(assignedId) === -1) {
+                assignedIds.push(assignedId);
             }
         }
 
         var empIds = [];
         var empGR = new GlideRecord('x_1790229_edusph_0_employee');
         empGR.addQuery('active', true);
-        empGR.addQuery('user', 'IN', directorUserIds.join(','));
+        empGR.addQuery('user', 'IN', roleUserIds.join(','));
         empGR.query();
         while (empGR.next()) {
             var empSysId = empGR.getUniqueValue();
             var empUserId = empGR.getValue('user');
-            if (assignedDirectorIds.indexOf(empSysId) !== -1 || assignedDirectorIds.indexOf(empUserId) !== -1) {
+            if (assignedIds.indexOf(empSysId) !== -1 || assignedIds.indexOf(empUserId) !== -1) {
                 continue;
             }
             empIds.push(empSysId);
@@ -267,7 +272,7 @@ CollegeReferenceQualifier.prototype = {
         return empIds.length > 0 ? 'sys_idIN' + empIds.join(',') : 'sys_id=-1';
     },
 
-    getDirectorBySelectedCollege: function(currentRecord) {
+    _getUserBySelectedCollegeField: function(currentRecord, collegeFieldName, fallbackRoleName) {
         var cur = currentRecord || (typeof current !== 'undefined' ? current : null);
         if (!cur) {
             return 'sys_id=-1';
@@ -283,39 +288,87 @@ CollegeReferenceQualifier.prototype = {
             return 'sys_id=-1';
         }
 
-        var directorId = collegeGR.getValue('director');
-        if (!directorId) {
+        var empOrUserId = collegeGR.getValue(collegeFieldName);
+        if (empOrUserId) {
+            var empGR = new GlideRecord('x_1790229_edusph_0_employee');
+            empGR.addQuery('sys_id', empOrUserId);
+            empGR.addQuery('active', true);
+            empGR.setLimit(1);
+            empGR.query();
+            if (empGR.next() && empGR.getValue('user')) {
+                return 'sys_idIN' + empGR.getValue('user');
+            }
+
+            // Legacy fallback if the college field temporarily holds a sys_user sys_id
+            var userGR = new GlideRecord('sys_user');
+            userGR.addQuery('sys_id', empOrUserId);
+            userGR.addQuery('active', true);
+            userGR.setLimit(1);
+            userGR.query();
+            if (userGR.next()) {
+                return 'sys_idIN' + userGR.getUniqueValue();
+            }
             return 'sys_id=-1';
         }
 
-        var empGR = new GlideRecord('x_1790229_edusph_0_employee');
-        empGR.addQuery('sys_id', directorId);
-        empGR.addQuery('active', true);
-        empGR.setLimit(1);
-        empGR.query();
-        if (empGR.next() && empGR.getValue('user')) {
-            return 'sys_idIN' + empGR.getValue('user');
-        }
-
-        // Legacy fallback if college.director temporarily stores a sys_user sys_id
-        var userGR = new GlideRecord('sys_user');
-        userGR.addQuery('sys_id', directorId);
-        userGR.addQuery('active', true);
-        userGR.setLimit(1);
-        userGR.query();
-        if (userGR.next()) {
-            return 'sys_idIN' + userGR.getUniqueValue();
+        // Secondary fallback if field on college is not yet populated: active employee in that college with the role
+        if (fallbackRoleName) {
+            var roleUsers = [];
+            var roleGR = new GlideRecord('sys_user_has_role');
+            roleGR.addQuery('role.name', fallbackRoleName);
+            roleGR.addQuery('user.active', true);
+            roleGR.query();
+            while (roleGR.next()) {
+                var uid = roleGR.getValue('user');
+                if (uid && roleUsers.indexOf(uid) === -1) {
+                    roleUsers.push(uid);
+                }
+            }
+            if (roleUsers.length > 0) {
+                var colEmpGR = new GlideRecord('x_1790229_edusph_0_employee');
+                colEmpGR.addQuery('college', collegeId);
+                colEmpGR.addQuery('active', true);
+                colEmpGR.addQuery('user', 'IN', roleUsers.join(','));
+                colEmpGR.query();
+                var matchedUsers = [];
+                while (colEmpGR.next()) {
+                    var u = colEmpGR.getValue('user');
+                    if (u && matchedUsers.indexOf(u) === -1) {
+                        matchedUsers.push(u);
+                    }
+                }
+                if (matchedUsers.length > 0) {
+                    return 'sys_idIN' + matchedUsers.join(',');
+                }
+            }
         }
 
         return 'sys_id=-1';
     },
 
-    getHODByCollege: function() {
+    getAvailableDirectors: function(currentRecord) {
+        return this._getAvailableCollegeRoleEmployees(currentRecord, 'x_erp.director', 'director');
+    },
 
-    var collegeId = current.getValue('college');
+    getAvailablePrincipals: function(currentRecord) {
+        return this._getAvailableCollegeRoleEmployees(currentRecord, 'x_erp.principal', 'principal');
+    },
+
+    getDirectorBySelectedCollege: function(currentRecord) {
+        return this._getUserBySelectedCollegeField(currentRecord, 'director', 'x_erp.director');
+    },
+
+    getDeanBySelectedCollege: function(currentRecord) {
+        return this._getUserBySelectedCollegeField(currentRecord, 'dean', 'x_erp.dean');
+    },
+
+    getHODByCollege: function() {
+    var cur = (typeof current !== 'undefined' && current) ? current : null;
+    if (!cur) return 'sys_id=-1';
+    var collegeId = cur.getValue('college');
 
     if (!collegeId) {
-        return 'sys_idINempty';
+        return 'sys_id=-1';
     }
 
     // Get users having HOD role
@@ -334,7 +387,7 @@ CollegeReferenceQualifier.prototype = {
     }
 
     if (userIds.length == 0) {
-        return 'sys_idINempty';
+        return 'sys_id=-1';
     }
 
     // Find Employees belonging to selected College
@@ -342,6 +395,7 @@ CollegeReferenceQualifier.prototype = {
     var empIds = [];
 
     var empGR = new GlideRecord('x_1790229_edusph_0_employee');
+    empGR.addQuery('active', true);
     empGR.addQuery('college', collegeId);
     empGR.addQuery('user', 'IN', userIds.join(','));
     empGR.query();
@@ -352,7 +406,7 @@ CollegeReferenceQualifier.prototype = {
 
     return empIds.length > 0 ?
         'sys_idIN' + empIds.join(',') :
-        'sys_idINempty';
+        'sys_id=-1';
 },
 
         getAvailableColleges: function() {
@@ -366,19 +420,112 @@ CollegeReferenceQualifier.prototype = {
         return 'sys_id=' + userCollege;
     },
 
+    getAvailableDeans: function() {
+        var userIds = [];
+        var roleGR = new GlideRecord('sys_user_has_role');
+        roleGR.addQuery('role.name', 'IN', 'x_erp.dean,x_erp.head_dean');
+        roleGR.query();
+        while (roleGR.next()) {
+            var uid = roleGR.getValue('user');
+            if (uid && userIds.indexOf(uid) === -1) {
+                userIds.push(uid);
+            }
+        }
+        if (userIds.length === 0) {
+            return 'sys_id=-1';
+        }
+        var empIds = [];
+        var empGR = new GlideRecord('x_1790229_edusph_0_employee');
+        empGR.addQuery('active', true);
+        empGR.addQuery('user', 'IN', userIds.join(','));
+        empGR.query();
+        while (empGR.next()) {
+            empIds.push(empGR.getUniqueValue());
+        }
+        return empIds.length > 0 ? 'sys_idIN' + empIds.join(',') : 'sys_id=-1';
+    },
+
+    getAuthorityEmployees: function(currentRecord) {
+        var rec = currentRecord || ((typeof current !== 'undefined' && current) ? current : null);
+        if (!rec) {
+            return 'active=true';
+        }
+        var level = rec.getValue('level') || '';
+        var collegeId = rec.getValue('college') || '';
+        if (!collegeId || level === 'university_dean' || level === 'head_dean') {
+            return 'active=true';
+        }
+        return 'active=true^college=' + collegeId;
+    },
+
+    getAuthorityDepartments: function(currentRecord) {
+        var rec = currentRecord || ((typeof current !== 'undefined' && current) ? current : null);
+        var collegeId = rec ? (rec.getValue('college') || '') : '';
+        return collegeId ? ('active=true^college=' + collegeId) : 'active=true';
+    },
+
+    getActiveEmployeesByRoles: function(roleNamesCsv) {
+        if (!roleNamesCsv) {
+            return 'active=true';
+        }
+        var rolesArr = String(roleNamesCsv).split(',');
+        var cleanRoles = [];
+        for (var i = 0; i < rolesArr.length; i++) {
+            var rn = rolesArr[i].trim();
+            if (rn) cleanRoles.push(rn);
+        }
+        if (cleanRoles.length === 0) {
+            return 'active=true';
+        }
+        var userIds = [];
+        var uniUserIds = [];
+        var roleGR = new GlideRecord('sys_user_has_role');
+        roleGR.addQuery('role.name', 'IN', cleanRoles.join(','));
+        roleGR.query();
+        while (roleGR.next()) {
+            var uid = roleGR.getValue('user');
+            var rName = roleGR.role ? String(roleGR.role.name || '') : '';
+            if (uid && userIds.indexOf(uid) === -1) {
+                userIds.push(uid);
+            }
+            if (uid && (rName === 'x_erp.dean' || rName === 'x_erp.head_dean') && uniUserIds.indexOf(uid) === -1) {
+                uniUserIds.push(uid);
+            }
+        }
+        if (userIds.length === 0) {
+            return 'sys_id=-1';
+        }
+        var sec = new x_1790229_edusph_0.ERPSecurityUtils();
+        var isLeadership = sec.isUniversityLeadership();
+        var myCollegeId = isLeadership ? '' : sec.getUserCollege();
+        var empIds = [];
+        var empGR = new GlideRecord('x_1790229_edusph_0_employee');
+        empGR.addQuery('active', true);
+        empGR.addQuery('user', 'IN', userIds.join(','));
+        empGR.query();
+        while (empGR.next()) {
+            var empCollege = empGR.getValue('college') || '';
+            var empUser = empGR.getValue('user') || '';
+            if (isLeadership || !myCollegeId || empCollege === myCollegeId || uniUserIds.indexOf(empUser) !== -1) {
+                empIds.push(empGR.getUniqueValue());
+            }
+        }
+        return empIds.length > 0 ? 'sys_idIN' + empIds.join(',') : 'sys_id=-1';
+    },
+
     type: 'CollegeReferenceQualifier'
 };]]></script>
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>Developer-Vayu</sys_created_by>
         <sys_created_on>2026-11-13 06:15:43</sys_created_on>
         <sys_id>f4daac5dc3689710d70532f1b4013131</sys_id>
-        <sys_mod_count>33</sys_mod_count>
+        <sys_mod_count>36</sys_mod_count>
         <sys_name>CollegeReferenceQualifier</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_f4daac5dc3689710d70532f1b4013131</sys_update_name>
-        <sys_updated_by>developer.abhinav</sys_updated_by>
-        <sys_updated_on>2026-12-01 06:38:17</sys_updated_on>
+        <sys_updated_by>Developer-NikhilP</sys_updated_by>
+        <sys_updated_on>2026-12-02 11:34:28</sys_updated_on>
     </sys_script_include>
 </record_update>

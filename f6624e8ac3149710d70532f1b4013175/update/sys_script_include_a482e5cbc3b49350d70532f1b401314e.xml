@@ -39,6 +39,27 @@ ERPHierarchyResolver.prototype = {
         return (val !== null && val !== undefined) ? ('' + val).trim() : '';
     },
 
+    wouldCreateReportingCycle: function(empSysId, proposedReportsToId) {
+        var empId = this._str(empSysId);
+        var mgrId = this._str(proposedReportsToId);
+        if (!empId || !mgrId) return false;
+        if (empId === mgrId) return true;
+
+        var visited = {};
+        visited[empId] = true;
+        var curId = mgrId;
+        var hops = 0;
+        while (curId && hops < 20) {
+            if (visited[curId]) return true;
+            visited[curId] = true;
+            var empGR = new GlideRecord(this.TABLE_EMPLOYEE);
+            if (!empGR.get(curId)) break;
+            curId = this._str(empGR.getValue('reports_to'));
+            hops++;
+        }
+        return false;
+    },
+
     _getActiveEmployee: function(empSysId) {
         var id = this._str(empSysId);
         if (!id) return null;
@@ -58,7 +79,8 @@ ERPHierarchyResolver.prototype = {
             emp_id: this._str(empGR.getValue('emp_id')),
             user_sys_id: userId,
             name: this._str(empGR.getValue('name')) || this._str(userGR.getValue('name')),
-            designation: this._str(empGR.getValue('designation')),
+            designation: this._str(empGR.getDisplayValue('designation')) || this._str(empGR.getValue('designation')),
+            designation_value: this._str(empGR.getValue('designation')),
             college_sys_id: this._str(empGR.getValue('college')),
             department_sys_id: this._str(empGR.getValue('department')),
             reports_to: this._str(empGR.getValue('reports_to'))
@@ -195,6 +217,11 @@ ERPHierarchyResolver.prototype = {
     getDeanEmployeeForCollege: function(collegeId) {
         var colId = this._str(collegeId);
         if (colId) {
+            var colGR = new GlideRecord(this.TABLE_COLLEGE);
+            if (colGR.get(colId) && colGR.getValue('dean')) {
+                var deanEmp = this._getActiveEmployee(colGR.getValue('dean'));
+                if (deanEmp) return deanEmp.employee_sys_id;
+            }
             var colDean = this._findEmployeeByRole(this.ROLE_DEAN, colId, '', true);
             if (colDean) return colDean.employee_sys_id;
         }
@@ -212,6 +239,11 @@ ERPHierarchyResolver.prototype = {
     getDeanForCollege: function(collegeId) {
         var colId = this._str(collegeId);
         if (colId) {
+            var colGR = new GlideRecord(this.TABLE_COLLEGE);
+            if (colGR.get(colId) && colGR.getValue('dean')) {
+                var deanEmp = this._getActiveEmployee(colGR.getValue('dean'));
+                if (deanEmp) return deanEmp.user_sys_id;
+            }
             var colDean = this._findEmployeeByRole(this.ROLE_DEAN, colId, '', true);
             if (colDean) return colDean.user_sys_id;
         }
@@ -270,6 +302,11 @@ ERPHierarchyResolver.prototype = {
     getPrincipalEmployee: function(collegeId) {
         var colId = this._str(collegeId);
         if (colId) {
+            var colGR = new GlideRecord(this.TABLE_COLLEGE);
+            if (colGR.get(colId) && colGR.getValue('principal')) {
+                var prinEmp = this._getActiveEmployee(colGR.getValue('principal'));
+                if (prinEmp) return prinEmp.employee_sys_id;
+            }
             var byRole = this._findEmployeeByRole(this.ROLE_PRINCIPAL, colId, '', false);
             if (byRole) return byRole.employee_sys_id;
         }
@@ -280,6 +317,11 @@ ERPHierarchyResolver.prototype = {
     getPrincipal: function(collegeId) {
         var colId = this._str(collegeId);
         if (colId) {
+            var colGR = new GlideRecord(this.TABLE_COLLEGE);
+            if (colGR.get(colId) && colGR.getValue('principal')) {
+                var prinEmp = this._getActiveEmployee(colGR.getValue('principal'));
+                if (prinEmp) return prinEmp.user_sys_id;
+            }
             var byRole = this._findEmployeeByRole(this.ROLE_PRINCIPAL, colId, '', false);
             if (byRole) return byRole.user_sys_id;
 
@@ -409,6 +451,7 @@ ERPHierarchyResolver.prototype = {
                 user_sys_id: mgr.user_sys_id,
                 name: mgr.name,
                 designation: mgr.designation,
+                designation_value: mgr.designation_value,
                 college_sys_id: mgr.college_sys_id,
                 department_sys_id: mgr.department_sys_id
             });
@@ -418,6 +461,64 @@ ERPHierarchyResolver.prototype = {
         }
         return chain;
     },
+    getOnboardingUniversityId: function(onboardingRecord) {
+        if (!onboardingRecord) return '';
+        var reqUni = this._str(onboardingRecord.getValue('requested_university'));
+        if (reqUni) return reqUni;
+
+        // Secondary fallback to college.university if requested_university is empty
+        var colId = this._str(onboardingRecord.getValue('college'));
+        if (colId) {
+            var colGR = new GlideRecord(this.TABLE_COLLEGE);
+            if (colGR.get(colId)) {
+                return this._str(colGR.getValue('university'));
+            }
+        }
+        return '';
+    },
+
+    getOnboardingApprover: function(onboardingRecord) {
+        var uniId = this.getOnboardingUniversityId(onboardingRecord);
+        return this.getHeadDean(uniId);
+    },
+
+    getOnboardingApproverEmployee: function(onboardingRecord) {
+        var uniId = this.getOnboardingUniversityId(onboardingRecord);
+        return this.getHeadDeanEmployee(uniId);
+    },
+
+    getHeadDeanRefQualForOnboarding: function(onboardingRecord) {
+        var cur = onboardingRecord || (typeof current !== 'undefined' ? current : null);
+        var uniId = this.getOnboardingUniversityId(cur);
+
+        if (uniId) {
+            var uniGR = new GlideRecord(this.TABLE_UNIVERSITY);
+            if (uniGR.get(uniId) && uniGR.getValue('head_dean')) {
+                var hd = this._getActiveEmployee(uniGR.getValue('head_dean'));
+                if (hd) {
+                    return 'sys_idIN' + hd.employee_sys_id;
+                }
+            }
+        }
+
+        // Fallback if requested_university not yet chosen or university has no head_dean set
+        var roleUsers = this._getRoleUserIds(this.ROLE_HEAD_DEAN);
+        if (roleUsers.length > 0) {
+            var empGR = new GlideRecord(this.TABLE_EMPLOYEE);
+            empGR.addQuery('active', true);
+            empGR.addQuery('user.active', true);
+            empGR.addQuery('user', 'IN', roleUsers.join(','));
+            empGR.query();
+            var empIds = [];
+            while (empGR.next()) {
+                empIds.push(empGR.getUniqueValue());
+            }
+            if (empIds.length > 0) {
+                return 'sys_idIN' + empIds.join(',');
+            }
+        }
+        return 'rolesLIKE308b7a5ac3d41b10d70532f1b4013151^active=true^EQ';
+    },
 
     type: 'ERPHierarchyResolver'
 };
@@ -426,13 +527,13 @@ ERPHierarchyResolver.prototype = {
         <sys_created_by>developer.abhinav</sys_created_by>
         <sys_created_on>2026-12-01 07:02:42</sys_created_on>
         <sys_id>a482e5cbc3b49350d70532f1b401314e</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>5</sys_mod_count>
         <sys_name>ERPHierarchyResolver</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_a482e5cbc3b49350d70532f1b401314e</sys_update_name>
-        <sys_updated_by>developer.abhinav</sys_updated_by>
-        <sys_updated_on>2026-12-01 07:02:42</sys_updated_on>
+        <sys_updated_by>Developer-NikhilP</sys_updated_by>
+        <sys_updated_on>2026-12-02 11:44:56</sys_updated_on>
     </sys_script_include>
 </record_update>

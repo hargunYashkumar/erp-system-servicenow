@@ -214,7 +214,26 @@ PaymentsPayrollRefQual.prototype = {
     // 8. PAYROLL RECORD -> EMPLOYEE
     // ==========================================
     getActiveEmployeesForPayroll: function() {
-        return this._getEmployeesForCurrentCollege(null);
+        var collegeId = this._getCurrentEmployeeCollege();
+        var isLeadership = new x_1790229_edusph_0.ERPSecurityUtils().isUniversityLeadership();
+        if (!collegeId && !isLeadership) {
+            return 'sys_idISEMPTY';
+        }
+        // Include active employees PLUS employees deactivated in the current month for pro-rata final settlement
+        var gdt = new GlideDateTime();
+        var monthStart = gdt.getLocalDate().getByFormat('yyyy-MM') + '-01 00:00:00';
+        var empGR = new GlideRecord('x_1790229_edusph_0_employee');
+        if (collegeId) {
+            empGR.addQuery('college', collegeId);
+        }
+        var qc = empGR.addQuery('active', true);
+        qc.addOrCondition('sys_updated_on', '>=', monthStart);
+        empGR.query();
+        var ids = [];
+        while (empGR.next()) {
+            ids.push(empGR.getUniqueValue());
+        }
+        return ids.length > 0 ? 'sys_idIN' + ids.join(',') : 'sys_idISEMPTY';
     },
 
 
@@ -249,13 +268,13 @@ PaymentsPayrollRefQual.prototype = {
         <sys_created_by>Developer-Hemendra</sys_created_by>
         <sys_created_on>2026-11-15 06:24:12</sys_created_on>
         <sys_id>b39f3635c3e0db10d70532f1b40131c7</sys_id>
-        <sys_mod_count>3</sys_mod_count>
+        <sys_mod_count>4</sys_mod_count>
         <sys_name>PaymentsPayrollRefQual</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_b39f3635c3e0db10d70532f1b40131c7</sys_update_name>
-        <sys_updated_by>developer.abhinav</sys_updated_by>
-        <sys_updated_on>2026-11-30 10:38:44</sys_updated_on>
+        <sys_updated_by>Developer-NikhilP</sys_updated_by>
+        <sys_updated_on>2026-12-02 11:15:41</sys_updated_on>
     </sys_script_include>
 </record_update>

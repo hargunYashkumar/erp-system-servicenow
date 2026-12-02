@@ -20,6 +20,6 @@
         <element label="Resolution Notes" max_length="1000" name="resolution_notes" type="string"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" display="true" label="Requester" mandatory="true" max_length="32" name="requester" reference="sys_user" reference_qual="javascript:new HelpDeskAndFeedbackRefQual().getLoggedInRequester();" type="reference" use_reference_qualifier="advanced"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="College" mandatory="true" max_length="32" name="college" reference="x_1790229_edusph_0_college" reference_qual="javascript:new HelpDeskAndFeedbackRefQual().getLoggedInCollege();" type="reference" use_reference_qualifier="advanced"/>
-        <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Department" max_length="32" name="department" reference="x_1790229_edusph_0_department" type="reference"/>
+        <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Department" max_length="32" name="department" reference="x_1790229_edusph_0_department" reference_qual="javascript: new x_1790229_edusph_0.CollegeReferenceQualifier().getAuthorityDepartments(current)" type="reference" use_reference_qualifier="advanced"/>
     </element>
 </database>
