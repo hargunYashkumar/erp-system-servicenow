@@ -1,0 +1,115 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.AcademicStructureAjax</api_name>
+        <caller_access/>
+        <client_callable>true</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>AcademicStructureAjax</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var AcademicStructureAjax = Class.create();
+AcademicStructureAjax.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+
+    SECTION_TABLE: 'x_1790229_edusph_0_section',
+    SEMESTER_TABLE: 'x_1790229_edusph_0_semester',
+    OFFERING_TABLE: 'x_1790229_edusph_0_course_offering',
+
+    _canUse: function() {
+        return gs.hasRole('x_erp.hod') || gs.hasRole('x_erp.principal') || gs.hasRole('x_erp.director');
+    },
+
+    // Returns semesters for the section's program and academic year
+    getSemesters: function() {
+        var out = { success: false, message: '', semesters: [] };
+        try {
+            if (!this._canUse()) {
+                out.message = 'You are not allowed to generate offerings.';
+                return JSON.stringify(out);
+            }
+            var sec = new GlideRecord(this.SECTION_TABLE);
+            if (!sec.get(this.getParameter('sysparm_section')) || !sec.canRead()) {
+                out.message = 'Section not found or not accessible.';
+                return JSON.stringify(out);
+            }
+            if (sec.getValue('program') === null || sec.getValue('year') === null) {
+                out.message = 'The section needs a Program and an Academic Year first.';
+                return JSON.stringify(out);
+            }
+
+            var sem = new GlideRecord(this.SEMESTER_TABLE);
+            sem.addQuery('program', sec.getValue('program'));
+            sem.addQuery('year', sec.getValue('year'));
+            sem.orderBy('number');
+            sem.query();
+            while (sem.next()) {
+                out.semesters.push({
+                    value: sem.getUniqueValue(),
+                    displayValue: 'Semester ' + sem.getValue('number') + ' (' + sem.getValue('start_date') + ' to ' + sem.getValue('end_date') + ')'
+                });
+            }
+            if (out.semesters.length === 0) {
+                out.message = 'No semesters exist for this program and academic year. Generate the year semesters first.';
+                return JSON.stringify(out);
+            }
+            out.success = true;
+        } catch (ex) {
+            gs.error('AcademicStructureAjax.getSemesters: ' + ex.message);
+            out.message = 'Could not load semesters.';
+        }
+        return JSON.stringify(out);
+    },
+
+    // Calls the engine. Roles are re-checked here because this is client callable.
+    generateOfferings: function() {
+        var out = { success: false, message: '' };
+        try {
+            if (!this._canUse()) {
+                out.message = 'You are not allowed to generate offerings.';
+                return JSON.stringify(out);
+            }
+            var sectionId = this.getParameter('sysparm_section');
+            var semesterId = this.getParameter('sysparm_semester');
+            if (!sectionId || !semesterId) {
+                out.message = 'Section and semester are required.';
+                return JSON.stringify(out);
+            }
+            var sec = new GlideRecord(this.SECTION_TABLE);
+            if (!sec.get(sectionId) || !sec.canRead()) {
+                out.message = 'Section not found or not accessible.';
+                return JSON.stringify(out);
+            }
+            var off = new GlideRecord(this.OFFERING_TABLE);
+            if (!off.canCreate()) {
+                out.message = 'You do not have permission to create course offerings.';
+                return JSON.stringify(out);
+            }
+
+            var engine = new AcademicStructureEngine();
+            var r = engine.generateOfferingsFromCurriculum(sectionId, semesterId);
+            out.success = r.success;
+            out.message = r.message + (r.errors && r.errors.length ? ' ' + r.errors.join(' ') : '');
+        } catch (ex) {
+            gs.error('AcademicStructureAjax.generateOfferings: ' + ex.message);
+            out.message = 'Offerings could not be generated. Please contact the administrator.';
+        }
+        return JSON.stringify(out);
+    },
+
+    type: 'AcademicStructureAjax'
+});]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-02 08:49:16</sys_created_on>
+        <sys_id>b754cfd3c3705750d70532f1b4013123</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>AcademicStructureAjax</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_b754cfd3c3705750d70532f1b4013123</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:49:16</sys_updated_on>
+    </sys_script_include>
+</record_update>

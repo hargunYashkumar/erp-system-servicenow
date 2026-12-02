@@ -22,18 +22,21 @@ AcademicStructureEngine.prototype = {
     TABLE_OFFERING: 'x_1790229_edusph_0_course_offering',
     TABLE_QUOTA: 'x_1790229_edusph_0_elective_quota',
     TABLE_STUDENT: 'x_1790229_edusph_0_student',
+    TABLE_COLLEGE_PROGRAM: 'x_1790229_edusph_0_coll_prog',
 
     // ---------- Rules (HLD 7.3) ----------
+    SEMESTERS_PER_YEAR: 2,
     LAB_BATCH_CAP: 30,
     BASE_STRENGTH: 60,
     // Reserved seats for a class of 60. General = remainder.
     QUOTA_BASE: {
-        female: 5,
-        backward_class: 4,
-        ews: 4,
-        pwd: 2
+        'Female': 5,
+        'OBC': 2,
+        'EWS': 4,
+        'PwD': 2,
+        'SC/ST': 2
     },
-    QUOTA_CATEGORIES: ['general', 'female', 'backward_class', 'ews', 'pwd'],
+    QUOTA_CATEGORIES: ['GEN', 'Female', 'OBC', 'EWS', 'PwD', 'SC/ST'],
     ACTIVE_OFFERING_STATUSES: ['draft', 'planned', 'active'],
     // Students in these statuses are ignored when splitting lab batches
     INACTIVE_STUDENT_STATUSES: [
@@ -50,6 +53,22 @@ AcademicStructureEngine.prototype = {
     //    Even number -> 5 Jan  to 20 May  (year YYYY+1)
     //    Idempotent: existing (program, year, number) rows are skipped.
     // =====================================================================
+
+    // =====================================================================
+    // 1. generateSemestersForYear
+    //    For each approved (College, Program) adoption of the Academic Year's
+    //    university, creates 2 semesters: number 1 (1 Aug to 15 Dec, year YYYY)
+    //    and number 2 (5 Jan to 20 May, year YYYY+1).
+    //    Idempotent: existing (college, program, year, number) rows are skipped.
+    // =====================================================================
+    // =====================================================================
+    // 1. generateSemestersForYear
+    //    For each approved (College, Program) adoption where both the college
+    //    and the program belong to the Academic Year's university, creates
+    //    2 semesters: number 1 (1 Aug to 15 Dec, year YYYY) and
+    //    number 2 (5 Jan to 20 May, year YYYY+1).
+    //    Idempotent: existing (college, program, year, number) rows are skipped.
+    // =====================================================================
     generateSemestersForYear: function(academicYearSysId) {
         var result = {
             success: false,
@@ -65,38 +84,32 @@ AcademicStructureEngine.prototype = {
             return result;
         }
 
-        var startStr = String(ayGR.getValue('start_date') || '');
-        var startYear = parseInt(startStr.substring(0, 4), 10);
-        if (isNaN(startYear)) {
-            result.message = 'Academic Year has no valid start date.';
+        var universityId = ayGR.getValue('university');
+        var startYear = parseInt(ayGR.getValue('start_date').substring(0, 4), 10);
+
+        var cpGR = new GlideRecord(this.TABLE_COLLEGE_PROGRAM);
+        cpGR.addQuery('approved', true);
+        cpGR.addQuery('program.active', true);
+        cpGR.addQuery('program.university', universityId);
+        cpGR.addQuery('college.university', universityId);
+        cpGR.query();
+
+        if (!cpGR.hasNext()) {
+            result.message = 'No approved college-program adoptions found where both the college and the program belong to this academic year\'s university.';
             return result;
         }
-        var universityId = String(ayGR.getValue('university') || '');
 
-        var progGR = new GlideRecord(this.TABLE_PROGRAM);
-        if (universityId) {
-            progGR.addQuery('university', universityId);
-        }
-        if (progGR.isValidField('active')) {
-            progGR.addQuery('active', true);
-        }
-        progGR.query();
-
-        while (progGR.next()) {
-            var duration = parseInt(progGR.getValue('duration_sem'), 10);
-            if (isNaN(duration) || duration <= 0) {
-                result.errors.push('Program ' + progGR.getDisplayValue() + ' has invalid duration_sem; skipped.');
-                continue;
-            }
-
-            for (var n = 1; n <= duration; n++) {
+        while (cpGR.next()) {
+            for (var n = 1; n <= this.SEMESTERS_PER_YEAR; n++) {
                 var existing = new GlideRecord(this.TABLE_SEMESTER);
-                existing.addQuery('program', progGR.getUniqueValue());
+                existing.addQuery('college', cpGR.getValue('college'));
+                existing.addQuery('program', cpGR.getValue('program'));
                 existing.addQuery('year', academicYearSysId);
-                existing.addQuery('number', n);
+                existing.addQuery('number', String(n));
                 existing.setLimit(1);
                 existing.query();
-                if (existing.next()) {
+
+                if (existing.hasNext()) {
                     result.skipped++;
                     continue;
                 }
@@ -104,16 +117,18 @@ AcademicStructureEngine.prototype = {
                 var isOdd = (n % 2 === 1);
                 var sem = new GlideRecord(this.TABLE_SEMESTER);
                 sem.initialize();
-                sem.setValue('program', progGR.getUniqueValue());
+                sem.setValue('college', cpGR.getValue('college'));
+                sem.setValue('program', cpGR.getValue('program'));
                 sem.setValue('year', academicYearSysId);
                 sem.setValue('number', n);
                 sem.setValue('start_date', isOdd ? (startYear + '-08-01') : ((startYear + 1) + '-01-05'));
                 sem.setValue('end_date', isOdd ? (startYear + '-12-15') : ((startYear + 1) + '-05-20'));
-                var sysId = sem.insert();
-                if (sysId) {
+
+                if (sem.insert()) {
                     result.created++;
                 } else {
-                    result.errors.push('Could not create semester ' + n + ' for ' + progGR.getDisplayValue());
+                    result.errors.push('Could not create semester ' + n + ' for ' +
+                        cpGR.college.getDisplayValue() + ' / ' + cpGR.program.getDisplayValue());
                 }
             }
         }
@@ -121,9 +136,12 @@ AcademicStructureEngine.prototype = {
         result.success = (result.errors.length === 0);
         result.message = 'Semesters created: ' + result.created + ', already existed: ' + result.skipped +
             (result.errors.length ? ', errors: ' + result.errors.length : '') + '.';
+
         this._log('generateSemestersForYear(' + ayGR.getDisplayValue() + '): ' + result.message);
+
         return result;
     },
+
 
     // =====================================================================
     // 2. generateOfferingsFromCurriculum
@@ -165,15 +183,28 @@ AcademicStructureEngine.prototype = {
         var semNumber = parseInt(semGR.getValue('number'), 10);
         var collegeId = String(secGR.getValue('college') || '');
 
+        // var ccGR = new GlideRecord(this.TABLE_CURRICULUM);
+        // ccGR.addQuery('program', secProgram);
+        // ccGR.addQuery('sem_no', semNumber);
+        // ccGR.query();
+
+        // gs.info(secProgram + ' ' + semNumber);
+
+        // if (!ccGR.hasNext()) {
+        //     result.message = 'No curriculum courses defined for this program and semester ' + semNumber + '.';
+        //     return result;
+        // }
+
         var ccGR = new GlideRecord(this.TABLE_CURRICULUM);
         ccGR.addQuery('program', secProgram);
-        ccGR.addQuery('sem_no', semNumber);
+        ccGR.addQuery('sem_no', String(semNumber));
         ccGR.query();
 
         if (!ccGR.hasNext()) {
             result.message = 'No curriculum courses defined for this program and semester ' + semNumber + '.';
             return result;
         }
+
 
         while (ccGR.next()) {
             var courseId = String(ccGR.getValue('course') || '');
@@ -220,11 +251,23 @@ AcademicStructureEngine.prototype = {
     //    (66 -> 22/22/22, 64 -> 22/21/21) and roll_from / roll_to are set.
     //    No students yet -> batch records exist with blank roll range.
     // =====================================================================
+    // =====================================================================
+    // 3. syncLabBatches
+    //    Batch count = ceil(N / 30), where N is the number of enrolled
+    //    students. Only when the section has no students yet is the section
+    //    strength used, so empty batch records are ready for admissions.
+    //      30 students -> 1 batch of 30
+    //      40 students -> 2 batches of 20/20
+    //      66 students -> 3 batches of 22/22/22
+    //    Students (sorted by roll_no) are split evenly and roll_from /
+    //    roll_to are set. Empty surplus batches are removed after reassigning.
+    // =====================================================================
     syncLabBatches: function(sectionSysId) {
         var result = {
             success: false,
             batches: 0,
             strength: 0,
+            basis: 0,
             students: 0,
             sizes: [],
             warnings: [],
@@ -253,20 +296,23 @@ AcademicStructureEngine.prototype = {
         }
 
         var strength = parseInt(secGR.getValue('strength'), 10);
-        if (isNaN(strength) || strength <= 0) {
-            strength = students.length;
+        if (isNaN(strength) || strength < 0) {
+            strength = 0;
         }
-        if (students.length > strength) {
-            result.warnings.push('Enrolled students (' + students.length + ') exceed section strength (' + strength + '); using enrolled count.');
-            strength = students.length;
+        if (strength > 0 && students.length > strength) {
+            result.warnings.push('Enrolled students (' + students.length + ') exceed section strength (' + strength + ').');
         }
-        if (strength <= 0) {
+
+        // Basis for the batch count: enrolled students, else planned strength
+        var basis = students.length > 0 ? students.length : strength;
+        if (basis <= 0) {
             result.message = 'Section has no strength and no students; nothing to split.';
             return result;
         }
 
-        var batchCount = this.getBatchCount(strength);
+        var batchCount = this.getBatchCount(basis);
         result.strength = strength;
+        result.basis = basis;
         result.batches = batchCount;
         result.students = students.length;
 
@@ -299,23 +345,6 @@ AcademicStructureEngine.prototype = {
             }
         }
 
-        // Remove surplus batches only when nobody is assigned to them
-        for (var j = batchCount; j < existing.length; j++) {
-            var inUse = new GlideAggregate(this.TABLE_STUDENT);
-            inUse.addQuery('lab_batch', existing[j]);
-            inUse.addAggregate('COUNT');
-            inUse.query();
-            var used = inUse.next() ? parseInt(inUse.getAggregate('COUNT'), 10) : 0;
-            if (used > 0) {
-                result.warnings.push('Surplus lab batch kept because it still has students assigned.');
-                continue;
-            }
-            var del = new GlideRecord(this.TABLE_LAB_BATCH);
-            if (del.get(existing[j])) {
-                del.deleteRecord();
-            }
-        }
-
         // Split students evenly by roll number
         var sizes = this._splitSizes(students.length, batchCount);
         result.sizes = sizes;
@@ -344,8 +373,26 @@ AcademicStructureEngine.prototype = {
             }
         }
 
+        // Remove surplus batches AFTER students were moved; keep any that still have students
+        for (var j = batchCount; j < existing.length; j++) {
+            var inUse = new GlideAggregate(this.TABLE_STUDENT);
+            inUse.addQuery('lab_batch', existing[j]);
+            inUse.addAggregate('COUNT');
+            inUse.query();
+            var used = inUse.next() ? parseInt(inUse.getAggregate('COUNT'), 10) : 0;
+            if (used > 0) {
+                result.warnings.push('A surplus lab batch was kept because ' + used + ' student(s) outside the active list are still assigned to it.');
+                continue;
+            }
+            var del = new GlideRecord(this.TABLE_LAB_BATCH);
+            if (del.get(existing[j])) {
+                del.deleteRecord();
+            }
+        }
+
         result.success = true;
-        result.message = 'Lab batches: ' + batchCount + ' (' + sizes.join('/') + ') for ' + students.length + ' student(s).';
+        result.message = 'Lab batches: ' + batchCount + ' (' + sizes.join('/') + ') for ' + students.length + ' student(s)' +
+            (students.length === 0 ? ' (prepared from section strength ' + strength + ')' : '') + '.';
         this._log('syncLabBatches(' + secGR.getDisplayValue() + '): ' + result.message);
         return result;
     },
@@ -455,7 +502,8 @@ AcademicStructureEngine.prototype = {
     },
 
     // Seat split for any strength. Reserved = round(strength * base / 60),
-    // General = remainder. 60 -> 45/5/4/4/2.
+    // GEN = remainder.
+    // 60 -> GEN 45, Female 5, OBC 2, EWS 4, PwD 2, SC/ST 2.
     computeQuotaSplit: function(strength) {
         var n = parseInt(strength, 10);
         if (isNaN(n) || n <= 0) n = this.BASE_STRENGTH;
@@ -468,7 +516,7 @@ AcademicStructureEngine.prototype = {
                 reserved += split[cat];
             }
         }
-        split.general = Math.max(0, n - reserved);
+        split.GEN = Math.max(0, n - reserved);
         return split;
     },
 
@@ -494,13 +542,13 @@ AcademicStructureEngine.prototype = {
         <sys_created_by>Developer-Vayu</sys_created_by>
         <sys_created_on>2026-12-01 09:41:32</sys_created_on>
         <sys_id>dd56c203c37c9350d70532f1b40131db</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>9</sys_mod_count>
         <sys_name>AcademicStructureEngine</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_dd56c203c37c9350d70532f1b40131db</sys_update_name>
         <sys_updated_by>Developer-Vayu</sys_updated_by>
-        <sys_updated_on>2026-12-01 09:41:32</sys_updated_on>
+        <sys_updated_on>2026-12-02 10:07:28</sys_updated_on>
     </sys_script_include>
 </record_update>

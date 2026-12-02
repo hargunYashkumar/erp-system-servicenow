@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script><![CDATA[addLoadEvent(function() {
+    loadSemesters();
+});
+
+function showGenMessage(text, isError) {
+    var box = gel('gen_msg');
+    box.style.display = 'block';
+    box.style.background = isError ? '#fdecea' : '#e8f5e9';
+    box.style.borderColor = isError ? '#f5c6cb' : '#c8e6c9';
+    box.innerHTML = '';
+    box.appendChild(document.createTextNode(text));
+}
+
+function closeGenerateDialog() {
+    try {
+        GlideDialogWindow.get().destroy();
+    } catch (e) {
+        try {
+            window.top.GlideDialogWindow.get().destroy();
+        } catch (e2) {
+            // last resort: reload the form, which also closes the dialog
+            window.top.location.reload();
+        }
+    }
+}
+
+function loadSemesters() {
+    var sel = gel('semester_id');
+    var ga = new GlideAjax('x_1790229_edusph_0.AcademicStructureAjax');
+    ga.addParam('sysparm_name', 'getSemesters');
+    ga.addParam('sysparm_section', gel('section_id').value);
+    ga.getXMLAnswer(function(answer) {
+        sel.innerHTML = '';
+        var data;
+        try {
+            data = JSON.parse(answer);
+        } catch (e) {
+            showGenMessage('Could not load semesters (server returned: ' + answer + ')', true);
+            return;
+        }
+        if (!data.success) {
+            showGenMessage(data.message, true);
+            return;
+        }
+
+        var blank = document.createElement('option');
+        blank.value = '';
+        blank.appendChild(document.createTextNode('-- Select a semester --'));
+        sel.appendChild(blank);
+
+        for (var i = 0; i < data.semesters.length; i++) {
+            var opt = document.createElement('option');
+            opt.value = data.semesters[i].value;
+            opt.appendChild(document.createTextNode(data.semesters[i].displayValue));
+            sel.appendChild(opt);
+        }
+        gel('gen_btn').disabled = false;
+    });
+}
+
+function runGenerate() {
+    var semesterId = gel('semester_id').value;
+    if (!semesterId) {
+        showGenMessage('Please select a target semester.', true);
+        return;
+    }
+
+    var btn = gel('gen_btn');
+    btn.disabled = true;
+
+    var ga = new GlideAjax('x_1790229_edusph_0.AcademicStructureAjax');
+    ga.addParam('sysparm_name', 'generateOfferings');
+    ga.addParam('sysparm_section', gel('section_id').value);
+    ga.addParam('sysparm_semester', semesterId);
+    ga.getXMLAnswer(function(answer) {
+        btn.disabled = false;
+        try {
+            var r = JSON.parse(answer);
+            showGenMessage(r.message, !r.success);
+        } catch (e) {
+            showGenMessage('Offerings could not be generated (server returned: ' + answer + ')', true);
+        }
+    });
+}]]></client_script>
+        <description/>
+        <direct>false</direct>
+        <endpoint>x_1790229_edusph_0_generate_offerings.do</endpoint>
+        <html><![CDATA[<?xml version="1.0" encoding="utf-8" ?>
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
+
+<div style="margin:15px;">
+    <input type="hidden" id="section_id" value="${RP.getParameterValue('sysparm_section')}"/>
+
+    <div id="gen_msg" style="display:none; padding:10px; margin-bottom:12px; border:1px solid #ccc; border-radius:4px;"></div>
+
+    <label for="semester_id"><b>Target semester</b></label>
+    <select id="semester_id" class="form-control">
+        <option value="">Loading semesters...</option>
+    </select>
+
+    <p style="margin-top:12px; color:#666;">
+        Draft offerings are created from the curriculum for the selected semester.
+        Offerings that already exist for this section are skipped.
+    </p>
+
+    <div style="text-align:right; margin-top:15px;">
+        <button type="button" class="btn btn-default" onclick="closeGenerateDialog()">Close</button>
+        <button type="button" id="gen_btn" class="btn btn-primary" onclick="runGenerate()" disabled="disabled">Generate</button>
+    </div>
+</div>
+
+</j:jelly>]]></html>
+        <name>generate_offerings</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-02 07:16:13</sys_created_on>
+        <sys_id>80bea213c3fc1750d70532f1b40131a8</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_name>generate_offerings</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_ui_page_80bea213c3fc1750d70532f1b40131a8</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-02 09:33:40</sys_updated_on>
+    </sys_ui_page>
+</record_update>
