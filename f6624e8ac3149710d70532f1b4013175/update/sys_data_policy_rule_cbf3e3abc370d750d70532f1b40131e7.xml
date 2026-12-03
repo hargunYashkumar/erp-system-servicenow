@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_data_policy_rule">
+    <sys_data_policy_rule action="INSERT_OR_UPDATE">
+        <disabled>ignore</disabled>
+        <field>college</field>
+        <mandatory>true</mandatory>
+        <sys_class_name>sys_data_policy_rule</sys_class_name>
+        <sys_created_by>Developer-NikhilP</sys_created_by>
+        <sys_created_on>2026-12-03 05:45:21</sys_created_on>
+        <sys_data_policy display_value="Department Core Mandatory Fields">39c36f6bc370d750d70532f1b401310c</sys_data_policy>
+        <sys_id>cbf3e3abc370d750d70532f1b40131e7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>college</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_data_policy_rule_cbf3e3abc370d750d70532f1b40131e7</sys_update_name>
+        <sys_updated_by>Developer-NikhilP</sys_updated_by>
+        <sys_updated_on>2026-12-03 05:45:21</sys_updated_on>
+        <table>x_1790229_edusph_0_department</table>
+    </sys_data_policy_rule>
+</record_update>

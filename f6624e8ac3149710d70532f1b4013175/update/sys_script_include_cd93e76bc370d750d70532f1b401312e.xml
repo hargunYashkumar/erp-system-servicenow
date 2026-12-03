@@ -1,0 +1,170 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.OrgValidationUtils</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>Centralized validation &amp; delete-guard utilities for Organization &amp; People tables</description>
+        <mobile_callable>false</mobile_callable>
+        <name>OrgValidationUtils</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var OrgValidationUtils = Class.create();
+OrgValidationUtils.prototype = {
+    TABLE_DEPARTMENT: 'x_1790229_edusph_0_department',
+    TABLE_EMPLOYEE: 'x_1790229_edusph_0_employee',
+    TABLE_COLL_PROG: 'x_1790229_edusph_0_coll_prog',
+    TABLE_SERVICE_TICKET: 'x_1790229_edusph_0_service_ticket',
+
+    initialize: function() {},
+
+    _str: function(val) {
+        return (val !== null && val !== undefined) ? String(val).trim() : '';
+    },
+
+    validateDepartmentCodeUniqueness: function(deptGR) {
+        if (!deptGR) {
+            return { valid: true, message: '' };
+        }
+        var code = this._str(deptGR.getValue('code')).toUpperCase();
+        if (code) {
+            deptGR.setValue('code', code);
+        }
+        var collegeId = this._str(deptGR.getValue('college'));
+        if (!code || !collegeId) {
+            return { valid: true, message: '' };
+        }
+
+        var dupGR = new GlideRecord(this.TABLE_DEPARTMENT);
+        dupGR.addQuery('college', collegeId);
+        dupGR.addQuery('code', code);
+        if (typeof deptGR.isNewRecord === 'function' && !deptGR.isNewRecord()) {
+            dupGR.addQuery('sys_id', '!=', deptGR.getUniqueValue());
+        }
+        dupGR.setLimit(1);
+        dupGR.query();
+        if (dupGR.next()) {
+            return {
+                valid: false,
+                message: 'A department with code "' + code + '" already exists in this college.'
+            };
+        }
+        return { valid: true, message: '' };
+    },
+
+    validateDepartmentCollegeMove: function(deptGR) {
+        if (!deptGR || (typeof deptGR.isNewRecord === 'function' && deptGR.isNewRecord())) {
+            return { valid: true, message: '' };
+        }
+        if (!deptGR.college.changes()) {
+            return { valid: true, message: '' };
+        }
+        var deptId = deptGR.getUniqueValue();
+        var empGR = new GlideRecord(this.TABLE_EMPLOYEE);
+        empGR.addQuery('department', deptId);
+        empGR.setLimit(1);
+        empGR.query();
+        if (empGR.next()) {
+            return {
+                valid: false,
+                message: 'Cannot change College on this department because employees are assigned to it.'
+            };
+        }
+        var cpGR = new GlideRecord(this.TABLE_COLL_PROG);
+        cpGR.addQuery('department', deptId);
+        cpGR.setLimit(1);
+        cpGR.query();
+        if (cpGR.next()) {
+            return {
+                valid: false,
+                message: 'Cannot change College on this department because college programs are linked to it.'
+            };
+        }
+        return { valid: true, message: '' };
+    },
+
+    validateEmployeeAsHOD: function(empSysId, collegeId) {
+        var empId = this._str(empSysId);
+        var colId = this._str(collegeId);
+        if (!empId) {
+            return { valid: true, message: '' };
+        }
+        var empGR = new GlideRecord(this.TABLE_EMPLOYEE);
+        if (!empGR.get(empId)) {
+            return { valid: false, message: 'Selected HOD employee record was not found.' };
+        }
+        var isActive = (String(empGR.getValue('active')) === 'true' || String(empGR.getValue('active')) === '1');
+        if (!isActive) {
+            return { valid: false, message: 'Assigned HOD must be an active employee.' };
+        }
+        var empCol = this._str(empGR.getValue('college'));
+        if (colId && empCol !== colId) {
+            return {
+                valid: false,
+                message: 'HOD college mismatch: assigned HOD belongs to a different college than this department.'
+            };
+        }
+        var userId = this._str(empGR.getValue('user'));
+        if (!userId) {
+            return { valid: false, message: 'Assigned HOD employee is not linked to a platform user account.' };
+        }
+        var userGR = new GlideRecord('sys_user');
+        if (!userGR.get(userId) || (String(userGR.getValue('active')) !== 'true' && String(userGR.getValue('active')) !== '1')) {
+            return { valid: false, message: 'Assigned HOD user account must be active.' };
+        }
+        var roleGR = new GlideRecord('sys_user_has_role');
+        roleGR.addQuery('user', userId);
+        roleGR.addQuery('role.name', 'IN', 'x_erp.hod,x_erp.principal');
+        roleGR.setLimit(1);
+        roleGR.query();
+        if (!roleGR.next()) {
+            return {
+                valid: false,
+                message: 'Assigned HOD must hold either the x_erp.hod or x_erp.principal role.'
+            };
+        }
+        return { valid: true, message: '' };
+    },
+
+    hasDepartmentReferences: function(deptSysId) {
+        var deptId = this._str(deptSysId);
+        if (!deptId) {
+            return { hasRefs: false, message: '' };
+        }
+        var checks = [
+            { table: this.TABLE_EMPLOYEE, label: 'employees' },
+            { table: this.TABLE_COLL_PROG, label: 'college programs' },
+            { table: this.TABLE_SERVICE_TICKET, label: 'service tickets' }
+        ];
+        for (var i = 0; i < checks.length; i++) {
+            var gr = new GlideRecord(checks[i].table);
+            gr.addQuery('department', deptId);
+            gr.setLimit(1);
+            gr.query();
+            if (gr.next()) {
+                return {
+                    hasRefs: true,
+                    message: 'Cannot delete department because ' + checks[i].label + ' still reference it. Deactivate it instead.'
+                };
+            }
+        }
+        return { hasRefs: false, message: '' };
+    },
+
+    type: 'OrgValidationUtils'
+};
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-NikhilP</sys_created_by>
+        <sys_created_on>2026-12-03 05:43:34</sys_created_on>
+        <sys_id>cd93e76bc370d750d70532f1b401312e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>OrgValidationUtils</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_cd93e76bc370d750d70532f1b401312e</sys_update_name>
+        <sys_updated_by>Developer-NikhilP</sys_updated_by>
+        <sys_updated_on>2026-12-03 05:43:34</sys_updated_on>
+    </sys_script_include>
+</record_update>
