@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sysevent_email_action">
+    <sysevent_email_action action="INSERT_OR_UPDATE">
+        <action_insert>false</action_insert>
+        <action_update>false</action_update>
+        <active>true</active>
+        <advanced_condition/>
+        <affected_field_on_event/>
+        <category display_value="Uncategorized" name="Uncategorized">c97d83137f4432005f58108c3ffa917a</category>
+        <collection>x_1790229_edusph_0_onboarding</collection>
+        <condition/>
+        <content_type>text/html</content_type>
+        <default_digest>false</default_digest>
+        <default_interval/>
+        <description/>
+        <digest_from/>
+        <digest_html/>
+        <digest_reply_to/>
+        <digest_separator_html><![CDATA[<br><hr><br>]]></digest_separator_html>
+        <digest_separator_text><![CDATA[\n--------------------------------------------------------------------------------\n]]></digest_separator_text>
+        <digest_subject/>
+        <digest_template/>
+        <digest_text/>
+        <digest_type>single</digest_type>
+        <digestable>false</digestable>
+        <enable_dynamic_translation>false</enable_dynamic_translation>
+        <event_name>x_1790229_edusph_0.onb.golive</event_name>
+        <event_parm_1>true</event_parm_1>
+        <event_parm_2>false</event_parm_2>
+        <exclude_delegates>false</exclude_delegates>
+        <force_delivery>false</force_delivery>
+        <from/>
+        <generation_type>event</generation_type>
+        <importance/>
+        <include_attachments>false</include_attachments>
+        <item>event.parm1</item>
+        <item_table/>
+        <mandatory>false</mandatory>
+        <message/>
+        <message_html><![CDATA[<div style="margin-bottom:14px;">
+  <span style="display:inline-block;background-color:#ecfdf5;color:#065f46;font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;">Confirmed &middot; Go-Live Active</span>
+</div>
+<h2 style="margin:0 0 12px 0;font-size:18px;font-weight:700;color:#111827;line-height:1.3;">College Onboarding Approved &amp; Live on ERP</h2>
+<p style="margin:0 0 12px 0;color:#374151;">Hello,</p>
+<p style="margin:0 0 14px 0;color:#374151;">Congratulations — institutional onboarding for <strong>${college}</strong> under <strong>${requested_university}</strong> has reached <strong>Go-Live</strong> status (Effective Date: <strong>${go_live_date}</strong>).</p>
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#ecfdf5;border-left:3px solid #059669;margin:0 0 16px 0;">
+  <tbody>
+    <tr>
+      <td style="padding:10px 14px;font-size:13px;color:#065f46;line-height:1.5;">
+        The college is now active with valid institutional affiliation and can configure departments, academic programs, and admissions intake.
+      </td>
+    </tr>
+  </tbody>
+</table>
+${mail_script:edusphere_email_record_summary}
+${mail_script:edusphere_email_record_link}]]></message_html>
+        <message_list/>
+        <message_text/>
+        <name>EduSphere - Onboarding Go-Live</name>
+        <omit_watermark>false</omit_watermark>
+        <order>100</order>
+        <push_message_only>false</push_message_only>
+        <recipient_fields/>
+        <recipient_groups/>
+        <recipient_users/>
+        <reply_to/>
+        <send_self>true</send_self>
+        <sms_alternate/>
+        <style/>
+        <subject>[Confirmed] College Onboarding Go-Live: ${college} (${requested_university})</subject>
+        <subscribable>true</subscribable>
+        <sys_class_name>sysevent_email_action</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-03 11:02:45</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>e8aca4b3c3b8d750d70532f1b40131bd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>EduSphere - Onboarding Go-Live</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sysevent_email_action_e8aca4b3c3b8d750d70532f1b40131bd</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-03 11:02:45</sys_updated_on>
+        <sys_version>2</sys_version>
+        <template display_value="EduSphere - Decision &amp; Confirmation">39ae4f1fc3b05750d70532f1b401310d</template>
+        <type>email</type>
+        <weight>0</weight>
+    </sysevent_email_action>
+</record_update>

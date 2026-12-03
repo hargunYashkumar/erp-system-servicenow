@@ -2,27 +2,61 @@
     <sys_email_layout action="INSERT_OR_UPDATE">
         <advanced>false</advanced>
         <advanced_layout/>
-        <description>Shared branded HTML wrapper for all EduSphere ERP email notifications.</description>
-        <layout><![CDATA[<table role="presentation" cellpadding="0" cellspacing="0" width="100%" style="background-color:#f4f6f9;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;padding:24px 12px;">
+        <description>Clean, simplistic enterprise ERP email layout for EduSphere University.</description>
+        <layout><![CDATA[<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="background-color:#f3f4f6;margin:0;padding:24px 12px;font-family:'Segoe UI',-apple-system,BlinkMacSystemFont,Roboto,'Helvetica Neue',Arial,sans-serif;">
   <tbody>
     <tr>
       <td align="center">
-        <table role="presentation" cellpadding="0" cellspacing="0" width="640" style="max-width:640px;width:100%;background-color:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #e2e8f0;">
+        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="600" style="max-width:600px;width:100%;background-color:#ffffff;border-radius:8px;overflow:hidden;border:1px solid #e5e7eb;">
           <tbody>
             <tr>
-              <td style="background-color:#1e293b;padding:20px 28px;border-bottom:4px solid #d97706;">
-                <div style="font-size:18px;font-weight:700;color:#ffffff;letter-spacing:0.3px;">EduSphere University ERP</div>
-                <div style="font-size:12px;color:#cbd5e1;margin-top:4px;">Unified Institutional Governance &amp; Academic Administration</div>
+              <td style="background-color:#1e3a8a;height:4px;line-height:4px;font-size:1px;">&nbsp;</td>
+            </tr>
+            <tr>
+              <td style="background-color:#ffffff;padding:18px 28px;border-bottom:1px solid #e5e7eb;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%">
+                  <tbody>
+                    <tr>
+                      <td width="44" valign="middle" style="padding-right:12px;">
+                        <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="36" height="36" style="background-color:#1e3a8a;border-radius:6px;">
+                          <tbody>
+                            <tr>
+                              <td align="center" valign="middle" style="font-size:14px;font-weight:700;color:#ffffff;letter-spacing:0.5px;">EU</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </td>
+                      <td valign="middle">
+                        <div style="font-size:16px;font-weight:700;color:#111827;line-height:1.25;">EduSphere University</div>
+                        <div style="font-size:12px;color:#6b7280;margin-top:2px;">University ERP System</div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
               </td>
             </tr>
             <tr>
-              <td style="padding:28px;color:#1e293b;font-size:14px;line-height:1.6;">
+              <td style="padding:26px 28px 22px 28px;color:#1f2937;font-size:14px;line-height:1.6;">
                 ${notification:body}
               </td>
             </tr>
             <tr>
-              <td style="background-color:#f8fafc;padding:16px 28px;border-top:1px solid #e2e8f0;font-size:12px;color:#64748b;line-height:1.5;">
-                This is an automated system notification from <strong>EduSphere University ERP</strong>. Please do not reply directly to this message. Use the ERP Workspace or Student/Admission Portal to take action.
+              <td style="padding:0 28px 22px 28px;">
+                <table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border-top:1px solid #e5e7eb;padding-top:16px;">
+                  <tbody>
+                    <tr>
+                      <td style="font-size:13px;color:#4b5563;line-height:1.5;">
+                        Regards,<br/>
+                        <strong style="color:#111827;">EduSphere University ERP</strong>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </td>
+            </tr>
+            <tr>
+              <td style="background-color:#f9fafb;padding:14px 28px;border-top:1px solid #e5e7eb;font-size:12px;color:#6b7280;line-height:1.45;">
+                This is a system-generated email. Please do not reply to this message.
               </td>
             </tr>
           </tbody>
@@ -36,13 +70,13 @@
         <sys_created_by>developer.abhinav</sys_created_by>
         <sys_created_on>2026-12-01 07:04:27</sys_created_on>
         <sys_id>d2e2a10fc3b49350d70532f1b40131f6</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>2</sys_mod_count>
         <sys_name>EduSphere Institutional Email Layout</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_email_layout_d2e2a10fc3b49350d70532f1b40131f6</sys_update_name>
         <sys_updated_by>developer.abhinav</sys_updated_by>
-        <sys_updated_on>2026-12-01 07:04:27</sys_updated_on>
+        <sys_updated_on>2026-12-03 06:44:54</sys_updated_on>
     </sys_email_layout>
 </record_update>

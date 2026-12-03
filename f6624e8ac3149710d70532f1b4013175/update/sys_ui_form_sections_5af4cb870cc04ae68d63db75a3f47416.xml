@@ -10,9 +10,23 @@
             <sys_mod_count>0</sys_mod_count>
             <sys_overrides/>
             <sys_ui_form display_value="x_1790229_edusph_0_onboarding" name="x_1790229_edusph_0_onboarding" sys_domain="global" view="Default view">5af4cb870cc04ae68d63db75a3f47416</sys_ui_form>
-            <sys_ui_section caption="College Onboarding" display_value="College Onboarding" name="x_1790229_edusph_0_onboarding" sys_domain="global" view="Default view">3145f74d7d564656861afc6a28e05b33</sys_ui_section>
+            <sys_ui_section caption="College Onboarding Details" display_value="College Onboarding Details" name="x_1790229_edusph_0_onboarding" sys_domain="global" view="Default view">3145f74d7d564656861afc6a28e05b33</sys_ui_section>
             <sys_updated_by>Developer-Vayu</sys_updated_by>
             <sys_updated_on>2026-11-04 10:16:08</sys_updated_on>
+        </sys_ui_form_section>
+        <sys_ui_form_section action="INSERT_OR_UPDATE">
+            <position>1</position>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-02 10:45:21</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_id>770f1b5fc3345750d70532f1b40131c6</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_overrides/>
+            <sys_ui_form display_value="x_1790229_edusph_0_onboarding" name="x_1790229_edusph_0_onboarding" sys_domain="global" view="Default view">5af4cb870cc04ae68d63db75a3f47416</sys_ui_form>
+            <sys_ui_section caption="Documents" display_value="Documents" name="x_1790229_edusph_0_onboarding" sys_domain="global" view="Default view">f30f1b5fc3345750d70532f1b40131c1</sys_ui_section>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-02 10:45:21</sys_updated_on>
         </sys_ui_form_section>
         <sys_ui_form action="INSERT_OR_UPDATE">
             <name>x_1790229_edusph_0_onboarding</name>

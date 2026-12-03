@@ -13,8 +13,12 @@
         </element>
         <element label="Valid From" mandatory="true" max_length="40" name="valid_from" type="glide_date"/>
         <element label="Renewal Due" max_length="40" name="renewal_due" type="glide_date"/>
+        <element label="Requested University" max_length="32" name="requested_university" reference="x_1790229_edusph_0_university" type="reference"/>
         <index name="index">
             <element name="college"/>
+        </index>
+        <index name="index2">
+            <element name="requested_university"/>
         </index>
     </element>
 </database>

@@ -1,0 +1,152 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_onboarding</collection>
+        <condition/>
+        <description>Validates onboarding transitions (Requested University, attachment on submit, rejection notes, go_live protection) and auto-stamps dates.</description>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Onboarding Transition &amp; Field Guard</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+    var newStatus = current.getValue('status') || 'draft';
+    var oldStatus = (!current.isNewRecord() && typeof previous !== 'undefined' && previous) ? (previous.getValue('status') || '') : '';
+    var statusChanged = current.isNewRecord() || current.status.changes();
+
+    // Prevent reverting a Go-Live onboarding record back to draft or submitted
+    if (!current.isNewRecord() && oldStatus === 'go_live' && (newStatus === 'draft' || newStatus === 'submitted')) {
+        gs.addErrorMessage('A Go-Live onboarding request cannot be reverted back to Draft or Submitted.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    // Default requested_university from college.university only if college already has one and field was left blank
+    var reqUni = current.getValue('requested_university');
+    if (!reqUni && current.getValue('college')) {
+        var colGR = new GlideRecord('x_1790229_edusph_0_college');
+        if (colGR.get(current.getValue('college')) && colGR.getValue('university')) {
+            reqUni = colGR.getValue('university');
+            current.setValue('requested_university', reqUni);
+        }
+    }
+
+    // Submission validation
+    if (statusChanged && newStatus === 'submitted') {
+        if (!reqUni) {
+            gs.addErrorMessage('Please select the Requested University before submitting the college onboarding request.');
+            current.setAbortAction(true);
+            return;
+        }
+
+        // Verify supporting document exists (either via documents attachment field or sys_attachment paperclip)
+        var hasDocField = Boolean((current.getValue('documents') || '').trim());
+        var hasAttachment = false;
+        if (!hasDocField && !current.isNewRecord()) {
+            var attGR = new GlideRecord('sys_attachment');
+            attGR.addQuery('table_name', 'x_1790229_edusph_0_onboarding');
+            attGR.addQuery('table_sys_id', current.getUniqueValue());
+            attGR.setLimit(1);
+            attGR.query();
+            hasAttachment = attGR.hasNext();
+        }
+        if (!hasDocField && !hasAttachment) {
+            gs.addErrorMessage('Please attach at least one institutional verification document before submitting the onboarding request.');
+            current.setAbortAction(true);
+            return;
+        }
+
+        // Prevent duplicate in-flight onboarding request for the same college
+        if (current.getValue('college')) {
+            var dupOnb = new GlideRecord('x_1790229_edusph_0_onboarding');
+            dupOnb.addQuery('college', current.getValue('college'));
+            dupOnb.addQuery('status', 'IN', 'submitted,in_review,approved');
+            if (!current.isNewRecord()) {
+                dupOnb.addQuery('sys_id', '!=', current.getUniqueValue());
+            }
+            dupOnb.setLimit(1);
+            dupOnb.query();
+            if (dupOnb.next()) {
+                gs.addErrorMessage('An active onboarding request is already in progress for this college (Status: ' + dupOnb.getDisplayValue('status') + ').');
+                current.setAbortAction(true);
+                return;
+            }
+        }
+
+        if (!current.getValue('submitted_on')) {
+            current.setValue('submitted_on', new GlideDateTime().getValue());
+        }
+    }
+
+    // Rejection requires rationale and decision timestamp
+    if (statusChanged && newStatus === 'rejected') {
+        var notes = (current.getValue('decision_notes') || '').trim();
+        if (!notes) {
+            gs.addErrorMessage('Decision Notes are mandatory when rejecting an onboarding request.');
+            current.setAbortAction(true);
+            return;
+        }
+        if (!current.getValue('decision_on')) {
+            current.setValue('decision_on', new GlideDateTime().getValue());
+        }
+    }
+
+    // Approval & Go-Live timestamps / defaults
+    if (statusChanged && (newStatus === 'approved' || newStatus === 'go_live')) {
+        if (!reqUni) {
+            gs.addErrorMessage('Requested University is required before approving or activating a college onboarding request.');
+            current.setAbortAction(true);
+            return;
+        }
+        if (!current.getValue('decision_on')) {
+            current.setValue('decision_on', new GlideDateTime().getValue());
+        }
+        if (!current.getValue('approved_by')) {
+            var emp = new x_1790229_edusph_0.ERPHierarchyResolver().getEmployeeByUserId(gs.getUserID());
+            if (emp && gs.hasRole('x_erp.head_dean')) {
+                current.setValue('approved_by', emp.employee_sys_id);
+            }
+        }
+        if (newStatus === 'go_live' && !current.getValue('go_live_date')) {
+            current.setValue('go_live_date', new GlideDate().getValue());
+        }
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-02 12:31:29</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>ea573f9fc3f45750d70532f1b40131e1</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Onboarding Transition &amp; Field Guard</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_ea573f9fc3f45750d70532f1b40131e1</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:31:29</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=ea573f9fc3f45750d70532f1b40131e1"/>
+</record_update>

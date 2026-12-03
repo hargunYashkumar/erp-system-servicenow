@@ -3,26 +3,31 @@
         <collection>global</collection>
         <email_layout display_value="EduSphere Institutional Email Layout">d2e2a10fc3b49350d70532f1b40131f6</email_layout>
         <message/>
-        <message_html><![CDATA[<p>Hello,</p>
-<p>An update has occurred in <strong>EduSphere University ERP</strong> requiring your attention or awareness.</p>
+        <message_html><![CDATA[<div style="margin-bottom:14px;">
+  <span style="display:inline-block;background-color:#eff6ff;color:#1d4ed8;font-size:11px;font-weight:600;padding:3px 10px;border-radius:12px;">Notification</span>
+</div>
+<h2 style="margin:0 0 12px 0;font-size:18px;font-weight:700;color:#111827;line-height:1.3;">Record Update Notification</h2>
+<p style="margin:0 0 12px 0;color:#374151;">Hello,</p>
+<p style="margin:0 0 16px 0;color:#374151;">An update has been recorded in <strong>EduSphere University ERP</strong>. Please review the details below.</p>
+${mail_script:edusphere_email_record_summary}
 ${mail_script:edusphere_email_record_link}]]></message_html>
         <message_list/>
         <message_text/>
         <name>EduSphere Standard Notification Template</name>
         <sms_alternate/>
-        <subject>[EduSphere ERP] Notification Update</subject>
+        <subject>[EduSphere ERP] Notification — ${URI_REF}</subject>
         <sys_class_name>sysevent_email_template</sys_class_name>
         <sys_created_by>developer.abhinav</sys_created_by>
         <sys_created_on>2026-12-01 07:04:28</sys_created_on>
         <sys_id>2ae2e10fc3b49350d70532f1b401310d</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>2</sys_mod_count>
         <sys_name>EduSphere Standard Notification Template</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sysevent_email_template_2ae2e10fc3b49350d70532f1b401310d</sys_update_name>
         <sys_updated_by>developer.abhinav</sys_updated_by>
-        <sys_updated_on>2026-12-01 07:04:28</sys_updated_on>
+        <sys_updated_on>2026-12-03 06:44:54</sys_updated_on>
         <sys_version>2</sys_version>
     </sysevent_email_template>
 </record_update>

@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_coll_prog</collection>
+        <condition/>
+        <description>Enforces unique (college, program, academic_year), intake_seats &gt; 0 when approved, department-college consistency, and active college check on new approvals.</description>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Validate CollegeProgram Uniqueness &amp; Int</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+    var collegeId = current.getValue('college') || '';
+    var programId = current.getValue('program') || '';
+    var ayId = current.getValue('academic_year') || '';
+    var deptId = current.getValue('department') || '';
+
+    // 1. Validate department belongs to selected college when provided
+    if (collegeId && deptId) {
+        var deptGR = new GlideRecord('x_1790229_edusph_0_department');
+        if (deptGR.get(deptId) && deptGR.getValue('college') && deptGR.getValue('college') !== collegeId) {
+            gs.addErrorMessage('Selected Department does not belong to the selected College.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    // 2. Enforce unique (college, program, academic_year)
+    if (collegeId && programId) {
+        var dup = new GlideRecord('x_1790229_edusph_0_coll_prog');
+        dup.addQuery('college', collegeId);
+        dup.addQuery('program', programId);
+        if (ayId) {
+            dup.addQuery('academic_year', ayId);
+        } else {
+            dup.addNullQuery('academic_year');
+        }
+        if (!current.isNewRecord()) {
+            dup.addQuery('sys_id', '!=', current.getUniqueValue());
+        }
+        dup.setLimit(1);
+        dup.query();
+        if (dup.next()) {
+            gs.addErrorMessage('A College Program entry already exists for this College, Program, and Academic Year.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    // 3. When approved, require intake_seats > 0, and require active college on newly approved records
+    var isApproved = String(current.getValue('approved')) === 'true' || String(current.getValue('approved')) === '1';
+    if (isApproved) {
+        var seats = parseInt(current.getValue('intake_seats'), 10);
+        if (isNaN(seats) || seats <= 0) {
+            gs.addErrorMessage('Intake Seats must be greater than 0 when College Program is approved.');
+            current.setAbortAction(true);
+            return;
+        }
+
+        var approvalTransition = current.isNewRecord() || current.approved.changes();
+        if (approvalTransition && collegeId) {
+            var colGR = new GlideRecord('x_1790229_edusph_0_college');
+            if (colGR.get(collegeId) && colGR.getValue('status') !== 'active') {
+                gs.addErrorMessage('College "' + colGR.getValue('name') + '" must have status Active before approving a Program intake.');
+                current.setAbortAction(true);
+            }
+        }
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-02 12:31:29</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>2a573f9fc3f45750d70532f1b40131fd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Validate CollegeProgram Uniqueness &amp; Int</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_2a573f9fc3f45750d70532f1b40131fd</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:31:29</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=2a573f9fc3f45750d70532f1b40131fd"/>
+</record_update>

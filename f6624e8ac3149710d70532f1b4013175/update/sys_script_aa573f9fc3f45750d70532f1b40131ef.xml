@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_affiliation</collection>
+        <condition/>
+        <description>Validates valid_to &gt; valid_from, defaults renewal_due to valid_to - notice days, defaults requested_university, and expires prior active affiliation for the same college.</description>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Affiliation Dates &amp; Single Active Guard</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+    var validFrom = current.getValue('valid_from') || '';
+    var validTo = current.getValue('valid_to') || '';
+
+    if (validFrom && validTo && validTo <= validFrom) {
+        gs.addErrorMessage('Affiliation Valid To date must be strictly after Valid From date.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    // Default requested_university from college.university if blank
+    if (!current.getValue('requested_university') && current.getValue('college')) {
+        var colGR = new GlideRecord('x_1790229_edusph_0_college');
+        if (colGR.get(current.getValue('college')) && colGR.getValue('university')) {
+            current.setValue('requested_university', colGR.getValue('university'));
+        }
+    }
+
+    // Auto-calculate renewal_due = valid_to - configured notice days (default 60)
+    if (validTo && (!current.getValue('renewal_due') || (current.valid_to.changes() && !current.renewal_due.changes()))) {
+        var noticeDays = 60;
+        try {
+            noticeDays = new x_1790229_edusph_0.ERPNotificationService().getIntProperty('affiliation.renewal_notice_days', 60);
+        } catch (e) {
+            noticeDays = 60;
+        }
+        var gd = new GlideDate();
+        gd.setValue(validTo);
+        gd.addDaysUTC(-Math.abs(noticeDays));
+        current.setValue('renewal_due', gd.getValue());
+    }
+
+    // Single active affiliation guard per college when activating/inserting an active record
+    var status = current.getValue('status') || '';
+    if (status === 'active' && (current.isNewRecord() || current.status.changesTo('active'))) {
+        var colId = current.getValue('college');
+        if (colId) {
+            var oldAff = new GlideRecord('x_1790229_edusph_0_affiliation');
+            oldAff.addQuery('college', colId);
+            oldAff.addQuery('status', 'active');
+            if (!current.isNewRecord()) {
+                oldAff.addQuery('sys_id', '!=', current.getUniqueValue());
+            }
+            oldAff.query();
+            while (oldAff.next()) {
+                oldAff.setValue('status', 'expired');
+                oldAff.update();
+                gs.info('[EduSphere][AffiliationGuard] Expired superseded active affiliation ' + oldAff.getUniqueValue() + ' for college ' + colId);
+            }
+        }
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-02 12:31:29</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>aa573f9fc3f45750d70532f1b40131ef</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Affiliation Dates &amp; Single Active Guard</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_aa573f9fc3f45750d70532f1b40131ef</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-02 12:31:29</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=aa573f9fc3f45750d70532f1b40131ef"/>
+</record_update>

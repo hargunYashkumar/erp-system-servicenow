@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_notification">
+    <sys_notification action="INSERT_OR_UPDATE">
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_update>true</action_update>
+        <active>true</active>
+        <advanced_condition/>
+        <advanced_event_condition>false</advanced_event_condition>
+        <category display_value="User triggered" name="User triggered">03cd510fc3658610c1a4be2bb00131c8</category>
+        <condition/>
+        <description/>
+        <event display_value="x_1790229_edusph_0.onb.golive">1e14e5cfc3b49350d70532f1b40131f2</event>
+        <event_parm_1>true</event_parm_1>
+        <event_parm_1_table>sys_user</event_parm_1_table>
+        <event_parm_2>false</event_parm_2>
+        <event_parm_2_table>sys_user</event_parm_2_table>
+        <importance/>
+        <include_originator>true</include_originator>
+        <mandatory>false</mandatory>
+        <name>EduSphere - Onboarding Go-Live (In-App)</name>
+        <notification_classifier/>
+        <order>100</order>
+        <recipient_fields>requested_by,college.director.user</recipient_fields>
+        <recipient_users/>
+        <script><![CDATA[(function runRecipientScript(/*String*/ parm1, /*String*/ parm2) {      /*      //Create instance of AdvancedNotificationRecipients to add recipients      var nr = new sn_notification.AdvancedNotificationRecipients();      var sysIds = [];      var gr = new GlideRecord('sys_user');      gr.addQuery('first_name','IN',parm1);      gr.query();      while (gr.next()) {        sysIds.push(gr.getValue('sys_id'));      }      nr.addRecipientInfo('sys_user',sysIds);      return nr;*/      })(parm1,parm2);]]></script>
+        <subscribable>true</subscribable>
+        <sys_class_name>sys_notification</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-03 11:02:45</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>e4aca4b3c3b8d750d70532f1b40131ce</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>EduSphere - Onboarding Go-Live (In-App)</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_notification_e4aca4b3c3b8d750d70532f1b40131ce</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-03 11:02:45</sys_updated_on>
+        <table>x_1790229_edusph_0_onboarding</table>
+        <triggered_by>event</triggered_by>
+        <urgency/>
+    </sys_notification>
+</record_update>

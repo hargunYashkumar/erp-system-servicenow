@@ -1,0 +1,87 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_email">
+    <sys_script_email action="INSERT_OR_UPDATE">
+        <name>edusphere_email_record_summary</name>
+        <new_lines_to_html>false</new_lines_to_html>
+        <script><![CDATA[(function runMailScript(/* GlideRecord */ current, /* TemplatePrinter */ template,
+/* Optional EmailOutbound */ email, /* Optional GlideRecord */ email_action,
+/* Optional GlideRecord */ event) {
+    if (!current || !current.isValidRecord()) {
+        return;
+    }
+
+    var candidateFields = [
+        ['app_no', 'Application Number'],
+        ['code', 'Institutional Code'],
+        ['emp_id', 'Employee ID'],
+        ['roll_no', 'Roll Number'],
+        ['affiliation_no', 'Affiliation Number'],
+        ['name', 'Record Name'],
+        ['university', 'University'],
+        ['college', 'Institution / College'],
+        ['department', 'Department'],
+        ['program', 'Program'],
+        ['academic_year', 'Academic Year'],
+        ['semester', 'Semester'],
+        ['course', 'Course'],
+        ['section', 'Section'],
+        ['status', 'Current Status'],
+        ['state', 'Workflow State'],
+        ['counselling_state', 'Counselling State'],
+        ['requested_by', 'Requested By'],
+        ['dean', 'College Dean'],
+        ['director', 'College Director'],
+        ['principal', 'College Principal'],
+        ['head_dean', 'Head Dean'],
+        ['hod', 'Head of Department'],
+        ['approved_by', 'Approved By'],
+        ['submitted_on', 'Submitted On'],
+        ['go_live_date', 'Go-Live Date'],
+        ['valid_from', 'Valid From'],
+        ['valid_to', 'Valid Until'],
+        ['renewal_due', 'Renewal Due Date'],
+        ['decision_on', 'Decision Timestamp'],
+        ['decision_notes', 'Decision Remarks'],
+        ['correction_reason', 'Review Remarks'],
+        ['remarks', 'Notes / Remarks']
+    ];
+
+    var rows = [];
+    for (var i = 0; i < candidateFields.length && rows.length < 8; i++) {
+        var f = candidateFields[i][0];
+        var lbl = candidateFields[i][1];
+        if (!current.isValidField(f)) continue;
+        var val = (current.getDisplayValue(f) || '').trim();
+        if (!val) continue;
+        rows.push({ label: lbl, value: val });
+    }
+
+    if (rows.length === 0) {
+        rows.push({ label: 'Record Type', value: current.getClassDisplayValue() || current.getTableName() });
+        rows.push({ label: 'Reference', value: current.getDisplayValue() || current.getUniqueValue() });
+    }
+
+    template.print('<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin:16px 0;background-color:#f8fafc;"><tbody>');
+    template.print('<tr><td colspan="2" style="background-color:#f1f5f9;padding:9px 14px;border-bottom:1px solid #e2e8f0;font-size:11px;font-weight:700;color:#475569;text-transform:uppercase;letter-spacing:0.6px;">Institutional Record Summary</td></tr>');
+    for (var r = 0; r < rows.length; r++) {
+        var borderCss = (r < rows.length - 1) ? 'border-bottom:1px solid #e2e8f0;' : '';
+        template.print('<tr>');
+        template.print('<td width="38%" valign="top" style="padding:9px 14px;' + borderCss + 'font-size:12.5px;font-weight:600;color:#475569;">' + GlideStringUtil.escapeHTML(rows[r].label) + '</td>');
+        template.print('<td valign="top" style="padding:9px 14px;' + borderCss + 'font-size:13px;color:#0f172a;font-weight:' + (r === 0 ? '600' : '400') + ';">' + GlideStringUtil.escapeHTML(rows[r].value) + '</td>');
+        template.print('</tr>');
+    }
+    template.print('</tbody></table>');
+})(current, template, email, email_action, event);]]></script>
+        <sys_class_name>sys_script_email</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-02 09:33:40</sys_created_on>
+        <sys_id>fdae0f1fc3b05750d70532f1b40131de</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>edusphere_email_record_summary</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_email_fdae0f1fc3b05750d70532f1b40131de</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-02 09:33:40</sys_updated_on>
+    </sys_script_email>
+</record_update>

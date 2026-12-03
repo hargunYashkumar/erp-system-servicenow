@@ -112,6 +112,34 @@
             <sys_user/>
             <type/>
         </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>dean</element>
+            <position>8</position>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-02 09:12:37</sys_created_on>
+            <sys_id>add9cbd3c3b05750d70532f1b40131b6</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="College Details" display_value="College Details" name="x_1790229_edusph_0_college" sys_domain="global" view="Default view">17e2a7b7a8f14571a7096f5db8777f34</sys_ui_section>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-02 09:12:37</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>principal</element>
+            <position>9</position>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-02 09:12:37</sys_created_on>
+            <sys_id>21d9cbd3c3b05750d70532f1b40131ca</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="College Details" display_value="College Details" name="x_1790229_edusph_0_college" sys_domain="global" view="Default view">17e2a7b7a8f14571a7096f5db8777f34</sys_ui_section>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-02 09:12:37</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
         <sys_ui_section action="INSERT_OR_UPDATE">
             <caption>College Details</caption>
             <header>false</header>

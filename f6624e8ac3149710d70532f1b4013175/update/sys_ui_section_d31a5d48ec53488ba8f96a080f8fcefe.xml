@@ -84,6 +84,20 @@
             <sys_user/>
             <type/>
         </sys_ui_element>
+        <sys_ui_element action="INSERT_OR_UPDATE">
+            <element>requested_university</element>
+            <position>6</position>
+            <sys_created_by>developer.abhinav</sys_created_by>
+            <sys_created_on>2026-12-02 11:21:35</sys_created_on>
+            <sys_id>a257e313c3b45750d70532f1b4013194</sys_id>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_ui_formatter/>
+            <sys_ui_section caption="Affiliation Record Details" display_value="Affiliation Record Details" name="x_1790229_edusph_0_affiliation" sys_domain="global" view="Default view">d31a5d48ec53488ba8f96a080f8fcefe</sys_ui_section>
+            <sys_updated_by>developer.abhinav</sys_updated_by>
+            <sys_updated_on>2026-12-02 11:21:35</sys_updated_on>
+            <sys_user/>
+            <type/>
+        </sys_ui_element>
         <sys_ui_section action="INSERT_OR_UPDATE">
             <caption>Affiliation Record Details</caption>
             <header>false</header>
