@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.OrgClientAjax</api_name>
+        <caller_access/>
+        <client_callable>true</client_callable>
+        <description>Client-callable Ajax helper for Employee User Link validation and deactivation impact checks</description>
+        <mobile_callable>false</mobile_callable>
+        <name>OrgClientAjax</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var OrgClientAjax = Class.create();
+OrgClientAjax.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+    _isAuthorizedCaller: function() {
+        return gs.hasRole('admin') ||
+               gs.hasRole('x_1790229_edusph_0.admin') ||
+               gs.hasRole('x_erp.hr') ||
+               gs.hasRole('x_erp.college_admin') ||
+               gs.hasRole('x_erp.director') ||
+               gs.hasRole('x_erp.principal') ||
+               gs.hasRole('x_erp.head_dean');
+    },
+
+    getUserLinkStatus: function() {
+        if (!this._isAuthorizedCaller()) {
+            return JSON.stringify({ error: 'unauthorized' });
+        }
+        var userId = (this.getParameter('sysparm_user_id') || '') + '';
+        var currentEmpId = (this.getParameter('sysparm_emp_id') || '') + '';
+        userId = userId.trim();
+        currentEmpId = currentEmpId.trim();
+
+        var out = {
+            name: '',
+            email: '',
+            active: false,
+            erpRoles: [],
+            alreadyLinkedEmpSysId: '',
+            alreadyLinkedEmpId: ''
+        };
+        if (!userId) return JSON.stringify(out);
+
+        var uGR = new GlideRecord('sys_user');
+        if (uGR.get(userId)) {
+            out.name = uGR.getValue('name') || '';
+            out.email = uGR.getValue('email') || '';
+            out.active = (String(uGR.getValue('active')) === 'true' || String(uGR.getValue('active')) === '1');
+        }
+
+        var roleGR = new GlideRecord('sys_user_has_role');
+        roleGR.addQuery('user', userId);
+        var qc = roleGR.addQuery('role.name', 'STARTSWITH', 'x_erp.');
+        qc.addOrCondition('role.name', 'STARTSWITH', 'x_1790229_edusph_0.');
+        qc.addOrCondition('role.name', 'admin');
+        roleGR.query();
+        while (roleGR.next()) {
+            var rName = roleGR.role ? String(roleGR.role.name || '') : '';
+            if (rName && out.erpRoles.indexOf(rName) === -1) {
+                out.erpRoles.push(rName);
+            }
+        }
+
+        var empGR = new GlideRecord('x_1790229_edusph_0_employee');
+        empGR.addQuery('user', userId);
+        empGR.addQuery('active', true);
+        if (currentEmpId) {
+            empGR.addQuery('sys_id', '!=', currentEmpId);
+        }
+        empGR.setLimit(1);
+        empGR.query();
+        if (empGR.next()) {
+            out.alreadyLinkedEmpSysId = empGR.getUniqueValue();
+            out.alreadyLinkedEmpId = empGR.getValue('emp_id') || '';
+        }
+
+        return JSON.stringify(out);
+    },
+
+    getDeactivationImpact: function() {
+        if (!this._isAuthorizedCaller()) {
+            return JSON.stringify({ error: 'unauthorized' });
+        }
+        var empId = (this.getParameter('sysparm_emp_id') || '') + '';
+        var res = new OrgValidationUtils().getEmployeeDeactivationBlockers(empId);
+        return JSON.stringify(res);
+    },
+
+    type: 'OrgClientAjax'
+});
+]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-NikhilP</sys_created_by>
+        <sys_created_on>2026-12-03 10:37:39</sys_created_on>
+        <sys_id>74e624b7c378d750d70532f1b40131ec</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>OrgClientAjax</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_74e624b7c378d750d70532f1b40131ec</sys_update_name>
+        <sys_updated_by>Developer-NikhilP</sys_updated_by>
+        <sys_updated_on>2026-12-03 10:37:39</sys_updated_on>
+    </sys_script_include>
+</record_update>

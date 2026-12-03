@@ -13,6 +13,8 @@
 OrgValidationUtils.prototype = {
     TABLE_DEPARTMENT: 'x_1790229_edusph_0_department',
     TABLE_EMPLOYEE: 'x_1790229_edusph_0_employee',
+    TABLE_COLLEGE: 'x_1790229_edusph_0_college',
+    TABLE_UNIVERSITY: 'x_1790229_edusph_0_university',
     TABLE_COLL_PROG: 'x_1790229_edusph_0_coll_prog',
     TABLE_SERVICE_TICKET: 'x_1790229_edusph_0_service_ticket',
 
@@ -20,6 +22,52 @@ OrgValidationUtils.prototype = {
 
     _str: function(val) {
         return (val !== null && val !== undefined) ? String(val).trim() : '';
+    },
+
+    userHasAnyRole: function(userSysId, roleNamesArr) {
+        var uid = this._str(userSysId);
+        if (!uid || !roleNamesArr || roleNamesArr.length === 0) {
+            return false;
+        }
+        var roleGR = new GlideRecord('sys_user_has_role');
+        roleGR.addQuery('user', uid);
+        roleGR.addQuery('role.name', 'IN', roleNamesArr.join(','));
+        roleGR.setLimit(1);
+        roleGR.query();
+        return roleGR.hasNext();
+    },
+
+    hasExistingActiveHeadDean: function(excludeEmpSysId) {
+        var excl = this._str(excludeEmpSysId);
+        var hdUsers = [];
+        var rGR = new GlideRecord('sys_user_has_role');
+        rGR.addQuery('role.name', 'x_erp.head_dean');
+        rGR.query();
+        while (rGR.next()) {
+            var uid = this._str(rGR.getValue('user'));
+            if (uid && hdUsers.indexOf(uid) === -1) {
+                hdUsers.push(uid);
+            }
+        }
+        if (hdUsers.length === 0) {
+            return { exists: false, empId: '', name: '' };
+        }
+        var empGR = new GlideRecord(this.TABLE_EMPLOYEE);
+        empGR.addQuery('active', true);
+        empGR.addQuery('user', 'IN', hdUsers.join(','));
+        if (excl) {
+            empGR.addQuery('sys_id', '!=', excl);
+        }
+        empGR.setLimit(1);
+        empGR.query();
+        if (empGR.next()) {
+            return {
+                exists: true,
+                empId: this._str(empGR.getValue('emp_id')),
+                name: this._str(empGR.getValue('name'))
+            };
+        }
+        return { exists: false, empId: '', name: '' };
     },
 
     validateDepartmentCodeUniqueness: function(deptGR) {
@@ -112,12 +160,7 @@ OrgValidationUtils.prototype = {
         if (!userGR.get(userId) || (String(userGR.getValue('active')) !== 'true' && String(userGR.getValue('active')) !== '1')) {
             return { valid: false, message: 'Assigned HOD user account must be active.' };
         }
-        var roleGR = new GlideRecord('sys_user_has_role');
-        roleGR.addQuery('user', userId);
-        roleGR.addQuery('role.name', 'IN', 'x_erp.hod,x_erp.principal');
-        roleGR.setLimit(1);
-        roleGR.query();
-        if (!roleGR.next()) {
+        if (!this.userHasAnyRole(userId, ['x_erp.hod', 'x_erp.principal'])) {
             return {
                 valid: false,
                 message: 'Assigned HOD must hold either the x_erp.hod or x_erp.principal role.'
@@ -151,6 +194,113 @@ OrgValidationUtils.prototype = {
         return { hasRefs: false, message: '' };
     },
 
+    getEmployeeDeactivationBlockers: function(empSysId) {
+        var empId = this._str(empSysId);
+        var summary = [];
+        var counts = { reports: 0, departments: 0, colleges: 0, universities: 0, offerings: 0, sections: 0 };
+        if (!empId) {
+            return { hasBlockers: false, summary: summary, counts: counts };
+        }
+
+        var repGR = new GlideAggregate(this.TABLE_EMPLOYEE);
+        repGR.addQuery('reports_to', empId);
+        repGR.addQuery('active', true);
+        repGR.addAggregate('COUNT');
+        repGR.query();
+        if (repGR.next()) counts.reports = parseInt(repGR.getAggregate('COUNT'), 10) || 0;
+        if (counts.reports > 0) summary.push(counts.reports + ' active direct report(s)');
+
+        var deptGR = new GlideAggregate(this.TABLE_DEPARTMENT);
+        deptGR.addQuery('hod', empId);
+        deptGR.addQuery('active', true);
+        deptGR.addAggregate('COUNT');
+        deptGR.query();
+        if (deptGR.next()) counts.departments = parseInt(deptGR.getAggregate('COUNT'), 10) || 0;
+        if (counts.departments > 0) summary.push(counts.departments + ' active department HOD role(s)');
+
+        var colGR = new GlideRecord(this.TABLE_COLLEGE);
+        var qc = colGR.addQuery('director', empId);
+        qc.addOrCondition('principal', empId);
+        qc.addOrCondition('dean', empId);
+        colGR.query();
+        while (colGR.next()) counts.colleges++;
+        if (counts.colleges > 0) summary.push(counts.colleges + ' college leadership role(s)');
+
+        var uniGR = new GlideAggregate(this.TABLE_UNIVERSITY);
+        uniGR.addQuery('head_dean', empId);
+        uniGR.addQuery('active', true);
+        uniGR.addAggregate('COUNT');
+        uniGR.query();
+        if (uniGR.next()) counts.universities = parseInt(uniGR.getAggregate('COUNT'), 10) || 0;
+        if (counts.universities > 0) summary.push(counts.universities + ' university Head Dean role(s)');
+
+        var offGR = new GlideAggregate('x_1790229_edusph_0_course_offering');
+        offGR.addQuery('faculty', empId);
+        offGR.addQuery('status', 'IN', 'planned,active');
+        offGR.addAggregate('COUNT');
+        offGR.query();
+        if (offGR.next()) counts.offerings = parseInt(offGR.getAggregate('COUNT'), 10) || 0;
+        if (counts.offerings > 0) summary.push(counts.offerings + ' planned/active course offering(s)');
+
+        var secGR = new GlideAggregate('x_1790229_edusph_0_section');
+        secGR.addQuery('batch_coordinator', empId);
+        secGR.addQuery('active', true);
+        secGR.addAggregate('COUNT');
+        secGR.query();
+        if (secGR.next()) counts.sections = parseInt(secGR.getAggregate('COUNT'), 10) || 0;
+        if (counts.sections > 0) summary.push(counts.sections + ' active section coordinator role(s)');
+
+        return {
+            hasBlockers: summary.length > 0,
+            summary: summary,
+            counts: counts
+        };
+    },
+
+    hasEmployeeAuditReferences: function(empSysId) {
+        var empId = this._str(empSysId);
+        if (!empId) {
+            return { hasRefs: false, message: '' };
+        }
+        var checks = [
+            { table: 'x_1790229_edusph_0_payroll_record', field: 'employee', label: 'payroll records' },
+            { table: 'x_1790229_edusph_0_salary_structure', field: 'employee', label: 'salary structures' },
+            { table: 'x_1790229_edusph_0_faculty_leave', field: 'employee', label: 'faculty leave records' },
+            { table: 'x_1790229_edusph_0_faculty_attendance', field: 'employee', label: 'faculty attendance records' },
+            { table: 'x_1790229_edusph_0_class_session', field: 'faculty', label: 'class sessions' },
+            { table: 'x_1790229_edusph_0_course_offering', field: 'faculty', label: 'course offerings' },
+            { table: 'x_1790229_edusph_0_student_document', field: 'verified_by', label: 'verified student documents' },
+            { table: 'x_1790229_edusph_0_student_attendance', field: 'marked_by', label: 'attendance logs' },
+            { table: 'x_1790229_edusph_0_department', field: 'hod', label: 'departments as HOD' },
+            { table: 'x_1790229_edusph_0_university', field: 'head_dean', label: 'universities as Head Dean' }
+        ];
+        for (var i = 0; i < checks.length; i++) {
+            var gr = new GlideRecord(checks[i].table);
+            gr.addQuery(checks[i].field, empId);
+            gr.setLimit(1);
+            gr.query();
+            if (gr.next()) {
+                return {
+                    hasRefs: true,
+                    message: 'Cannot delete employee because ' + checks[i].label + ' reference them. Set active = false instead.'
+                };
+            }
+        }
+        var colGR = new GlideRecord(this.TABLE_COLLEGE);
+        var qc = colGR.addQuery('director', empId);
+        qc.addOrCondition('principal', empId);
+        qc.addOrCondition('dean', empId);
+        colGR.setLimit(1);
+        colGR.query();
+        if (colGR.next()) {
+            return {
+                hasRefs: true,
+                message: 'Cannot delete employee because a college leadership field references them. Set active = false instead.'
+            };
+        }
+        return { hasRefs: false, message: '' };
+    },
+
     type: 'OrgValidationUtils'
 };
 ]]></script>
@@ -158,13 +308,13 @@ OrgValidationUtils.prototype = {
         <sys_created_by>Developer-NikhilP</sys_created_by>
         <sys_created_on>2026-12-03 05:43:34</sys_created_on>
         <sys_id>cd93e76bc370d750d70532f1b401312e</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>1</sys_mod_count>
         <sys_name>OrgValidationUtils</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_cd93e76bc370d750d70532f1b401312e</sys_update_name>
         <sys_updated_by>Developer-NikhilP</sys_updated_by>
-        <sys_updated_on>2026-12-03 05:43:34</sys_updated_on>
+        <sys_updated_on>2026-12-03 10:37:33</sys_updated_on>
     </sys_script_include>
 </record_update>
