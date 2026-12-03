@@ -56,24 +56,23 @@ AcademicStructureEngine.prototype = {
 
     // =====================================================================
     // 1. generateSemestersForYear
-    //    For each approved (College, Program) adoption of the Academic Year's
-    //    university, creates 2 semesters: number 1 (1 Aug to 15 Dec, year YYYY)
-    //    and number 2 (5 Jan to 20 May, year YYYY+1).
+    //    For each approved (College, Program) adoption where both belong to
+    //    the Academic Year's university, creates 2 semesters that CONTINUE
+    //    from the highest semester already created in earlier years:
+    //      first year  -> 1, 2   (1 Aug-15 Dec, 5 Jan-20 May)
+    //      second year -> 3, 4
+    //      third year  -> 5, 6 ... up to the program's duration_sem.
+    //    Odd numbers run 1 Aug-15 Dec (year YYYY), even numbers 5 Jan-20 May
+    //    (year YYYY+1).
     //    Idempotent: existing (college, program, year, number) rows are skipped.
-    // =====================================================================
-    // =====================================================================
-    // 1. generateSemestersForYear
-    //    For each approved (College, Program) adoption where both the college
-    //    and the program belong to the Academic Year's university, creates
-    //    2 semesters: number 1 (1 Aug to 15 Dec, year YYYY) and
-    //    number 2 (5 Jan to 20 May, year YYYY+1).
-    //    Idempotent: existing (college, program, year, number) rows are skipped.
+    //    Generate years in order (2026-27 before 2027-28).
     // =====================================================================
     generateSemestersForYear: function(academicYearSysId) {
         var result = {
             success: false,
             created: 0,
             skipped: 0,
+            beyondDuration: 0,
             message: '',
             errors: []
         };
@@ -85,7 +84,12 @@ AcademicStructureEngine.prototype = {
         }
 
         var universityId = ayGR.getValue('university');
-        var startYear = parseInt(ayGR.getValue('start_date').substring(0, 4), 10);
+        var ayStart = String(ayGR.getValue('start_date') || '');
+        var startYear = parseInt(ayStart.substring(0, 4), 10);
+        if (isNaN(startYear)) {
+            result.message = 'Academic Year has no valid start date.';
+            return result;
+        }
 
         var cpGR = new GlideRecord(this.TABLE_COLLEGE_PROGRAM);
         cpGR.addQuery('approved', true);
@@ -100,12 +104,27 @@ AcademicStructureEngine.prototype = {
         }
 
         while (cpGR.next()) {
-            for (var n = 1; n <= this.SEMESTERS_PER_YEAR; n++) {
+            var collegeId = String(cpGR.getValue('college'));
+            var programId = String(cpGR.getValue('program'));
+            var duration = parseInt(String(cpGR.program.duration_sem), 10) || 0;
+
+            // Highest semester number this college + program already has in EARLIER years
+            var lastNumber = this._getLastSemesterNumber(collegeId, programId, ayStart);
+
+            for (var i = 1; i <= this.SEMESTERS_PER_YEAR; i++) {
+                var num = lastNumber + i;
+
+                // Program already complete: do not create semesters beyond duration_sem
+                if (duration > 0 && num > duration) {
+                    result.beyondDuration++;
+                    continue;
+                }
+
                 var existing = new GlideRecord(this.TABLE_SEMESTER);
-                existing.addQuery('college', cpGR.getValue('college'));
-                existing.addQuery('program', cpGR.getValue('program'));
+                existing.addQuery('college', collegeId);
+                existing.addQuery('program', programId);
                 existing.addQuery('year', academicYearSysId);
-                existing.addQuery('number', String(n));
+                existing.addQuery('number', String(num));
                 existing.setLimit(1);
                 existing.query();
 
@@ -114,20 +133,20 @@ AcademicStructureEngine.prototype = {
                     continue;
                 }
 
-                var isOdd = (n % 2 === 1);
+                var isOdd = (num % 2 === 1);
                 var sem = new GlideRecord(this.TABLE_SEMESTER);
                 sem.initialize();
-                sem.setValue('college', cpGR.getValue('college'));
-                sem.setValue('program', cpGR.getValue('program'));
+                sem.setValue('college', collegeId);
+                sem.setValue('program', programId);
                 sem.setValue('year', academicYearSysId);
-                sem.setValue('number', n);
+                sem.setValue('number', num);
                 sem.setValue('start_date', isOdd ? (startYear + '-08-01') : ((startYear + 1) + '-01-05'));
                 sem.setValue('end_date', isOdd ? (startYear + '-12-15') : ((startYear + 1) + '-05-20'));
 
                 if (sem.insert()) {
                     result.created++;
                 } else {
-                    result.errors.push('Could not create semester ' + n + ' for ' +
+                    result.errors.push('Could not create semester ' + num + ' for ' +
                         cpGR.college.getDisplayValue() + ' / ' + cpGR.program.getDisplayValue());
                 }
             }
@@ -135,11 +154,30 @@ AcademicStructureEngine.prototype = {
 
         result.success = (result.errors.length === 0);
         result.message = 'Semesters created: ' + result.created + ', already existed: ' + result.skipped +
+            (result.beyondDuration ? ', beyond program duration (not created): ' + result.beyondDuration : '') +
             (result.errors.length ? ', errors: ' + result.errors.length : '') + '.';
 
         this._log('generateSemestersForYear(' + ayGR.getDisplayValue() + '): ' + result.message);
 
         return result;
+    },
+
+    // Highest semester number for (college, program) in academic years that
+    // START BEFORE the given date. 0 when there are none.
+    _getLastSemesterNumber: function(collegeId, programId, beforeDate) {
+        var max = 0;
+        var gr = new GlideRecord(this.TABLE_SEMESTER);
+        gr.addQuery('college', collegeId);
+        gr.addQuery('program', programId);
+        gr.addQuery('year.start_date', '<', beforeDate);
+        gr.query();
+        while (gr.next()) {
+            var n = parseInt(String(gr.getValue('number')), 10);
+            if (!isNaN(n) && n > max) {
+                max = n;
+            }
+        }
+        return max;
     },
 
 
@@ -536,19 +574,325 @@ AcademicStructureEngine.prototype = {
         gs.info('[AcademicStructureEngine] ' + msg);
     },
 
+    // =====================================================================
+    // PASTE THESE METHODS INSIDE AcademicStructureEngine.prototype
+    // (add a comma after the previous method, e.g. after _log or before type:)
+    // =====================================================================
+
+    // =====================================================================
+    // 5. rolloverAcademicYear(universityId, dryRun)
+    //    Closes the active AcademicYear of one university and opens the next:
+    //      1. find the active (old) year
+    //      2. find the next year (or create it)
+    //      3. generate its semesters
+    //      4. advance Active students to the NEXT ODD semester
+    //      5. archive the old year, activate the new one
+    //      6. queue summary events for the Principals and the Head Dean
+    //    dryRun = true counts everything and changes nothing.
+    //    The old year is archived only if there were no errors, so a failed
+    //    run can be repeated.
+    // =====================================================================
+    rolloverAcademicYear: function(universityId, dryRun) {
+        var result = {
+            success: false,
+            dryRun: !!dryRun,
+            universityId: String(universityId || ''),
+            oldYear: '',
+            newYear: '',
+            newYearCreated: false,
+            semestersCreated: 0,
+            advanced: 0,
+            finalYear: 0,
+            alreadyDone: 0,
+            errors: [],
+            byCollege: {},
+            message: ''
+        };
+
+        if (!universityId) {
+            result.message = 'University is required.';
+            return result;
+        }
+
+        // ---- 1. Old (active) year ----
+        var oldGR = new GlideRecord(this.TABLE_ACADEMIC_YEAR);
+        oldGR.addQuery('university', universityId);
+        oldGR.addQuery('active', true);
+        oldGR.orderByDesc('start_date');
+        oldGR.setLimit(1);
+        oldGR.query();
+        if (!oldGR.next()) {
+            result.message = 'No active academic year for this university; nothing to roll over.';
+            return result;
+        }
+        var oldId = oldGR.getUniqueValue();
+        result.oldYear = String(oldGR.getValue('label') || oldId);
+
+        // ---- 2. Next year: reuse if it exists, otherwise create ----
+        var newId = '';
+        var newGR = new GlideRecord(this.TABLE_ACADEMIC_YEAR);
+        newGR.addQuery('university', universityId);
+        newGR.addQuery('start_date', '>', oldGR.getValue('start_date'));
+        newGR.orderBy('start_date');
+        newGR.setLimit(1);
+        newGR.query();
+
+        if (newGR.next()) {
+            newId = newGR.getUniqueValue();
+            result.newYear = String(newGR.getValue('label') || newId);
+        } else {
+            var newStart = this._shiftDateYear(oldGR.getValue('start_date'), 1);
+            var newEnd = this._shiftDateYear(oldGR.getValue('end_date'), 1);
+            var newLabel = 'AY ' + newStart.substring(0, 4) + '-' + newEnd.substring(0, 4);
+            result.newYear = newLabel;
+            result.newYearCreated = true;
+
+            if (!result.dryRun) {
+                var created = new GlideRecord(this.TABLE_ACADEMIC_YEAR);
+                created.initialize();
+                created.setValue('label', newLabel);
+                created.setValue('university', universityId);
+                created.setValue('start_date', newStart);
+                created.setValue('end_date', newEnd);
+                created.setValue('active', false);
+                newId = created.insert();
+                if (!newId) {
+                    result.errors.push('Could not create academic year ' + newLabel + '.');
+                    result.message = 'Rollover stopped: next academic year could not be created.';
+                    return result;
+                }
+                newGR = new GlideRecord(this.TABLE_ACADEMIC_YEAR);
+                newGR.get(newId);
+            }
+        }
+
+        // ---- 3. Semesters for the new year ----
+        if (!result.dryRun) {
+            var semResult = this.generateSemestersForYear(newId);
+            result.semestersCreated = semResult.created;
+            if (!semResult.success) {
+                for (var e = 0; e < semResult.errors.length; e++) {
+                    result.errors.push(semResult.errors[e]);
+                }
+                result.message = 'Rollover stopped: semesters for the new year could not be generated.';
+                return result;
+            }
+        }
+
+        // ---- 4. Advance Active students to the next odd semester ----
+        var stuGR = new GlideRecord(this.TABLE_STUDENT);
+        stuGR.addQuery('status', 'IN', 'Active,active');
+        stuGR.addQuery('section.year', oldId);
+        stuGR.addQuery('college.university', universityId);
+        stuGR.addQuery('program.university', universityId);
+        stuGR.query();
+
+        var semIsReference = false;
+        try {
+            semIsReference = String(stuGR.getElement('semester').getED().getInternalType()) === 'reference';
+        } catch (edEx) {
+            semIsReference = false;
+        }
+
+        var durationCache = {};
+        var targetCache = {};
+
+        while (stuGR.next()) {
+            var collegeId = String(stuGR.getValue('college') || '');
+            if (!result.byCollege[collegeId]) {
+                result.byCollege[collegeId] = {
+                    name: stuGR.college.getDisplayValue(),
+                    advanced: 0,
+                    finalYear: 0,
+                    alreadyDone: 0,
+                    errors: 0
+                };
+            }
+            var stat = result.byCollege[collegeId];
+            var rollNo = String(stuGR.getValue('roll_no') || stuGR.getUniqueValue());
+
+            try {
+                // current semester number
+                var current;
+                if (semIsReference) {
+                    if (!stuGR.getValue('semester')) {
+                        throw 'no semester set';
+                    }
+                    // already moved into the new year (safe re-run)
+                    if (newId && String(stuGR.semester.year) === newId) {
+                        result.alreadyDone++;
+                        stat.alreadyDone++;
+                        continue;
+                    }
+                    current = parseInt(String(stuGR.semester.number), 10);
+                } else {
+                    current = parseInt(stuGR.getValue('semester'), 10);
+                }
+                if (isNaN(current) || current <= 0) {
+                    throw 'invalid current semester';
+                }
+
+                var next = this.getNextOddSemester(current);
+
+                // program duration
+                var programId = String(stuGR.getValue('program') || '');
+                if (durationCache[programId] === undefined) {
+                    var pg = new GlideRecord(this.TABLE_PROGRAM);
+                    durationCache[programId] = pg.get(programId) ? (parseInt(pg.getValue('duration_sem'), 10) || 0) : 0;
+                }
+                var duration = durationCache[programId];
+                if (duration <= 0) {
+                    throw 'program has no duration';
+                }
+
+                // finished the program: do not advance, report only
+                if (next > duration) {
+                    result.finalYear++;
+                    stat.finalYear++;
+                    continue;
+                }
+
+                // value to write
+                var newValue = String(next);
+                if (semIsReference) {
+                    var key = programId + '|' + next;
+                    if (targetCache[key] === undefined) {
+                        targetCache[key] = '';
+                        if (newId) {
+                            var tg = new GlideRecord(this.TABLE_SEMESTER);
+                            tg.addQuery('program', programId);
+                            tg.addQuery('year', newId);
+                            tg.addQuery('number', String(next));
+                            tg.setLimit(1);
+                            tg.query();
+                            if (tg.next()) {
+                                targetCache[key] = tg.getUniqueValue();
+                            }
+                        }
+                    }
+                    if (!targetCache[key]) {
+                        if (result.dryRun && !newId) {
+                            // new year does not exist yet; it will be created with its semesters
+                            result.advanced++;
+                            stat.advanced++;
+                            continue;
+                        }
+                        throw 'no semester ' + next + ' in the new year for this program';
+                    }
+                    newValue = targetCache[key];
+                }
+
+                if (!result.dryRun) {
+                    stuGR.setValue('semester', newValue);
+                    stuGR.setWorkflow(false); // system update, avoid Student BR side effects
+                    if (!stuGR.update()) {
+                        throw 'update failed';
+                    }
+                }
+                result.advanced++;
+                stat.advanced++;
+
+            } catch (stuEx) {
+                stat.errors++;
+                result.errors.push('Student ' + rollNo + ': ' + stuEx);
+            }
+        }
+
+        // ---- 5. Archive old year, activate new year (only when clean) ----
+        if (!result.dryRun) {
+            if (result.errors.length > 0) {
+                result.message = 'Students were processed with ' + result.errors.length +
+                    ' error(s); the old academic year was NOT archived. Fix the errors and run again.';
+            } else {
+                oldGR.setValue('active', false);
+                if (!oldGR.update()) {
+                    result.errors.push('Could not archive ' + result.oldYear + '.');
+                    result.message = 'Old academic year could not be archived.';
+                } else {
+                    newGR.setValue('active', true);
+                    if (!newGR.update()) {
+                        // put things back so the university is never left without an active year
+                        oldGR.setValue('active', true);
+                        oldGR.update();
+                        result.errors.push('Could not activate ' + result.newYear + '; old year re-activated.');
+                        result.message = 'New academic year could not be activated.';
+                    } else {
+                        result.success = true;
+                    }
+                }
+            }
+        } else {
+            result.success = true;
+        }
+
+        if (!result.message) {
+            result.message = (result.dryRun ? '[DRY RUN] ' : '') + result.oldYear + ' -> ' + result.newYear +
+                ': advanced ' + result.advanced + ', final year ' + result.finalYear +
+                ', already done ' + result.alreadyDone + ', errors ' + result.errors.length + '.';
+        }
+
+        // ---- 6. Summary events ----
+        this._queueRolloverSummary(result, universityId, oldId, newId);
+        this._log('rolloverAcademicYear: ' + result.message);
+        return result;
+    },
+
+    // Next odd semester: 1 -> 3, 2 -> 3, 3 -> 5, 4 -> 5 ...
+    getNextOddSemester: function(current) {
+        var n = parseInt(current, 10);
+        if (isNaN(n) || n <= 0) return 1;
+        return n + (n % 2 === 0 ? 1 : 2);
+    },
+
+    // '2026-08-01' + 1 -> '2027-08-01'
+    _shiftDateYear: function(dateStr, years) {
+        var s = String(dateStr || '');
+        return (parseInt(s.substring(0, 4), 10) + years) + s.substring(4, 10);
+    },
+
+    // One event per college Principal + one overall event for the Head Dean.
+    // parm1 = recipient sys_user, parm2 = summary text.
+    _queueRolloverSummary: function(result, universityId, oldId, newId) {
+        try {
+            var EVENT = 'x_1790229_edusph_0.academic.rollover_summary';
+            var prefix = result.dryRun ? '[DRY RUN] ' : '';
+            var resolver = new ERPHierarchyResolver();
+            var anchor = new GlideRecord(this.TABLE_ACADEMIC_YEAR);
+            if (!anchor.get(newId || oldId)) return;
+
+            for (var cid in result.byCollege) {
+                if (!result.byCollege.hasOwnProperty(cid)) continue;
+                var c = result.byCollege[cid];
+                var principal = resolver.getPrincipal(cid);
+                if (!principal) continue;
+                var text = prefix + 'Rollover ' + result.oldYear + ' -> ' + result.newYear + ' for ' + c.name +
+                    ': advanced ' + c.advanced + ', final-year (not advanced) ' + c.finalYear +
+                    ', already done ' + c.alreadyDone + ', errors ' + c.errors + '.';
+                gs.eventQueue(EVENT, anchor, principal, text);
+            }
+
+            var headDean = resolver.getHeadDean(universityId);
+            if (headDean) {
+                gs.eventQueue(EVENT, anchor, headDean, prefix + result.message);
+            }
+        } catch (ex) {
+            gs.error('AcademicStructureEngine._queueRolloverSummary failed: ' + ex.message);
+        }
+    },
+
     type: 'AcademicStructureEngine'
 };]]></script>
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>Developer-Vayu</sys_created_by>
         <sys_created_on>2026-12-01 09:41:32</sys_created_on>
         <sys_id>dd56c203c37c9350d70532f1b40131db</sys_id>
-        <sys_mod_count>9</sys_mod_count>
+        <sys_mod_count>11</sys_mod_count>
         <sys_name>AcademicStructureEngine</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_dd56c203c37c9350d70532f1b40131db</sys_update_name>
         <sys_updated_by>Developer-Vayu</sys_updated_by>
-        <sys_updated_on>2026-12-02 10:07:28</sys_updated_on>
+        <sys_updated_on>2026-12-03 11:23:43</sys_updated_on>
     </sys_script_include>
 </record_update>
