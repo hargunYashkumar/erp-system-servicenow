@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_action_role">
+    <sys_ui_action_role action="INSERT_OR_UPDATE">
+        <sys_class_name>sys_ui_action_role</sys_class_name>
+        <sys_created_by>Developer-NikhilN</sys_created_by>
+        <sys_created_on>2026-12-02 08:05:58</sys_created_on>
+        <sys_id>773ab297c3305750d70532f1b401313d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>.x_erp.dean</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_ui_action display_value="Generate Year Semesters">501a3e57c3305750d70532f1b401313b</sys_ui_action>
+        <sys_update_name>sys_ui_action_role_773ab297c3305750d70532f1b401313d</sys_update_name>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-02 08:05:58</sys_updated_on>
+        <sys_user_role display_value="x_erp.dean" name="x_erp.dean">b08b7a5ac3d41b10d70532f1b4013167</sys_user_role>
+    </sys_ui_action_role>
+</record_update>

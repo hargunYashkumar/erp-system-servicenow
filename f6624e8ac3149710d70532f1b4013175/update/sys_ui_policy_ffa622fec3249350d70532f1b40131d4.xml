@@ -24,15 +24,15 @@
         <sys_domain>global</sys_domain>
         <sys_domain_path>/</sys_domain_path>
         <sys_id>ffa622fec3249350d70532f1b40131d4</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>2</sys_mod_count>
         <sys_name>Make Number read-only on existing Semester record</sys_name>
         <sys_overrides/>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_ui_policy_ffa622fec3249350d70532f1b40131d4</sys_update_name>
-        <sys_updated_by>Developer-Hemendra</sys_updated_by>
-        <sys_updated_on>2026-11-18 07:06:24</sys_updated_on>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-02 06:55:54</sys_updated_on>
         <table>x_1790229_edusph_0_semester</table>
         <ui_type>0</ui_type>
         <view/>
