@@ -2,14 +2,14 @@
     <sys_script_include action="INSERT_OR_UPDATE">
         <access>public</access>
         <active>true</active>
-        <api_name>x_1790229_edusph_0.ExaminationRefQual </api_name>
+        <api_name>x_1790229_edusph_0.ExaminationRefQual</api_name>
         <caller_access/>
         <client_callable>false</client_callable>
         <description/>
         <mobile_callable>false</mobile_callable>
-        <name>ExaminationRefQual </name>
+        <name>ExaminationRefQual</name>
         <sandbox_callable>false</sandbox_callable>
-        <script><![CDATA[var ExaminationRefQual = Class.create();
+        <script><![CDATA[var ExaminationRefQual= Class.create();
 ExaminationRefQual.prototype = {
     initialize: function() {},
 
@@ -363,13 +363,13 @@ getBacklogExamByCollege: function() {
         <sys_created_by>Developer-Rakshit</sys_created_by>
         <sys_created_on>2026-11-16 06:25:45</sys_created_on>
         <sys_id>a5b9005ec3e45f10d70532f1b401310b</sys_id>
-        <sys_mod_count>68</sys_mod_count>
-        <sys_name>ExaminationRefQual </sys_name>
+        <sys_mod_count>69</sys_mod_count>
+        <sys_name>ExaminationRefQual</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_a5b9005ec3e45f10d70532f1b401310b</sys_update_name>
-        <sys_updated_by>developer.abhinav</sys_updated_by>
-        <sys_updated_on>2026-11-30 10:38:44</sys_updated_on>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-08 10:03:20</sys_updated_on>
     </sys_script_include>
 </record_update>
