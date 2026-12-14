@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_course_registration</collection>
+        <condition>current.isNewRecord() || current.offering.changes() || current.student.changes() || current.status.changesTo('Submitted')</condition>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Course Registration Guard (Win,Pre,Quo)</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous) {
+
+    // ------------------------------------------------------------------
+    // CONFIG: verify these against your instance
+    // ------------------------------------------------------------------
+    var SCOPE            = 'x_1790229_edusph_0';
+    var REG_TABLE        = SCOPE + '_course_registration';
+    var QUOTA_TABLE      = SCOPE + '_elective_quota';
+    var RESULT_TABLE     = SCOPE + '_result';
+    var BACKLOG_TABLE    = SCOPE + '_backlog_registration';
+    var COURSE_RESULT_TBL = SCOPE + '_course_result';   // future per-course result table
+    var USE_COURSE_RESULT = false;                      // TODO: set true once course_result exists
+    var LATE_WINDOW_DAYS = 7;
+    var INACTIVE_REG_STATES = 'Rejected,Cancelled,Dropped';
+    var CLEARED_BACKLOG_STATES = 'Cleared,Completed';   // verify real choice values
+
+    var isStaff = gs.hasRole('x_erp.college_admin') || gs.hasRole('admin'); // verify role name
+
+    function fail(msg) {
+        gs.addErrorMessage(msg);
+        current.setAbortAction(true);
+    }
+
+    // Mandatory-field validation is handled by the form; nothing to check without these
+    if (current.student.nil() || current.offering.nil())
+        return;
+
+    // ------------------------------------------------------------------
+    // CHECK 1: Duplicate active registration (same student + offering)
+    // ------------------------------------------------------------------
+    var dup = new GlideRecord(REG_TABLE);
+    dup.addQuery('student', current.getValue('student'));
+    dup.addQuery('offering', current.getValue('offering'));
+    dup.addQuery('status', 'NOT IN', INACTIVE_REG_STATES);
+    dup.addQuery('sys_id', '!=', current.getUniqueValue());
+    dup.setLimit(1);
+    dup.query();
+    if (dup.hasNext()) {
+        fail('You already have an active registration for this course offering.');
+        return;
+    }
+
+    // ------------------------------------------------------------------
+    // CHECK 2: Registration window and late fee (self-service users only)
+    // ------------------------------------------------------------------
+    if (!isStaff) {
+        var startStr = current.offering.semester.start_date.toString();
+        if (startStr) {
+            if (startStr.length == 10) startStr += ' 00:00:00';       // date-only value
+            var startMs = new GlideDateTime(startStr).getNumericValue();
+            var nowMs   = new GlideDateTime().getNumericValue();
+            var days    = Math.floor((nowMs - startMs) / 86400000);
+
+            if (days > LATE_WINDOW_DAYS) {
+                fail('Registration window is closed for this semester. Please contact the Registration Office.');
+                return;
+            }
+            if (days >= 0) {   // inside [start_date, start_date + 7 days] = late registration
+                current.late_registration_fee = gs.getProperty(SCOPE + '.late_registration_fee', '500');
+            }
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // CHECK 3: Prerequisite must be passed
+    // ------------------------------------------------------------------
+    var prereq = current.offering.course.prerequisite;
+    if (!prereq.nil()) {
+        var prereqId = prereq.toString();
+        var met = false;
+
+        if (USE_COURSE_RESULT) {
+            // Preferred: per-course results
+            var cr = new GlideRecord(COURSE_RESULT_TBL);
+            cr.addQuery('student', current.getValue('student'));
+            cr.addQuery('course', prereqId);
+            cr.addQuery('published', true);
+            cr.addQuery('passed', true);
+            cr.setLimit(1);
+            cr.query();
+            met = cr.hasNext();
+        } else {
+            // Workaround: the Result table is semester-level and has no course field
+            var reg = new GlideRecord(REG_TABLE);
+            reg.addQuery('student', current.getValue('student'));
+            reg.addQuery('offering.course', prereqId);
+            reg.addQuery('status', 'Approved');
+            reg.addQuery('offering.semester', '!=', current.offering.semester.toString());
+            reg.query();
+            while (reg.next() && !met) {
+                var res = new GlideRecord(RESULT_TABLE);
+                res.addQuery('student', current.getValue('student'));
+                res.addQuery('semester', reg.offering.semester.toString());
+                res.addQuery('published', true);
+                res.addQuery('grade', '!=', 'F');
+                res.setLimit(1);
+                res.query();
+                if (res.hasNext()) met = true;
+            }
+            if (met) {   // an open backlog on the prerequisite means it is not really passed
+                var bl = new GlideRecord(BACKLOG_TABLE);
+                bl.addQuery('student', current.getValue('student'));
+                bl.addQuery('course', prereqId);
+                bl.addQuery('status', 'NOT IN', CLEARED_BACKLOG_STATES);
+                bl.setLimit(1);
+                bl.query();
+                if (bl.hasNext()) met = false;
+            }
+        }
+
+        if (!met) {
+            fail('Prerequisite not met: you must pass ' + prereq.getDisplayValue() + ' before registering for this course.');
+            return;
+        }
+    }
+
+    // ------------------------------------------------------------------
+    // CHECK 4: Category-wise elective quota capacity
+    // ------------------------------------------------------------------
+    if (current.offering.course.is_elective == true) {
+        var q = new GlideRecord(QUOTA_TABLE);
+        q.addQuery('offering', current.getValue('offering'));
+        q.addQuery('program', current.student.program.toString());
+        q.addQuery('category', current.student.category.toString());
+        q.setLimit(1);
+        q.query();
+
+        if (q.next()) {
+            var seats  = parseInt(q.getValue('seats'), 10) || 0;
+            var filled = parseInt(q.getValue('filled'), 10) || 0;
+            if (filled >= seats) {
+                fail('Category seat quota reached');
+                return;
+            }
+        } else {
+            // Policy decision: no quota row for this program/category.
+            // Currently ALLOWED. Change to fail(...) if the client wants it blocked.
+            gs.info('BR5: no ElectiveQuota row for offering ' + current.getDisplayValue('offering') +
+                    ', registration allowed.');
+        }
+    }
+
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 07:03:38</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>7f146a29c38d1790d70532f1b401315d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Course Registration Guard (Win,Pre,Quo)</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_7f146a29c38d1790d70532f1b401315d</sys_update_name>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 07:03:38</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=7f146a29c38d1790d70532f1b401315d"/>
+</record_update>

@@ -3,7 +3,7 @@
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="University" mandatory="true" max_length="32" name="university" reference="x_1790229_edusph_0_university" reference_qual="active=true^EQ" reference_qual_condition="active=true^EQ" type="reference"/>
         <element attributes="edge_encryption_enabled=true" label="Credits" max_length="15" name="credits" type="decimal"/>
         <element attributes="edge_encryption_enabled=true" label="Is Elective" mandatory="true" max_length="40" name="is_elective" type="boolean"/>
-        <element label="Name" mandatory="true" max_length="100" name="name" type="string"/>
+        <element display="true" label="Name" mandatory="true" max_length="100" name="name" type="string"/>
         <element attributes="edge_encryption_enabled=true" choice="1" label="Type" mandatory="true" max_length="40" name="type" type="choice">
             <choice>
                 <element inactive_on_update="false" label="Others" sequence="2" value="Others"/>

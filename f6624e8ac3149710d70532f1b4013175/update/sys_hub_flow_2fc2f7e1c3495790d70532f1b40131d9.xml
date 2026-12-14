@@ -1,0 +1,1776 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_hub_flow">
+    <sys_hub_flow action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>true</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,timeFromCreateToActivate=7635000,viewActivatedIn=naturalLanguage</attributes>
+        <authored_on_release_version>29000</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description/>
+        <display_name_after_preview/>
+        <flow_priority>MEDIUM</flow_priority>
+        <generation_source/>
+        <internal_name>course_registration_approval_amp_fulfillment</internal_name>
+        <label_cache>[{"name":"Created or Updated_1.current.late_registration_fee","label":"Trigger - Record Created or Updated➛Course Registration Record➛Late Registration Fee","reference":"","reference_display":"Late Registration Fee","type":"currency","base_type":"currency","parent_table_name":"x_1790229_edusph_0_course_registration","column_name":"late_registration_fee","usedInstances":{"2f663c45-cc44-46f1-bdf5-dca6a3f9e79b":["condition"]}},{"name":"Created or Updated_1.current.student","label":"Trigger - Record Created or Updated➛Course Registration Record➛Student","reference":"x_1790229_edusph_0_student","reference_display":"Student","type":"reference","base_type":"reference","parent_table_name":"x_1790229_edusph_0_course_registration","column_name":"student","usedInstances":{"322a345e-e0dd-485a-84b6-45c3fcfb0384":[null],"898d3ecc-bf32-4ee5-b4a5-dcc3368140b0":["ah_to"],"9174783c-f483-47e7-9323-42bbd7831e9c":["ah_to"],"8f83ccda-24ba-49f2-b83b-af0ac0c15c2d":["ah_to"]}},{"name":"322a345e-e0dd-485a-84b6-45c3fcfb0384.status","label":"2 - Look Up Record➛Status","reference_display":"Status","type":"choice","base_type":"choice","choices":[{"label":"Error","value":"1","order":0.0},{"label":"Success","value":"0","order":1.0}],"usedInstances":{"2da92691-0f96-4885-acff-6b48c7d7513f":["condition"],"55ddbf42-f10f-4205-b60f-f3e748d9226b":["condition"]},"attributes":{"uiTypeLabel":"Choice","element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper","uiType":"choice","uiUniqueId":"5e478657-3a84-4a60-a92b-d3e80005ad34"}},{"name":"Created or Updated_1.current","label":"Trigger - Record Created or Updated➛Course Registration Record","reference":"x_1790229_edusph_0_course_registration","reference_display":"Course Registration","type":"reference","base_type":"reference","usedInstances":{"3bbb1599-64cd-4331-9324-e68d05469a11":["record"],"d42aa8f8-9e2e-4565-9349-836b03e280c8":["record"],"496cb581-8ca8-4202-8a8f-55b608d0fbe1":["record"],"1cfa2d7e-d719-4b04-9be0-4d010bb32e5a":["record"],"898d3ecc-bf32-4ee5-b4a5-dcc3368140b0":["record"],"81d20951-4946-41a0-ba6f-32ba0067dfaf":["record"],"9174783c-f483-47e7-9323-42bbd7831e9c":["record"],"8f83ccda-24ba-49f2-b83b-af0ac0c15c2d":["record"]},"attributes":{}},{"name":"Created or Updated_1.current.approver.user","label":"Trigger - Record Created or Updated➛Course Registration Record➛Approver➛User","reference":"sys_user","reference_display":"User","type":"reference","base_type":"reference","parent_table_name":"x_1790229_edusph_0_employee","column_name":"user","usedInstances":{"496cb581-8ca8-4202-8a8f-55b608d0fbe1":["approval_conditions"]}},{"name":"496cb581-8ca8-4202-8a8f-55b608d0fbe1.__action_status__","label":"9 - Ask For Approval➛Action Status","reference_display":"Action Status","type":"object","base_type":"object","usedInstances":{},"attributes":{"co_type_name":"FDACTIONSTATUS","element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper","uiType":"object","action_error_output":"true"}},{"name":"496cb581-8ca8-4202-8a8f-55b608d0fbe1.approval_state","label":"9 - Ask For Approval➛Approval State","reference_display":"Approval State","type":"choice","base_type":"choice","choices":[{"label":"-- None --","value":"","order":0.0},{"label":"Not Yet Requested","value":"not requested","order":1.0},{"label":"Requested","value":"requested","order":2.0},{"label":"Approved","value":"approved","order":3.0},{"label":"Rejected","value":"rejected","order":4.0},{"label":"Cancelled","value":"cancelled","order":5.0},{"label":"No Longer Required","value":"not_required","order":6.0},{"label":"Skipped","value":"skipped","order":7.0}],"usedInstances":{"8d061f2f-9ff4-49f7-8724-08d45f7c0b8d":["condition"],"c9b7ec92-8721-455a-bc67-16d66ab9bd22":["condition"]},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}}]</label_cache>
+        <master_snapshot>3fef843dc30d5790d70532f1b401312a</master_snapshot>
+        <master_snapshot_digest/>
+        <name>Course Registration Approval &amp; Fulfillment</name>
+        <natlang/>
+        <outputs/>
+        <pre_compiled>false</pre_compiled>
+        <remote_trigger_id>44ff843dc30d5790d70532f1b40131c7</remote_trigger_id>
+        <run_as>user</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <show_draft_actions>false</show_draft_actions>
+        <show_triggered_flows>false</show_triggered_flows>
+        <status>published</status>
+        <substatus/>
+        <sys_class_name>sys_hub_flow</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 11:57:57</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>2fc2f7e1c3495790d70532f1b40131d9</sys_id>
+        <sys_mod_count>60</sys_mod_count>
+        <sys_name>Course Registration Approval &amp; Fulfillment</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_hub_flow_2fc2f7e1c3495790d70532f1b40131d9</sys_update_name>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <type>flow</type>
+        <updation_source/>
+        <version>2</version>
+        <version_record>f4ffc43dc30d5790d70532f1b4013177</version_record>
+    </sys_hub_flow>
+    <sys_translated_text action="delete_multiple" query="documentkey=2fc2f7e1c3495790d70532f1b40131d9"/>
+    <sys_variable_value action="delete_multiple" query="document_key=2fc2f7e1c3495790d70532f1b40131d9"/>
+    <sys_flow_record_trigger action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <condition table="x_1790229_edusph_0_course_registration">status=Submitted<item display_value="Submitted" endquery="false" field="status" goto="false" newquery="false" operator="=" or="false" value="Submitted"/>
+        </condition>
+        <name/>
+        <on_delete>false</on_delete>
+        <on_insert>true</on_insert>
+        <on_update>true</on_update>
+        <published_version/>
+        <run_flow_in>background</run_flow_in>
+        <run_on_extended>false</run_on_extended>
+        <run_when_setting>both</run_when_setting>
+        <run_when_user_list/>
+        <run_when_user_setting>any</run_when_user_setting>
+        <sys_class_name>sys_flow_record_trigger</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>44ff843dc30d5790d70532f1b40131c7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_overrides/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <table>x_1790229_edusph_0_course_registration</table>
+        <trigger_definition/>
+    </sys_flow_record_trigger>
+    <sys_trigger_runner_mapping action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <data>{"run_flow_in":"background","run_when_user_list":[],"run_when_setting":"both","run_when_user_setting":"any","run_on_extended":"false"}</data>
+        <identifier>2fc2f7e1c3495790d70532f1b40131d9</identifier>
+        <identifier_type>flow</identifier_type>
+        <runner>FDTriggerRunner</runner>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_id>88ff843dc30d5790d70532f1b40131c8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <trigger display_value="">44ff843dc30d5790d70532f1b40131c7</trigger>
+    </sys_trigger_runner_mapping>
+    <sys_trigger_runner_mapping action="delete_multiple" query="identifier=2fc2f7e1c3495790d70532f1b40131d9^sys_idNOT IN88ff843dc30d5790d70532f1b40131c8"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=2fc2f7e1c3495790d70532f1b40131d9"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=2fc2f7e1c3495790d70532f1b40131d9^sys_idNOT IN63c2f7e1c3495790d70532f1b40131db"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>2fc2f7e1c3495790d70532f1b40131d9</id>
+        <name>Course Registration Approval &amp; Fulfillment</name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 11:57:57</sys_created_on>
+        <sys_id>63c2f7e1c3495790d70532f1b40131db</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:57:57</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=63c2f7e1c3495790d70532f1b40131db"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=2fc2f7e1c3495790d70532f1b40131d9^sys_idNOT IN5f03b325c3495790d70532f1b401319e,9703b325c3495790d70532f1b4013154,d303b325c3495790d70532f1b40131aa"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id,uiTypeLabel=Document ID</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</model>
+        <model_id>2fc2f7e1c3495790d70532f1b40131d9</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_2fc2f7e1c3495790d70532f1b40131d9</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 11:59:02</sys_created_on>
+        <sys_id>5f03b325c3495790d70532f1b401319e</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:11</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=5f03b325c3495790d70532f1b401319e"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name,uiTypeLabel=Table Name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</model>
+        <model_id>2fc2f7e1c3495790d70532f1b40131d9</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_2fc2f7e1c3495790d70532f1b40131d9</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 11:59:01</sys_created_on>
+        <sys_id>9703b325c3495790d70532f1b4013154</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:11</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=9703b325c3495790d70532f1b4013154"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>child_label=FDChangeDetails,child_name=FDChangeDetails,child_type=object,child_type_label=Object,co_type_name=FDCollection,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=array.object,uiTypeLabel=Array.Object</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>changed_fields</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Changed Fields</label>
+        <mandatory>false</mandatory>
+        <max_length>4000</max_length>
+        <model display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</model>
+        <model_id>2fc2f7e1c3495790d70532f1b40131d9</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_2fc2f7e1c3495790d70532f1b40131d9</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 11:59:02</sys_created_on>
+        <sys_id>d303b325c3495790d70532f1b40131aa</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:59:02</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=d303b325c3495790d70532f1b40131aa"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=2fc2f7e1c3495790d70532f1b40131d9"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=2fc2f7e1c3495790d70532f1b40131d9"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=2fc2f7e1c3495790d70532f1b40131d9^sys_idNOT INf203b325c3495790d70532f1b401310b"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <generation_source/>
+        <name>Created or Updated</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 11:59:00</sys_created_on>
+        <sys_id>f203b325c3495790d70532f1b401310b</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:11</sys_updated_on>
+        <trigger_definition display_value="Created or Updated">a45d9180c32222002841b63b12d3aea7</trigger_definition>
+        <trigger_inputs>H4sIAAAAAAAA/9Va227bOBD9FUJPu4C70MW24uxT1km2AdIEsN3uQzcQKJKyhZUpV6KUukX/fYe62LJucWw5dfuQxiRNnpk5c2Yo5fN3xcM285RLZYZtjyk9xeWCBRx7s/WKwbCQwxbHSzm3xJxi4Qdr5VIEEespTuAvZ2y58rCAxQ72Qhj0A8oC5VLrKTH2IjZdh3cUdoLvJ9tkeyrZNHz+amnmSNX1kcVoFK4WlmoRPwpCZgVs7oYiwML1OXyBuiEctf6UfW+cLEKT3UVk4Xo0YFy5/PzUU1Y4gEOFBPS9NCXAQmvHfPSQ2ulKvMTRmDa6UImhwz9V1S/6mj00bE2nBmZYhXVl35XsEzUu3DqHfRWMU0Y3fqt4N2CYPnJvXVjxNXS/wZ4Xqpx1GNhCWOrbzUcr81I6TBa+S9jjKnFOMpKiSyd9L1ryhxS19C9zcOSJ3L8wEkEQKFtJoFxscDjThf88yQ+8dXliUzbp+QR7m09YiMC1I8FCGQDH9SAUVuqREMKXoJ/cjB8n19Y/V7Px+5uJNbmZziZ349nNtfIjscv6EskdU4QZFis158eGFLcu82TYwnVoQfx6SkgCdyWuiHDjnJs/elu+j31O3YwyJc6TfCrc5XxufRvpVbWR9qRwYk79UGARhf9GqmrQaWQvXSEYPZjE4yLwhMSmalKqNZGY2AUSFx1Sg1jU+KZodBuds5FmPvdV9ScxOtOxQwm99CnzrrfbKTA5nwPFXb6KhPTRM+YitIRvYUqtgvfk0kgqQu44y1+xQDpMzn26uh+/v3r4+2b6Z/b/7eTxQ/777PHFzEh9Uk2PlxMjiDhsYW3iWU2PJACbSNyD+AIXIbmn7EuUhu8d6JuTOz05AZY799kJk4gjH3gAPxCJAvC5QLlmOndLPM9CBRt6jIgCp5yPYfHTBzcMXT4vGNGEIfN1CcLmdKAqyg1OoYRHYnnqUjmqIYlLvi1VxsMVJI9toh4a6euqYQ9VU2qHBr86mmqqA+xQQ1Xti4J6VCE2YhclGnWoIq/TkDChrbcHK8vuziCrxbzZi1LxLh9z0yVdMqkadwNN6wiaLqGVJNd4leZuKJoOX+8ytc20jpsPTGMM36C5jfs0F3topeP5zyD3x+ukjcl/88CPOC0rlTwCuRxtV6DfMnf+fjrNdHxov1vx7K44J7XcBiWnNebrk+mkbmjMHPaHKsijIZVxMBrZBOuOYw5NpmklndyCq0V8xvr4AhHjOiY3aWUtieI67r1CJY8AWFHMVwM8XiszktYqZTr3a2ji84JxC6AGlidVryKNc8+lLJ/rNvMrR8fbXO8q++8zo5LHBPaIDgamSUy4XUHuO31mY62vD/DIHBrMKeV+BV4bdFHjrRPeueTVWR7foAsf06nzeqJwSgKHTAhZpI6u7Bwa4GQLnJ5ZKKcyNihRGz9ADz5/d7ddh6YMqmRy+z5Rid8HlAw7elNUti8WlZYDkPwF4ztIZCPb4LOzu7+VGBXv2nqavgTrOh5pRoM2mcM6bdpCbAZ/ph3KnrkUN2ZlXauyby7EtSnV2FscQOcSZYpNR0tX1JVTtM6dop/OKcbRnViel42X1kPA/kK1L2lDOiyAEgKzfKeo69c+ggkEZyLXQdmTU0aRvUZiwcDDHnTgcD6SYI4V9JZ6U0W24fdPxZV2/JUyCMMoa9POr8KVePMWt29GDTKiTVWubzZ24M2lrjR9pvXu1fkT16Vja9F73b7lPWvLXoG+u+zYs6B1anV9VTvO6tq69pLVx1estmcHNSjOvxZJ0LM0DMdXIJ+T0hWHnPB1U8RdGLfIAvN5+iopP/cWosAwWaB0CUqXnLCGeM94HSrl2gYMl0mUPXGHAUgnnordiYCwmAXriifkIIpWVJabNy5neks5y9/iJn9WwubrQtZWQtvJA2R7BIk7UImhaUblNf2g+Jp+Nyua8TbULP3QmrVwk/fbheOz6Al3yRKF3LzcRkssyIKFPQQhTl7uJALqBqFIVv+hdHjlI8WXYFmW15W0xsRrDGxjiWhJnricdnU1oYb5cSlLilWh9XLXYr7Wifl6F+Ybh5nfP7ooZh6pr4qZ97qthAf8yZJSXwqf/gfzo9ZBnicAAA==</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>record_create_or_update</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=2fc2f7e1c3495790d70532f1b40131d9^sys_idNOT IN1252ccf1c3c95790d70532f1b40131b9,132488f5c3c95790d70532f1b4013160,2f5bb3a1c3895790d70532f1b40131f7,3e9c80b5c30d5790d70532f1b4013118,54cd8039c30d5790d70532f1b401313e,7a2f4cb9c30d5790d70532f1b4013126,8deb3ba5c3895790d70532f1b4013128,91963be9c3495790d70532f1b40131b8,abc30cb5c3c95790d70532f1b401317e"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Ask For Approval">f8f2e9920b10030085c083eb37673abd</action_type>
+        <action_type_parent display_value="Ask For Approval">bae0a1120b10030085c083eb37673a92</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f8f2e9920b10030085c083eb37673abd</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <generation_source/>
+        <order>9</order>
+        <parent_ui_id>55ddbf42-f10f-4205-b60f-f3e748d9226b</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 13:05:51</sys_created_on>
+        <sys_id>1252ccf1c3c95790d70532f1b40131b9</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:47:25</sys_updated_on>
+        <ui_id>496cb581-8ca8-4202-8a8f-55b608d0fbe1</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1YTXPaOhT9K4zWhMoYjGGXCZOZvnmvnclHNyHjEZIc1BG2K9lpKMN/79WHMYGEkpYs8tJNJrq6Vz73+BzJ4maJBEMjNIjTLh8Ou3gaYBxiHPcpjkM+DQfRICQUozbKyJxDpuI0VwzG90RWJrBcnilOSs5auWpdF8z8mwQdWinFs3K1glQmdCHJ4ouvgAidCclgHo1ubtuoIAoWL7lCo+XW1KHoJJlyCakXNbxtuOWiMGOW02oOuBJRB//1lWM/0/o4hhkoMnBwG/GHkmeMA46USM3baE4yaDJXCzQqVQUBaJ99zuRinTETWen6nJMHLX7Ag8OuyUs5NEY9B+th4vlx4XRMSnIJK9OyUmu6ckG5dpQwnpJKlmebMZfwuShFnrmSkkxlXZ3Lap59coSg9QIbr6PSAIIXpk+D3LWVXs7y7xc1yHORWUZ8izKnRK5HpCyVmFalgbNEXHJL8ZwUhcjukkLl98IWA5R5507CoJPK/Ds8U4u7rEOowd0BVknnHOJjG/5ClDBN/AfLQPGqjfRCn0middMKcJh8qwwS15hvIbEsOApMHVWiKE/hKffcY161vfKndK+2aCMlt1wj/IckGAxxtztMOKt0MUtwQvNKAZWK3wldKmLfxo78z2xS6+Jx0ssccQDq2hFXHvZWF94PdpjYucd2sGWtT27CuyHY7wYfaezgdPSEG2L8htzg23rzdviVE3gvCvvwZ5CGOOgGOOZRHNMhJjSOon4vbDQECKAHIkHoRFv13jfs/elmfwCMWtqnHgd4yeN4FqCXOxgOXsGW1C/roJd594Uyf37XD6L3JPRKXG2x7CI7PL+OI8zjrjPxreIfjY6i7jQa4pidsBRPT3px2D8hlOMTHgV93mcR7QfhK7gIB/t2ZhY/IdJUcMmOa6IDUOyY6NzDeA6et5AdPnVi2PqtE+N4Vooxfkteek+fUHSv2PjGwfEVPn2y11H8ASBqxf/jUGwLfhvc7+g9/Kv3/7/ee/29Utv42F7voTTPmDCI9Ybq3c7L9QX/ymmpT6W8vtl/m+64BbnqAP1qtbrdNc5xFn2Z9w4gZH0/ryTXvyLIO6/5ivNFm+5rvv38pHdg71g39jdmwPdyS6F7tZYOG22xCggCqW/+VjVBDvYEjSYoyzM+Qe0JMlmJEZcNQwaAW0/Y2HLlxpW7r0/MXbgZNrWMLLTN1HTGGSjTRh9FEmsFHz/Gr2MHMFK7b1zx1thRsktSfUWqcTpWxM65d+kT7EofrsTm+dc/2vnX+2u+Y1yIknoTNYcb7H1HdOTtTxSzvew9FgAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=1252ccf1c3c95790d70532f1b40131b9"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Send Email">c1806bf4a70323008299b39f087901cb</action_type>
+        <action_type_parent display_value="Send Email">98c181d20b100300d97d8bf637673ab5</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>c1806bf4a70323008299b39f087901cb</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <generation_source/>
+        <order>12</order>
+        <parent_ui_id>8d061f2f-9ff4-49f7-8724-08d45f7c0b8d</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 13:13:50</sys_created_on>
+        <sys_id>132488f5c3c95790d70532f1b4013160</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:47:25</sys_updated_on>
+        <ui_id>898d3ecc-bf32-4ee5-b4a5-dcc3368140b0</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1XXXPaOhD9Kx4/U2pwICFvCfkoTKGThJCEpuORJRmrkT9qyyFuJv/9rmyBbcil0NK57dw82V7tSmdX56zkz886I/qhvkcOjLbt7KF9w2yahnHQ7HRss+MYB/sdo4GJXtN95FHwjCgOIvn9iHgiDc/P3YgiQYkWRNp1SOSr1ajjJIqoL15ewJWwOOQoHasIsGCXcQLj+uHnLzU9RBFMLmikHz4vDW2KjiObcnAdoWhKhXY5R7mMWqSh/CYBTjyAZ7G58aOa4ESNaL0TGIEgicqo6fRJUJ9QgOMgHtOa7iEfcg2idGGBMpBPPi8MLvMFTHkUxwFmUJdYEy7VqIcY12ZMuBrScmB1Xc73FLPvAM5syqkcCjXAEivzMSOASC+ZLVVSGO4Vw84JEuhKRAkWSbSodMAwjfNqEuqghItu2ZY7fAoFC/w8RCCbz6MDnnj+MC+ivpigtJNJDGBoKGsjk4XFIXHnyg1ml3OwZ8zPqqiqwgOM+OLLuaIowu4Zo1xutZ94NvjWdCRExOxESJhACg5exTpWBlWuBZ6U02wrPRSGzJ9aYRQ8smxBgO/Vpxw+6g4PZhAfs6lfR1jmWofdQ/UzsJ9k5jGKmEx8ANNA8EtNj9O4y1EcF+lD/a1viUSfF6MKR0ZbGeFkMI5YKI5gqUeqkn2pKbU1Ouv4TPYK3pbmLBT3ZDXAr9nsWJQkcehahoWDJIKNiOiUxSJC2V6u6K6bOYE2Kk7bSXED6IUUJY1eT0XJcMX2sRyrDfMBJcLGliLMqag0OALhibw35JLThIK30N2BUdXdv+jtz9DZQj0bC60qqN8jGiBJbOXMV7lli/+EmH4kIaPdtu223do3Cx52sEP2baeN9rFZ8G4GjTfyUPRgZY23pCNjVSI53G1FsQGYuSigW/OEUO1mjmodUKUSOwig/fnLEgF6vz9TeJVEmr90TuXc1ESgwW7yFE6nBSRpLM4u4SKhsViLYbvq2ijQmMqqFFHT0iDRvCQW4CZgpKK+yoG39+cKTx0xynpSJYsa/CuUuXsFttafBKggNnItEWx8Y6zHIiHZzVFb1ec2odtpeIN0FgdbsJqbkiqcq7BnS0q9mhuVSs31Ks3PrRWRls4p488VzN+iBwmcM49lhMiVvHuJkLWcokaFRhiXJLKDn6YNFp8TuttdRbINofd+7th5Y/Rfx+jG2j9x2q7wyN41pTdYfU7p4yVO21uTuvVG6v8JqVvraYUrRIoT+yvFokTsO/itrvxUy6vxUSgLQLOL7hLtf+i/5cXlx+jnorhaYH8tn23E0X67wvzn2ti9ENBaKjnNakcNSFpSwX1iGCYONYn5nWB+6mEaBYGwoTAP2SC51+9zN5o7xyHyc/+Yw0X+nROhqazT3Ls/It3+qJfazf63yc3QkO/90fBYPifnna/kpsFt/4IPvvb44GEAz/7D3e2lW/jJeHLaH/VPsnm8zsPkdpD7G6d8eN3jQ6Mn4x7vvJDfmReLMbAxG9ZA6XU6YNfphXz6ly18fl32md3d9t2J2Xfx+fR34TAmt67KXcWfj13ijb8X84+762ol/SeskgenHyprTGxzDP692bU39tHt0MDemYFuOom0oQzr8TH+cJza5oRPuqW5vIaLPbGEZXya5/v6c86C9Y0w58h7SZIyad6H+ddqX1UMXGbYbtbaridvIKTFRSWX0YquVDd2hceXevGH0eBj0Yn3f/Ga0m61zPZbL/7le0o4I00SBWGoctvxXeXLP7fWzqmqGwAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=132488f5c3c95790d70532f1b4013160"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <generation_source/>
+        <order>4</order>
+        <parent_ui_id>2da92691-0f96-4885-acff-6b48c7d7513f</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 12:35:21</sys_created_on>
+        <sys_id>2f5bb3a1c3895790d70532f1b40131f7</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:47:25</sys_updated_on>
+        <ui_id>3bbb1599-64cd-4331-9324-e68d05469a11</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXW/aMBT9K8jPEUoIZYW3CoQ0qWsluvWlqyJj34AnJ878QWGI/76bxIEMuo5KfUHLU3w/7HNO7omftkRwMiJ94GE0jAYsjuK4F4a96340H8TzqMdjChCRgOQ0A6zUwJTmuF5R6crAdjvWQC3wjtKdbwUvX5Ooy5zWkNvdDku5MIWkm0ffgRG2FJJjnoyengNSUI2bW9BktD1KnYtO0jlILJ018I7h2k1RrrliLkNciWiCt75z4jOdzxPMYFMJJwoDAmsLOQcEklJpICAZzZGl0hsystphAPnz+1xu9hVLkduaaEbXRvzCk/thWZcCMmNehP0y8QLV4XRCLX3AnZl1eq+XEgxMrQmHlDppx+1YXXBfWKHyusXSuWy6lXRZflcrQvYbtL6HMwgCipJnibymlT4s1cusATkVeSWJpygVo3K/otZqMXe2hLMlIKHSOKNFIfJFUmi1ElUzQsm6C4mLbirVC55pxCLvUlbi7qKqtDvF+KQKP1ItShJfcBts3gXEbMxYUmMOVFDD5KcrkdTEPIWkUqGSIKkmoWxmWhT2Bo9agQe+C/z8z6/emjA2PAxUa8+DB9ZJ9GkY9nrDBLgzxTIJE6acRlE1LISxmlbf5cQJ46qoM/uz6H3mOAN6Y46v1Ui8TsX74yR22+7t3NUJ746rD3PH9SW5w9O4eHv8yxRh783fbmuSKh+YliGMpdaZ7y4MYz6DH8DwUjgd/79UvW/+z0DZzP9UgOTmFdjN8EOG8CwkNY0jA/hk59En91fEh7kgGoTVc0Fe+G9uiuff7VjiyisJAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=2f5bb3a1c3895790d70532f1b40131f7"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <generation_source/>
+        <order>15</order>
+        <parent_ui_id>c9b7ec92-8721-455a-bc67-16d66ab9bd22</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 13:50:40</sys_created_on>
+        <sys_id>3e9c80b5c30d5790d70532f1b4013118</sys_id>
+        <sys_mod_count>6</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:47:25</sys_updated_on>
+        <ui_id>81d20951-4946-41a0-ba6f-32ba0067dfaf</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXW/aMBT9K8jPEUoIZYW3CoQ0qWsluvWlqyJj34AnJ878QWGI/76bxIEMuo5KfUHLU3w/7HNO7omftkRwMiJ94GE0jAYsjuK4F4a96340H8TzqMdjChCRgOQ0A6zUwJTmuF5R6crAdjvWQC3wjtKdbwUvX5Ooy5zWkNvdDku5MIWkm0ffgRG2FJJjnoyengNSUI2bW9BktD1KnYtO0jlILJ018I7h2k1RrrliLkNciWiCt75z4jOdzxPMYFMJJwoDAmsLOQcEklJpICAZzZGl0hsystphAPnz+1xu9hVLkduaaEbXRvzCk/thWZcCMmNehP0y8QLV4XRCLX3AnZl1eq+XEgxMrQmHlDppx+1YXXBfWKHyusXSuWy6lXRZflcrQvYbtL6HMwgCipJnibymlT4s1cusATkVeSWJpygVo3K/otZqMXe2hLMlIKHSOKNFIfJFUmi1ElUzQsm6C4mLbirVC55pxCLvUlbi7qKqtDvF+KQKP1ItShJfcBts3gXEbMxYUmMOVFDD5KcrkdTEPIWkUqGSIKkmoWxmWhT2Bo9agQe+C/z8z6/emjA2PAxUa8+DB9ZJ9GkY9nrDBLgzxTIJE6acRlE1LISxmlbf5cQJ46qoM/uz6H3mOAN6Y46v1Ui8TsX74yR22+7t3NUJ746rD3PH9SW5w9O4eHv8yxRh783fbmuSKh+YliGMpdaZ7y4MYz6DH8DwUjgd/79UvW/+z0DZzP9UgOTmFdjN8EOG8CwkNY0jA/hk59En91fEh7kgGoTVc0Fe+G9uiuff7VjiyisJAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=3e9c80b5c30d5790d70532f1b4013118"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Send Email">c1806bf4a70323008299b39f087901cb</action_type>
+        <action_type_parent display_value="Send Email">98c181d20b100300d97d8bf637673ab5</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>c1806bf4a70323008299b39f087901cb</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <generation_source/>
+        <order>16</order>
+        <parent_ui_id>c9b7ec92-8721-455a-bc67-16d66ab9bd22</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 13:55:41</sys_created_on>
+        <sys_id>54cd8039c30d5790d70532f1b401313e</sys_id>
+        <sys_mod_count>8</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:47:25</sys_updated_on>
+        <ui_id>9174783c-f483-47e7-9323-42bbd7831e9c</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1XbVPiOhT+K51+ZrGAoPhtxZeFEXZERGXd6aRJSqPpy6apyDr+93vSFtqCF2Fl5+pcPzClJ+ckzzl5npP0x5POiH6g75J9o2HZu2jPqFVrhrFfbTatWtM29veaRgUTvaR7yKXgKSj2hXp/QDxShqenlqBIUqL5QrsMiPprVso4EoJ68vkZXAkLA46mwzQCLNhhnMC4fvDjZ0kPkIDJJRX6wdPC0LroOLIoB9cBEmMqtf4M5SJqOQ3UO/Fx5AI8k82MZ+kER+mI1j6CEQhSqIySTh8l9QgFODbiIS3pLvIgV19M5xYoA/nu8czgME/ClF/D0McM6hJq0qEadRHj2oRJR0NaAqysq/keQ/YbwNWqaiqbQg2wwso8zAgg0nNmMy0pDLezYfsISXQhRYRlJOaV9hmmYVJNQm0UcdnK2xKH74FkvpeESGTxWbTPI9frJUXU5xPkdjIKAQwNVG1UsrA4JG5fOP6kPwN7wry4imlVuI8Rn7/ZFxQJ7JwwytVWe5FrgW9JR1IKZkVSwQRScPDK1jFjqGot8KScxlvpoiBg3tgMhP/A4gUBvlsec3gp29yfQHzIxl4ZYZVrGXYPlU/AfhSbh0gwlXgXpoHg55IeTsMWR2GYpQ/1N39FCn1SjCIcFW3GhFPBWLBAfoWlHmia7HMpVVuluYrPZDfjbW7OTHGPZgX8qtWmSUkUBo5pmNiPBGyEoGMWSoHivVzSXSt2Am0UnDaT4hrQMykqGr2cSirDJdtZPlbrJQOpCCsbijChYqrBAQhPJr0hkZwmU3hz3e0bRd39i97eh87m6llbaEVB/R3RAElCM2F+mlu8+B+I6TUJGY2GZTWs+l4t42ET22TPshtoD9cy3k2g8QoXiXszbrw5HVWWJZK2lM00sQaWmSagWfOIUO1qBmoVzlQklu9D9/MWFQJId07i6s4VUn3TMZVQU5O+BpvJp3A4zSEpY3Z0SQdJjYVaCLtV1ga+xtKschElbepHmhuFEtwkjBTEVzjvdt+v7lI6pNajF7nyIYS5fQHWVx8EKCM2ckzpr31hLIcyIvHFUVuW5yahm2l4jXTm55q/nFsqVThWYc8WlHoxM6Yqra1WaXJsLYk0d0wZ71cwH0UPCjhnLosJkSh5+xIhKzlFjQKNMM5JZAvfTGssPiN0q7WMZBNC7/7ZsfPJ6A/H6MrKD3HaKPDI2jal11h9RunDBU5bG5O6/knq/wmp66tphQtECiPrjmKZI/YNfFUXvqnV1bhPlRcly6x/zX3Da8vr2GeSuJgjfymbTaTR+LzA/OfK2L4M0Eoq2dViP/XJNKeB28gwajjQFOYvknlTF1Ph+9KCwtzHg+RWv03caOIcBshL/EMO1/gvtkBjVaeZd2dAWp1Be2pVO79GVz1D/e8MeofqOTpt3pGrCre8c969a/PufReenfub676T+al4ctwZdI7iedzm/ei6m/gbx7x32eY9o63iHm7cgN/UzudjYGMWrIGml9Muu5yeq6fXr+PTy7zP5Oa644xqHQefjv8WDmN07aS5p/GnQ4e4w9/Z/MPWqlop/xEr5MHpt8IaI6s2BP/25NIdeui6Z2D3xEBXzUjZUIz18GJ0pbD1+ag1POmzYescfv38vG7Fwa5cwDU8TnJ/+TljxMqemNBlR/Elz5+dIHlb7rApGRfJtpWlNuvOa0hqfmFJBLWksLQvO9LlC13526B7lvXkvTdeVxr1eq3x2ZXffF8JJqRKhB8EaW5bvrP8/AemUCQ+sRsAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=54cd8039c30d5790d70532f1b401313e"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Send Email">c1806bf4a70323008299b39f087901cb</action_type>
+        <action_type_parent display_value="Send Email">98c181d20b100300d97d8bf637673ab5</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>c1806bf4a70323008299b39f087901cb</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <generation_source/>
+        <order>5</order>
+        <parent_ui_id>2da92691-0f96-4885-acff-6b48c7d7513f</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:01:52</sys_created_on>
+        <sys_id>7a2f4cb9c30d5790d70532f1b4013126</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:47:25</sys_updated_on>
+        <ui_id>8f83ccda-24ba-49f2-b83b-af0ac0c15c2d</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+2Ya2/bNhSG/wqhz54r3+N862wEK5C2QJx1GJpCoEjK5kqJGknF8YL89x1K1M3OHLvxsATLN4vX9xy+j47or/cep965N6Rn/jiMhnjiD/oD3z/rT6fhYBr5Z5Op3yPU63gJjhmMVIxIZZ9vschsw/39TDFsGEVSoV9Tan8GvS7JlGKJeXiAoZTrVODNFzcDWsiKCwr93vnXbx0vxQoWN0x55/dbXYeqEzhkAoZeY7VkBl2VKrdVm01qn6kkWQzyAl42XroF5q4HfZhDD0yyqvyOx+4MSygDOREWmnW8GCcQq1SbqgXSQD8nom5Y8cTAku+1loRDXjQyK4ZYjLlAa25WCKNCWNez691p/heIG/TtUhGDHBCrlSeEU1DkNZoDl1Lo/lB3R3Ns8MKojJhMVZmWnDBdZJOyCGfCzJptxYDPqeEyKaYYHIpythRZnHwqkuhVCzROMtMghqU2NzZY2BwCjxYrub4qxV7wJM+iy4qQBIvqKVowrMjqgjNhjzrJ4hDGdjxsjOJhZqxMMIWAUfU+QS7V7gUjmWD5UcY4TXmyDFIlb3m+IciPu0sBD91IyDXM13yZdDGxsXbh9HD3AtrnefMXrLgN/CMsA5MfOp7e6JnAWtfhQ/6DPzOrvkhGW46dHeSGs5OJ4ql5D1vdMhfsQ8fR1pvu8zMd1r5trFkTdxf0YFy/Pw0YzXS6CvyAyEzBQSi25NoonJ/lDnezfBCw0Rp0HIoHSK9RtDZ6PBSH4U7bZXMu+lR0OAh7R0JYWNExeA3gmeLdUCCHjJNXcXfmt7n7B95eBmcVPQeD1gbq34EGTKKDwvkutnzzH4DpKYT88TgMx+FoMqh9OCURnYTRGE/IoPbdGl68Ksbqe5C/eBsc9XYRca+U45g4QEvJBLysRUYZ+q0UtU+ngySUEt5+yTYhoPTdRZ7dipD+s8pUYU1kJILDFBsoTpUk21iXLrPCBnGNNJxWF11LxF1UjRkdtJEZijNtYJiBnhZ8rXo3fLncOTu41vmjXnkVYJ4ewNH+QoBrY+NVYOTBH4xdbTKafziiXTyPmXocwweEU9U1uRubQxXKKpzZFqmLstFROthPaVG2diBtlCn/5QLzWniwwgWPeW6IguTTI0L3eor5LRsR0kDkBHemAzYvDT2b7So5xtDDHys7b45+dY7u7b2Is3HLR+GpLX3A7qWlf97ydHi0qUdvpv6fmHq031akZSSdhX8wYhrG/h1u1a07tf00vmJ2FKO7rn9q+JGfLU9rL5FYVMofi+YYNMZvHzD/ORmnxwDvtVLUb79PJd00GLjJfH9AUmQ1/2R4sokJU1KaEBLzPe+kN95NMQxyp+BWmOJNfqWMWPG3aAJXw+LeGcG3ffOPrG6x+ru0mL6LlNv9VKsfR+ABaauKUpG0nSw69lYmFlvk/XL98bLmbvLMkjQejQbjN/KeXZPSNe1TJdPUxXbiuvTtb3HlacaVGQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=7a2f4cb9c30d5790d70532f1b4013126"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <generation_source/>
+        <order>8</order>
+        <parent_ui_id>55ddbf42-f10f-4205-b60f-f3e748d9226b</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 12:37:39</sys_created_on>
+        <sys_id>8deb3ba5c3895790d70532f1b4013128</sys_id>
+        <sys_mod_count>6</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:47:25</sys_updated_on>
+        <ui_id>d42aa8f8-9e2e-4565-9349-836b03e280c8</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXW/aMBT9K5GfEUqAssJbBUKa1LUT3frSVZFj34Al52P+oDDEf9914kAGVUulvqDxhO+Xzzm5J3naEsHJmAyAh9EoGrJ+1O/3wrB3PYiSYT+JerxPASLSITnNACsVsEJxPK+otC6w3U4UUAM8KFTws+Tubxx1mVUKcrPbYSkXupR08+g7MMKWQnLMk/HTc4eUVOFwA4qMt0epc9FJmoDE0nkD7xiu2ZTuzAtmM8QViyZ46zunPhN8nWIGmxycKOwQWBvIOSCQlEoNHZLRHFkWakPGRlkMIH9+n8vNvmIpclMTzehaiz948yB0dSkgM+ZF2B9jL1AdTqfU0AeczIxVe70KwUDXmnBIqZVm0o7VBfelEUVetxiayKa7kDbL72pFyH5A63lYjSCgdDwd8ppW+rAsXuYNyJnIK0k8RVkwKvcnaowSiTUOzpaAhErjjJalyBdxqYqVqJoRStZdSDx0U1m84J1aLPIuZQ53F1Wl3RnGp1X4kSrhSHzDMdi86xC90RNJtT5QQQ3j39YhqYl5CnGlQiVBXG2Ca2ZKlOYGr1qBB77r+P1Prt7aMDY6LFRr5sED6zj6Mgp7vVEM3OpyGYcxK6xCURUshDaKVs/lxAmTqiiY/1v0MXOcAb0xx49qJV6n4v1xErtt9wZ3dcK74+rT3HF9Se7wNC7eHu+ZIuy9+dptbVLlA90yhDbUWP3LhmGff8c7kWZwUzqiiOXEBu9Uf8wPZ6Bu/DATILl+hUZjBsgQpoG4pnVkCJ8MHn1y/8n4NFdEw7D6XZA3/psvx/NfIgAApjsJAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=8deb3ba5c3895790d70532f1b4013128"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Look Up Record">9d09f99587003300663ca1bb36cb0ba3</action_type>
+        <action_type_parent display_value="Look Up Record">b93f42810b30030085c083eb37673a63</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>9d09f99587003300663ca1bb36cb0ba3</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <generation_source/>
+        <order>2</order>
+        <parent_ui_id>2f663c45-cc44-46f1-bdf5-dca6a3f9e79b</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 12:14:27</sys_created_on>
+        <sys_id>91963be9c3495790d70532f1b40131b8</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:47:24</sys_updated_on>
+        <ui_id>322a345e-e0dd-485a-84b6-45c3fcfb0384</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VY227jNhD9FUHPjiv5JjtvRQIDC2w3xSa7L9stQYlUTJQmtSSVm+F/71CkZMNWEgtVgAR9M4dD8szMOUPKPzYhI+F5SBbRIl8spvMkisbjKJrNxhmO03Q8y9IoxZNwEAq8puBpcMopDO8wL+34AcXJIhqNFoiSUhcrFCFtSkKFQTm1joTpguPH797/2k0Gy2oyWzFOFBXh+Y+fg7DACg4xVIXnm4OpU1FynFIOrjce5gFq81g0Q1TNOdvn/WXBFzchFbFQokFIHwwVhAKGHHNNB+EaC4KNVI+NRVFMrgTfGVZMGNgxtM4Pmj3BufPI+uUUosqom2uGyOfJmfNLbPC1UWVmSuVds5VkGdUuH4TmuOTmYt/mHK4Kw6RwS1zYbrXk5Vp8cekImw3qsoCl1ACCFjZQi9yHkV+v5P3XGuWSiSonfpLLDPNmhI1RLC2NxbMJKadry4I1LgomblGh5B2rFgOW9fCWw2CYc3kPh2p2K4Y4s8CHkFc8XIL9sjJ/x4rZKP6AbWAxAGIcGIJcCbUsVZXKO5TxUlcTCgvt9gq3g1A/6guOtd5FDilHv0qL2+XBR4xc0uySTLHC/A5b3FEf3HZQC2X6IgUXO8plUhBmUeg9tXhp/FXCarLZXABrDCWBVMG3gtifKB5mpYJcm6H33W7/1gabUrtFf2LAcaSq3vbtKMjXs1EL8mI/HW0p8tI8sn1u28BLM+5NmpMo+kjihMPfnza7q82loF1ytbGi3q72MGrT57ZRaExe5CTZ0U9LZZBL/Z5Ej8XVWRYnQKhlcWWJHKSPz6HyqsgZ5aTtwlraiYMLa/T/vLDepSYAEEGuekxwJqrXBwDtWSwN+6cvUi+ND3hW0WvverI2rLNjDeDAyOCpsxJOgFMr4RrODm4cnhaI9fVQUebwaqiNXgDj3gQwHvUjgE0TZpPIlpzXD05bzdr/yfrjQ3+g4N6CeNsmsE5nxl3PHG2PBTzupOB9srmZy2c41/PL9BlFDt6yBaxgqT8POf2ie0ZuqdmdXnsRae4x/6dt3jMO1YWqwnuDV2784odWuvfKZTlaQ+VYAY9xRTMgh0ZYUZTLUhDkn+E7ItlK5kxp452PG81XCvoRgQRhBmZFg8o7aLw7XsSvx1Gn8lMe1IH403QAgQRVIEETSLewuzStSY9v2b6b1hIzXlUDvrCKvXJSpaR6pnG9UsgXGHFiVzsRVNwrqP/e9tok0Nr+XsH6IT7X+29NGcXpZIRnyTiOoyiOSBLNkySez9J8hpNJvtMoQlpk0E3tP1FAFdge1dSo6xwd9x/XUrs2mhNQ1RS8lMJ+cY8SE1hYUN+ghvU6cN9QUik5xeKgo9zAPfHb0uP3fJ2+u67yIf68KtnNYaadqTXXb/VuKNk3wX6V9JOl2JxGo3lMsrN5Eidnk5zMzhYET8/wIp0mY0KzSd7nU+Dnv0chBvAbFgAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=91963be9c3495790d70532f1b40131b8"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <generation_source/>
+        <order>11</order>
+        <parent_ui_id>8d061f2f-9ff4-49f7-8724-08d45f7c0b8d</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 13:12:14</sys_created_on>
+        <sys_id>abc30cb5c3c95790d70532f1b401317e</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:47:25</sys_updated_on>
+        <ui_id>1cfa2d7e-d719-4b04-9be0-4d010bb32e5a</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXW/aMBT9K8jPKEoIZYW3CoQ0qWsluvWlqyJj34Al52P+oDDEf9914kAKXUelvqDxhO+Xzzm5J3naEsHJiPSBh9EwGrA4iuNeGPau+9F8EM+jHo8pQES6JKcZYKUCViiO5xWV1gW227ECaoB3CtX5UXL3N4kCZpWC3Ox2WMqFLiXdPPoOjLClkBzzZPT03CUlVTjcgCKj7VHqXHSSzkFi6ayBdwzXbEp35gWzGeJKRBO89Z0Tn+l8nWAGmxycKOwSWBvIOSCQlEoNXZLRHFkWakNGRlkMIH9+n8vNvmIpclMTzehai994cz90dSkgM+ZF2B8TL1AdTifU0AeczIxVe70KwUDXmnBIqZVm3I7VBfelEUVetxg6l013IW2W39WKkP2A1vOwGkFA6Xg65DWt9GFZvMwakFORV5J4irJgVO5P1Bgl5tY4OFsCEiqNM1qWIl8kpSpWompGKFmwkHgIUlm84J1aLPKAMoc7QFVpMMX4pAo/UiUciW84Bpt3XaI3eiyp1gcqqGHyyzokNTFPIalUqCRIqk1wzUyJ0tzgVSvwwHddv//zq/c2jA0PC9WaefDAOom+DMNeb5gAt7pcJmHCCqtQVAULoY2i1XM5ccK4KurMXhd9zBxnQG/M8b1aibepeH+cxG7bvZ27OuHdcfVp7ri+JHd4Ghdvj3+ZIuy9+9ptbVLlA90yhDbUWP3ThmHMb0pHEPjp+v+l6mP7fwbKZv+nAiTXb8Bulh8yhGcgqWkcGcAnO48+uf9EfJoLokFY/S7IC//Nl+L5D912UmgrCQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=abc30cb5c3c95790d70532f1b401317e"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=2fc2f7e1c3495790d70532f1b40131d9"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=2fc2f7e1c3495790d70532f1b40131d9^sys_idNOT IN011f0471c30d5790d70532f1b40131ff,1183cc75c3c95790d70532f1b40131d3,4216bf29c3495790d70532f1b40131d7,5df38c71c3c95790d70532f1b40131a1,a90f04b1c30d5790d70532f1b401318c,c21b3b25c3895790d70532f1b401317f,eeabff65c3895790d70532f1b40131aa,fbaf0cf9c30d5790d70532f1b4013140"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">efef443dc30d5790d70532f1b401319f</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="End">d176605ea76103004f27b0d2187901c7</logic_definition>
+        <order>17</order>
+        <outputs_assigned/>
+        <parent_ui_id>c9b7ec92-8721-455a-bc67-16d66ab9bd22</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:01:28</sys_created_on>
+        <sys_id>011f0471c30d5790d70532f1b40131ff</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:12</sys_updated_on>
+        <ui_id>5c61a7e0-2d30-47b9-9b0a-0b6e3202fe76</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/6tWyi8tKSgtKQ7JdywuzkzPU7KKjtVRyswDiUHYZYlFmYlJOalQbkpqcmZxZn5eCEjME0ldSmVeYm5mMrJQeX5RdlpOfjlCrBYAD1ouqHEAAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">afef443dc30d5790d70532f1b4013195</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>10</order>
+        <outputs_assigned/>
+        <parent_ui_id>55ddbf42-f10f-4205-b60f-f3e748d9226b</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 13:10:59</sys_created_on>
+        <sys_id>1183cc75c3c95790d70532f1b40131d3</sys_id>
+        <sys_mod_count>11</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:11</sys_updated_on>
+        <ui_id>8d061f2f-9ff4-49f7-8724-08d45f7c0b8d</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VTYvbMBD9K0Fnx8h2HLy5hZaFQtuF7rKXdjFjSU5EZcuV5GTTkP/ekT+yYZuwoeyxN+vNaOa90Ru8J7p1Tevsg15aK1c1WXx/CoisPYbfeyI5WZCSQhndsIgl8TyJKY2zWVTMkyKKeQICEhKQGiqBmUzXXDqp67wDArIB1fqALCfWgWvtRNrJsmmM3giOcS5to2D3+EYaW0vFjRj4NWCwuhOGLPavQm7XiFxBIRRWu3dG1iu8fq2K8eKHUcbkc4dc1uf7IW7HTtpwTyuiARHPTtQc6S9KUFYEpIKag9Nmd0SMAH5XqxdgLWuH5YhPfrbyN9aO09QnlgI1MtEHj8d8mF8Ps7WWTNw1nmCPOCjUcIdp1Vb1116Hn7wooVVunDwircV6ovGkPYuBUnm/1ttvY8NbWXcCh6DSDNTxBA7HULROWP8wQokKC+UVNA0OJ/ePKbvLyKUKVwoPYan0Fpt674XAPPEQZwThLeIfO/gRjPQqvmAZvNzTLMBKlnc+xXLOoIRDN5b8V+sJ9QIHKXk/DUywzMjGLbHPRgysD8Fg8htIyzSi6Xl7zOZnTHDi7/1+djNnRZpF04xBNp3FNJ5mkJXTNC3mNOO0LEQUQmdpULl3uTgcfrSUJhwu7sN7lX2P/bliQH/tz/mhXVia+I2l8c985c5QSv8vzenSSJv35h+0dc3/eWeevPH7Drb3DRdMWiTy4LFP4//DB3ZoAMlOoa02P72EF+zwB1D9Sy6JBgAA</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">97ef443dc30d5790d70532f1b4013177</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>1</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 12:12:19</sys_created_on>
+        <sys_id>4216bf29c3495790d70532f1b40131d7</sys_id>
+        <sys_mod_count>9</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:11</sys_updated_on>
+        <ui_id>2f663c45-cc44-46f1-bdf5-dca6a3f9e79b</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VTW/bMAz9K4HOhuGPJlhzKzoUGLCtwNr1shUGLdGJMFnyJDlpFuS/j/JHGnQJFmw99mY9UuTj0yO8Zab1TevdvblyTi40m397jJjUAaPvLZOCzVmVQJVe8pTn2SzPkiR7d5GWs7xMM5EDQs4ipqFGyuRGC+ml0UUHRGwFqg0BBR4nFeL3NklyTCgipGsUbB5OJvClVMLiwKkBSxU9Wjbfvgj5TYOFghIV1bnzVuoFXT+X+XjxeqQ++dghp2cK/Qh3YydjRaCVJhHDJ49aILWuQDmMWA1agDd2s0csgrjV6hlYSu2pHAvJT07+otrZdBoSK6QZOfbB/bEYlOthvjSS420TCPaIh1INd7hRba0/93MEzbGCVvlRc0JaR/WwCaQDi4FSdbc06y9jwxupuwGHoDIc1P4EnmQoW48uPAwqrKlQUUPTkDhFY81KdpeJSx0vFB3iSpk1NQ1+i4EH4jFpBPEN4e87+AGsDFN8ojJ0uadZgpO86LxJ5bylEXadLMXPNhDqBxxGKXo1KMFxKxt/RX1WOLDeRYOxL2FaTdNketweF7MjJjjw9HZ7TY/pUUyMnXxtRPgs0pi3lmTzcXB0YXEhySjQ+Yfsvdud3ID/Lfca+3KGIH/sy3GRTixJ9pclCc965o4kSfK2JIdLIl3Rm32YrWv+zzvyGIzed3C9bwRy6YjIfcA+jP+IENiQASQ/hNbG/ggjPGO73/+VI3xtBgAA</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">a3ef443dc30d5790d70532f1b401319c</block>
+        <comment/>
+        <connected_to>8d061f2f-9ff4-49f7-8724-08d45f7c0b8d</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>14</order>
+        <outputs_assigned/>
+        <parent_ui_id>55ddbf42-f10f-4205-b60f-f3e748d9226b</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 13:12:53</sys_created_on>
+        <sys_id>5df38c71c3c95790d70532f1b40131a1</sys_id>
+        <sys_mod_count>16</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:11</sys_updated_on>
+        <ui_id>c9b7ec92-8721-455a-bc67-16d66ab9bd22</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1V22rbQBD9FbPPsljJFxS/hZZAoG0gDnlpgxitRvG2K626u7LjGv97Z3VxTLCJKaVPffOeuZ0zOoN3TDeubpx90NfWyueKLb4+BUxWHqPfOyZztmAFhyK6EpGYxPNJzHmcTKNsPsmiOJ8AQswCVkGJlCl0lUsndZW2QMDWoBofuC1GSweusSNpR/f4HYXDnOK5tLWC7eM7aWIlVW6w51eDoe4ODVvs3oTctsZUQYaKui2dkdUzlV+qYij8MMgYfWqR8/r8PMLtMEmb3NOKeMDwxWGVE/1FAcpiwEqocnDabA+IQcjvKvUKrGTlqB3zyS9W/qLe8WzmEwskjQK74OGZ9vvrYLHSUuBd7Ql2iINM9TVCq6asvnQ6/OaxgEa5YfOENJb6Ye1JexY9pWK50pv7YeCNrFqBfVBpAerwAkdryBqH1n8YVFhSo7SEuqblpLXRa9kWE5cyfFb0CAulNzTUey8E4YmHtCMIbwj/2MKPYKRX8ZnaUHFHMwMrRdr6lNo5QxL27VrSn40n1AnspaTdNijBCiNrd01z1tiz3geXmTw6YYIjf+9206u5yGZJNE4EJONpzONxAkkxns2yOU9yXmQYhaSBtgAqteRy3O+/NZxPyL3n7uFvtf0H9xOdup/TSztzNPE7R+M/84U3wzn/fzTHRyNt2pm/19YO/+ObefLG7ybYzjc5CmmJyIPHbof/Dx/YkgGkOIY22vzwEl6x/W9U8iddiQYAAA==</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">ebef443dc30d5790d70532f1b4013199</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="End">d176605ea76103004f27b0d2187901c7</logic_definition>
+        <order>13</order>
+        <outputs_assigned/>
+        <parent_ui_id>8d061f2f-9ff4-49f7-8724-08d45f7c0b8d</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:01:15</sys_created_on>
+        <sys_id>a90f04b1c30d5790d70532f1b401318c</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:11</sys_updated_on>
+        <ui_id>f7e0dabf-bc1e-4dd9-8c59-985baefbb1e4</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/6tWyi8tKSgtKQ7JdywuzkzPU7KKjtVRyswDiUHYZYlFmYlJOalQbkpqcmZxZn5eCEjME0ldSmVeYm5mMrJQeX5RdlpOfjlCrBYAD1ouqHEAAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">dbef443dc30d5790d70532f1b401317b</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>3</order>
+        <outputs_assigned/>
+        <parent_ui_id>2f663c45-cc44-46f1-bdf5-dca6a3f9e79b</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 12:34:09</sys_created_on>
+        <sys_id>c21b3b25c3895790d70532f1b401317f</sys_id>
+        <sys_mod_count>8</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:11</sys_updated_on>
+        <ui_id>2da92691-0f96-4885-acff-6b48c7d7513f</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXWvbMBT9K0HPjvFnSPtWNgKFrYW29GUr5lqSEzFZ8iQ5aRby33fljzS06RbKHvcWnft1zvW5ZEd065rW2Qd9Za1YKnL57SkgQnkMf++IYOSSVBFU8QWNaZrM0iSKknkWl7O0jBOWAoeUBERBzTGTasWEE1oVHRCQNcjWB66ryR2n2rDJjXaThW4VwygTtpGwffxjEl0JyQwfuDVgsLPjhlzuXoXctuGFhJJL7HXvjFBLLD9XwVj4aZQw+dIh72vz8xC34yQk7mnFUUD4s+OKcRxdgbQ8IDUoBk6b7QExHNitki/ASiiH7YhPfrbiF/ZO8twnVhw1Ut4HD89i2F4P05UWlN82nmCPOCjlUEO1bGt10+vwe+cVtNKNe0ektdiPN560ZzFQqu5XenM3DlwI1QkcglJTkIcXOFxD2Tpu/YfhktfYqKihaXA5RWP0WnTFyKUOlxIfYSX1Bod634VAPfEQdwThAvHPHfwIRngVX7ENFvc0S7CCFp1HsZ0zKGHfraX42XpCvcBBStFvAxMsNaJxVzhnzQfW+2Aw+AXkVR5H+Wl7ZLMTJjjy9m6XJgmkWc6nPGJsms1zmM6zcjbNsGNFqzJK51loHbjW7vff2yhKWfzW/h/u8y8u5IwVvLmQ02t55yySv5yF/5BnXkUURf/P4vgshC16ew/auuEfvoonb+1+gu19wzgVFok8eOx6/HfwgS0aQNBjaKPNDy/hBdv/BvC1k/tnBgAA</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">63ef443dc30d5790d70532f1b4013191</block>
+        <comment/>
+        <connected_to>2da92691-0f96-4885-acff-6b48c7d7513f</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>7</order>
+        <outputs_assigned/>
+        <parent_ui_id>2f663c45-cc44-46f1-bdf5-dca6a3f9e79b</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 12:36:39</sys_created_on>
+        <sys_id>eeabff65c3895790d70532f1b40131aa</sys_id>
+        <sys_mod_count>13</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:11</sys_updated_on>
+        <ui_id>55ddbf42-f10f-4205-b60f-f3e748d9226b</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1Vy24aMRT9FeQ1jDwPEGUXtUKK1CZSEmXTRqM7tgeseuyp7YFQxL/3eh4EpaRFWXTVHT73dc6dc8WemMbXjXcP5so5udJk8fVpTKQOGP7eE8nJgpQUyvgDi1mazNKE0mSexcUsLeKEpyAgIWOioRKYyYzm0kuj8xYYkw2oJgSuy9GdYMby0Y3xo6VpNMcol65WsHv8YxJbS8Wt6LnVYLGzF5Ys9q9CfleLXEEhFPa691bqFZZfqmAo/DhIGH1ukbe1hXmIu2ESEg+0Yjom4tkLzQWOLkE5MSYVaA7e2N0RsQL4rVYvwFpqj+1ISH528if2TqbTkFgK1MhEFzw+8357HczWRjJxWweCHeKhUH0NM6qp9E2nI+xdlNAoP+wdkcZhP1EH0oFFT6m8X5vt3TBwKXUrsA8qw0AdX+BxDUXjhQsfRihRYaO8grrG5eS1NRvZFiOXKlopfESlMlscGnwXAQvEI9wRREvEP7XwI1gZVHzBNljc0SzASZa3HsV23qKEQ7uW/EcTCHUCeyl5tw1McMzK2l/hnI3oWR/Glxk8PmOCE2/v92mSQJpNxURQzifZfAqTeVbMJtmUpSUrC5rOs8h58I07HL41lKac/m7/d/f5BxcSn7uQ82t54yySv5xF+JAXXgWl9P9ZnJ6FdHln715bO/zdV/EUrN1NcJ1vuGDSIZGHgF0P/w4hsEMDSHYKbY39HiS8YIdfZt+6cGcGAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">1bef443dc30d5790d70532f1b4013181</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="End">d176605ea76103004f27b0d2187901c7</logic_definition>
+        <order>6</order>
+        <outputs_assigned/>
+        <parent_ui_id>2da92691-0f96-4885-acff-6b48c7d7513f</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:04:07</sys_created_on>
+        <sys_id>fbaf0cf9c30d5790d70532f1b4013140</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:11</sys_updated_on>
+        <ui_id>131b5177-ee8c-44e4-999b-a7bc2412bd70</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/6tWyi8tKSgtKQ7JdywuzkzPU7KKjtVRyswDiUHYZYlFmYlJOalQbkpqcmZxZn5eCEjME0ldSmVeYm5mMrJQeX5RdlpOfjlCrBYAD1ouqHEAAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=2fc2f7e1c3495790d70532f1b40131d9"/>
+    <sys_hub_flow_variable action="delete_multiple" query="model=2fc2f7e1c3495790d70532f1b40131d9"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_variable_2fc2f7e1c3495790d70532f1b40131d9"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>changed_fields</element>
+        <help/>
+        <hint/>
+        <label>Changed Fields</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_2fc2f7e1c3495790d70532f1b40131d9</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 11:59:02</sys_created_on>
+        <sys_id>1303b325c3495790d70532f1b40131b2</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:59:02</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_2fc2f7e1c3495790d70532f1b40131d9</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 11:59:02</sys_created_on>
+        <sys_id>9b03b325c3495790d70532f1b4013180</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:59:02</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_2fc2f7e1c3495790d70532f1b40131d9</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 11:59:02</sys_created_on>
+        <sys_id>db03b325c3495790d70532f1b40131a5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:59:02</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_2fc2f7e1c3495790d70532f1b40131d9"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_2fc2f7e1c3495790d70532f1b40131d9"/>
+    <sys_hub_flow_snapshot action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>true</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,viewActivatedIn=naturalLanguage</attributes>
+        <authored_on_release_version>29000</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description/>
+        <flow_priority>MEDIUM</flow_priority>
+        <internal_name>course_registration_approval_amp_fulfillment</internal_name>
+        <label_cache>[{"name":"Created or Updated_1.current.late_registration_fee","label":"Trigger - Record Created or Updated➛Course Registration Record➛Late Registration Fee","reference":"","reference_display":"Late Registration Fee","type":"currency","base_type":"currency","parent_table_name":"x_1790229_edusph_0_course_registration","column_name":"late_registration_fee","usedInstances":{"2f663c45-cc44-46f1-bdf5-dca6a3f9e79b":["condition"]}},{"name":"Created or Updated_1.current.student","label":"Trigger - Record Created or Updated➛Course Registration Record➛Student","reference":"x_1790229_edusph_0_student","reference_display":"Student","type":"reference","base_type":"reference","parent_table_name":"x_1790229_edusph_0_course_registration","column_name":"student","usedInstances":{"322a345e-e0dd-485a-84b6-45c3fcfb0384":[null],"898d3ecc-bf32-4ee5-b4a5-dcc3368140b0":["ah_to"],"9174783c-f483-47e7-9323-42bbd7831e9c":["ah_to"],"8f83ccda-24ba-49f2-b83b-af0ac0c15c2d":["ah_to"]}},{"name":"322a345e-e0dd-485a-84b6-45c3fcfb0384.status","label":"2 - Look Up Record➛Status","reference_display":"Status","type":"choice","base_type":"choice","choices":[{"label":"Error","value":"1","order":0.0},{"label":"Success","value":"0","order":1.0}],"usedInstances":{"2da92691-0f96-4885-acff-6b48c7d7513f":["condition"],"55ddbf42-f10f-4205-b60f-f3e748d9226b":["condition"]},"attributes":{"uiTypeLabel":"Choice","element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper","uiType":"choice","uiUniqueId":"5e478657-3a84-4a60-a92b-d3e80005ad34"}},{"name":"Created or Updated_1.current","label":"Trigger - Record Created or Updated➛Course Registration Record","reference":"x_1790229_edusph_0_course_registration","reference_display":"Course Registration","type":"reference","base_type":"reference","usedInstances":{"3bbb1599-64cd-4331-9324-e68d05469a11":["record"],"d42aa8f8-9e2e-4565-9349-836b03e280c8":["record"],"496cb581-8ca8-4202-8a8f-55b608d0fbe1":["record"],"1cfa2d7e-d719-4b04-9be0-4d010bb32e5a":["record"],"898d3ecc-bf32-4ee5-b4a5-dcc3368140b0":["record"],"81d20951-4946-41a0-ba6f-32ba0067dfaf":["record"],"9174783c-f483-47e7-9323-42bbd7831e9c":["record"],"8f83ccda-24ba-49f2-b83b-af0ac0c15c2d":["record"]},"attributes":{}},{"name":"Created or Updated_1.current.approver.user","label":"Trigger - Record Created or Updated➛Course Registration Record➛Approver➛User","reference":"sys_user","reference_display":"User","type":"reference","base_type":"reference","parent_table_name":"x_1790229_edusph_0_employee","column_name":"user","usedInstances":{"496cb581-8ca8-4202-8a8f-55b608d0fbe1":["approval_conditions"]}},{"name":"496cb581-8ca8-4202-8a8f-55b608d0fbe1.__action_status__","label":"9 - Ask For Approval➛Action Status","reference_display":"Action Status","type":"object","base_type":"object","usedInstances":{},"attributes":{"co_type_name":"FDACTIONSTATUS","element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper","uiType":"object","action_error_output":"true"}},{"name":"496cb581-8ca8-4202-8a8f-55b608d0fbe1.approval_state","label":"9 - Ask For Approval➛Approval State","reference_display":"Approval State","type":"choice","base_type":"choice","choices":[{"label":"-- None --","value":"","order":0.0},{"label":"Not Yet Requested","value":"not requested","order":1.0},{"label":"Requested","value":"requested","order":2.0},{"label":"Approved","value":"approved","order":3.0},{"label":"Rejected","value":"rejected","order":4.0},{"label":"Cancelled","value":"cancelled","order":5.0},{"label":"No Longer Required","value":"not_required","order":6.0},{"label":"Skipped","value":"skipped","order":7.0}],"usedInstances":{"8d061f2f-9ff4-49f7-8724-08d45f7c0b8d":["condition"],"c9b7ec92-8721-455a-bc67-16d66ab9bd22":["condition"]},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}}]</label_cache>
+        <master>true</master>
+        <name>Course Registration Approval &amp; Fulfillment</name>
+        <natlang/>
+        <outputs/>
+        <parent_flow display_value="Course Registration Approval &amp; Fulfillment">2fc2f7e1c3495790d70532f1b40131d9</parent_flow>
+        <remote_trigger_id/>
+        <run_as>user</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <status>published</status>
+        <sys_class_name>sys_hub_flow_snapshot</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>3fef843dc30d5790d70532f1b401312a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <type>flow</type>
+        <version>2</version>
+    </sys_hub_flow_snapshot>
+    <sys_translated_text action="delete_multiple" query="documentkey=3fef843dc30d5790d70532f1b401312a"/>
+    <sys_variable_value action="delete_multiple" query="document_key=3fef843dc30d5790d70532f1b401312a"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=3fef843dc30d5790d70532f1b401312a"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=3fef843dc30d5790d70532f1b401312a^sys_idNOT IN7fef843dc30d5790d70532f1b401312b"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>3fef843dc30d5790d70532f1b401312a</id>
+        <name>Course Registration Approval &amp; Fulfillment</name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>7fef843dc30d5790d70532f1b401312b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=7fef843dc30d5790d70532f1b401312b"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=3fef843dc30d5790d70532f1b401312a^sys_idNOT IN33ef843dc30d5790d70532f1b401315d,bfef843dc30d5790d70532f1b4013150,fbef843dc30d5790d70532f1b401312d"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name,uiTypeLabel=Table Name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</model>
+        <model_id>3fef843dc30d5790d70532f1b401312a</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_3fef843dc30d5790d70532f1b401312a</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>33ef843dc30d5790d70532f1b401315d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=33ef843dc30d5790d70532f1b401315d"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>child_label=FDChangeDetails,child_name=FDChangeDetails,child_type=object,child_type_label=Object,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=array.object,uiTypeLabel=Array.Object</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>changed_fields</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Changed Fields</label>
+        <mandatory>false</mandatory>
+        <max_length>4000</max_length>
+        <model display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</model>
+        <model_id>3fef843dc30d5790d70532f1b401312a</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_3fef843dc30d5790d70532f1b401312a</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>bfef843dc30d5790d70532f1b4013150</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=bfef843dc30d5790d70532f1b4013150"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id,uiTypeLabel=Document ID</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</model>
+        <model_id>3fef843dc30d5790d70532f1b401312a</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_3fef843dc30d5790d70532f1b401312a</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>fbef843dc30d5790d70532f1b401312d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=fbef843dc30d5790d70532f1b401312d"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=3fef843dc30d5790d70532f1b401312a"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=3fef843dc30d5790d70532f1b401312a"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=3fef843dc30d5790d70532f1b401312a^sys_idNOT IN4cff843dc30d5790d70532f1b4013187"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <generation_source/>
+        <name>Created or Updated</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_id>4cff843dc30d5790d70532f1b4013187</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <trigger_definition display_value="Created or Updated">a45d9180c32222002841b63b12d3aea7</trigger_definition>
+        <trigger_inputs>H4sIAAAAAAAA/9Va227bOBD9FUJPu4C70MW24uxT1km2AdIEsN3uQzcQKJKyhZUpV6KUukX/fYe62LJucWw5dfuQxiRNnpk5c2Yo5fN3xcM285RLZYZtjyk9xeWCBRx7s/WKwbCQwxbHSzm3xJxi4Qdr5VIEEespTuAvZ2y58rCAxQ72Qhj0A8oC5VLrKTH2IjZdh3cUdoLvJ9tkeyrZNHz+amnmSNX1kcVoFK4WlmoRPwpCZgVs7oYiwML1OXyBuiEctf6UfW+cLEKT3UVk4Xo0YFy5/PzUU1Y4gEOFBPS9NCXAQmvHfPSQ2ulKvMTRmDa6UImhwz9V1S/6mj00bE2nBmZYhXVl35XsEzUu3DqHfRWMU0Y3fqt4N2CYPnJvXVjxNXS/wZ4Xqpx1GNhCWOrbzUcr81I6TBa+S9jjKnFOMpKiSyd9L1ryhxS19C9zcOSJ3L8wEkEQKFtJoFxscDjThf88yQ+8dXliUzbp+QR7m09YiMC1I8FCGQDH9SAUVuqREMKXoJ/cjB8n19Y/V7Px+5uJNbmZziZ349nNtfIjscv6EskdU4QZFis158eGFLcu82TYwnVoQfx6SkgCdyWuiHDjnJs/elu+j31O3YwyJc6TfCrc5XxufRvpVbWR9qRwYk79UGARhf9GqmrQaWQvXSEYPZjE4yLwhMSmalKqNZGY2AUSFx1Sg1jU+KZodBuds5FmPvdV9ScxOtOxQwm99CnzrrfbKTA5nwPFXb6KhPTRM+YitIRvYUqtgvfk0kgqQu44y1+xQDpMzn26uh+/v3r4+2b6Z/b/7eTxQ/777PHFzEh9Uk2PlxMjiDhsYW3iWU2PJACbSNyD+AIXIbmn7EuUhu8d6JuTOz05AZY799kJk4gjH3gAPxCJAvC5QLlmOndLPM9CBRt6jIgCp5yPYfHTBzcMXT4vGNGEIfN1CcLmdKAqyg1OoYRHYnnqUjmqIYlLvi1VxsMVJI9toh4a6euqYQ9VU2qHBr86mmqqA+xQQ1Xti4J6VCE2YhclGnWoIq/TkDChrbcHK8vuziCrxbzZi1LxLh9z0yVdMqkadwNN6wiaLqGVJNd4leZuKJoOX+8ytc20jpsPTGMM36C5jfs0F3topeP5zyD3x+ukjcl/88CPOC0rlTwCuRxtV6DfMnf+fjrNdHxov1vx7K44J7XcBiWnNebrk+mkbmjMHPaHKsijIZVxMBrZBOuOYw5NpmklndyCq0V8xvr4AhHjOiY3aWUtieI67r1CJY8AWFHMVwM8XiszktYqZTr3a2ji84JxC6AGlidVryKNc8+lLJ/rNvMrR8fbXO8q++8zo5LHBPaIDgamSUy4XUHuO31mY62vD/DIHBrMKeV+BV4bdFHjrRPeueTVWR7foAsf06nzeqJwSgKHTAhZpI6u7Bwa4GQLnJ5ZKKcyNihRGz9ADz5/d7ddh6YMqmRy+z5Rid8HlAw7elNUti8WlZYDkPwF4ztIZCPb4LOzu7+VGBXv2nqavgTrOh5pRoM2mcM6bdpCbAZ/ph3KnrkUN2ZlXauyby7EtSnV2FscQOcSZYpNR0tX1JVTtM6dop/OKcbRnViel42X1kPA/kK1L2lDOiyAEgKzfKeo69c+ggkEZyLXQdmTU0aRvUZiwcDDHnTgcD6SYI4V9JZ6U0W24fdPxZV2/JUyCMMoa9POr8KVePMWt29GDTKiTVWubzZ24M2lrjR9pvXu1fkT16Vja9F73b7lPWvLXoG+u+zYs6B1anV9VTvO6tq69pLVx1estmcHNSjOvxZJ0LM0DMdXIJ+T0hWHnPB1U8RdGLfIAvN5+iopP/cWosAwWaB0CUqXnLCGeM94HSrl2gYMl0mUPXGHAUgnnordiYCwmAXriifkIIpWVJabNy5neks5y9/iJn9WwubrQtZWQtvJA2R7BIk7UImhaUblNf2g+Jp+Nyua8TbULP3QmrVwk/fbheOz6Al3yRKF3LzcRkssyIKFPQQhTl7uJALqBqFIVv+hdHjlI8WXYFmW15W0xsRrDGxjiWhJnricdnU1oYb5cSlLilWh9XLXYr7Wifl6F+Ybh5nfP7ooZh6pr4qZ97qthAf8yZJSXwqf/gfzo9ZBnicAAA==</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>record_create_or_update</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=3fef843dc30d5790d70532f1b401312a^sys_idNOT IN40ff843dc30d5790d70532f1b4013184,44ff843dc30d5790d70532f1b4013180,48ff843dc30d5790d70532f1b401317e,48ff843dc30d5790d70532f1b4013182,48ff843dc30d5790d70532f1b4013185,c0ff843dc30d5790d70532f1b401317d,c0ff843dc30d5790d70532f1b4013183,c8ff843dc30d5790d70532f1b4013184,ccff843dc30d5790d70532f1b4013180"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Send Email">c1806bf4a70323008299b39f087901cb</action_type>
+        <action_type_parent display_value="Send Email">98c181d20b100300d97d8bf637673ab5</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>c1806bf4a70323008299b39f087901cb</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <generation_source/>
+        <order>12</order>
+        <parent_ui_id>8d061f2f-9ff4-49f7-8724-08d45f7c0b8d</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_id>40ff843dc30d5790d70532f1b4013184</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <ui_id>898d3ecc-bf32-4ee5-b4a5-dcc3368140b0</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1XXXPaOhD9Kx4/U2pwICFvCfkoTKGThJCEpuORJRmrkT9qyyFuJv/9rmyBbcil0NK57dw82V7tSmdX56zkz886I/qhvkcOjLbt7KF9w2yahnHQ7HRss+MYB/sdo4GJXtN95FHwjCgOIvn9iHgiDc/P3YgiQYkWRNp1SOSr1ajjJIqoL15ewJWwOOQoHasIsGCXcQLj+uHnLzU9RBFMLmikHz4vDW2KjiObcnAdoWhKhXY5R7mMWqSh/CYBTjyAZ7G58aOa4ESNaL0TGIEgicqo6fRJUJ9QgOMgHtOa7iEfcg2idGGBMpBPPi8MLvMFTHkUxwFmUJdYEy7VqIcY12ZMuBrScmB1Xc73FLPvAM5syqkcCjXAEivzMSOASC+ZLVVSGO4Vw84JEuhKRAkWSbSodMAwjfNqEuqghItu2ZY7fAoFC/w8RCCbz6MDnnj+MC+ivpigtJNJDGBoKGsjk4XFIXHnyg1ml3OwZ8zPqqiqwgOM+OLLuaIowu4Zo1xutZ94NvjWdCRExOxESJhACg5exTpWBlWuBZ6U02wrPRSGzJ9aYRQ8smxBgO/Vpxw+6g4PZhAfs6lfR1jmWofdQ/UzsJ9k5jGKmEx8ANNA8EtNj9O4y1EcF+lD/a1viUSfF6MKR0ZbGeFkMI5YKI5gqUeqkn2pKbU1Ouv4TPYK3pbmLBT3ZDXAr9nsWJQkcehahoWDJIKNiOiUxSJC2V6u6K6bOYE2Kk7bSXED6IUUJY1eT0XJcMX2sRyrDfMBJcLGliLMqag0OALhibw35JLThIK30N2BUdXdv+jtz9DZQj0bC60qqN8jGiBJbOXMV7lli/+EmH4kIaPdtu223do3Cx52sEP2baeN9rFZ8G4GjTfyUPRgZY23pCNjVSI53G1FsQGYuSigW/OEUO1mjmodUKUSOwig/fnLEgF6vz9TeJVEmr90TuXc1ESgwW7yFE6nBSRpLM4u4SKhsViLYbvq2ijQmMqqFFHT0iDRvCQW4CZgpKK+yoG39+cKTx0xynpSJYsa/CuUuXsFttafBKggNnItEWx8Y6zHIiHZzVFb1ec2odtpeIN0FgdbsJqbkiqcq7BnS0q9mhuVSs31Ks3PrRWRls4p488VzN+iBwmcM49lhMiVvHuJkLWcokaFRhiXJLKDn6YNFp8TuttdRbINofd+7th5Y/Rfx+jG2j9x2q7wyN41pTdYfU7p4yVO21uTuvVG6v8JqVvraYUrRIoT+yvFokTsO/itrvxUy6vxUSgLQLOL7hLtf+i/5cXlx+jnorhaYH8tn23E0X67wvzn2ti9ENBaKjnNakcNSFpSwX1iGCYONYn5nWB+6mEaBYGwoTAP2SC51+9zN5o7xyHyc/+Yw0X+nROhqazT3Ls/It3+qJfazf63yc3QkO/90fBYPifnna/kpsFt/4IPvvb44GEAz/7D3e2lW/jJeHLaH/VPsnm8zsPkdpD7G6d8eN3jQ6Mn4x7vvJDfmReLMbAxG9ZA6XU6YNfphXz6ly18fl32md3d9t2J2Xfx+fR34TAmt67KXcWfj13ijb8X84+762ol/SeskgenHyprTGxzDP692bU39tHt0MDemYFuOom0oQzr8TH+cJza5oRPuqW5vIaLPbGEZXya5/v6c86C9Y0w58h7SZIyad6H+ddqX1UMXGbYbtbaridvIKTFRSWX0YquVDd2hceXevGH0eBj0Yn3f/Ga0m61zPZbL/7le0o4I00SBWGoctvxXeXLP7fWzqmqGwAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=40ff843dc30d5790d70532f1b4013184"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Send Email">c1806bf4a70323008299b39f087901cb</action_type>
+        <action_type_parent display_value="Send Email">98c181d20b100300d97d8bf637673ab5</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>c1806bf4a70323008299b39f087901cb</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <generation_source/>
+        <order>5</order>
+        <parent_ui_id>2da92691-0f96-4885-acff-6b48c7d7513f</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_id>44ff843dc30d5790d70532f1b4013180</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <ui_id>8f83ccda-24ba-49f2-b83b-af0ac0c15c2d</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+2Ya2/bNhSG/wqhz54r3+N862wEK5C2QJx1GJpCoEjK5kqJGknF8YL89x1K1M3OHLvxsATLN4vX9xy+j47or/cep965N6Rn/jiMhnjiD/oD3z/rT6fhYBr5Z5Op3yPU63gJjhmMVIxIZZ9vschsw/39TDFsGEVSoV9Tan8GvS7JlGKJeXiAoZTrVODNFzcDWsiKCwr93vnXbx0vxQoWN0x55/dbXYeqEzhkAoZeY7VkBl2VKrdVm01qn6kkWQzyAl42XroF5q4HfZhDD0yyqvyOx+4MSygDOREWmnW8GCcQq1SbqgXSQD8nom5Y8cTAku+1loRDXjQyK4ZYjLlAa25WCKNCWNez691p/heIG/TtUhGDHBCrlSeEU1DkNZoDl1Lo/lB3R3Ns8MKojJhMVZmWnDBdZJOyCGfCzJptxYDPqeEyKaYYHIpythRZnHwqkuhVCzROMtMghqU2NzZY2BwCjxYrub4qxV7wJM+iy4qQBIvqKVowrMjqgjNhjzrJ4hDGdjxsjOJhZqxMMIWAUfU+QS7V7gUjmWD5UcY4TXmyDFIlb3m+IciPu0sBD91IyDXM13yZdDGxsXbh9HD3AtrnefMXrLgN/CMsA5MfOp7e6JnAWtfhQ/6DPzOrvkhGW46dHeSGs5OJ4ql5D1vdMhfsQ8fR1pvu8zMd1r5trFkTdxf0YFy/Pw0YzXS6CvyAyEzBQSi25NoonJ/lDnezfBCw0Rp0HIoHSK9RtDZ6PBSH4U7bZXMu+lR0OAh7R0JYWNExeA3gmeLdUCCHjJNXcXfmt7n7B95eBmcVPQeD1gbq34EGTKKDwvkutnzzH4DpKYT88TgMx+FoMqh9OCURnYTRGE/IoPbdGl68Ksbqe5C/eBsc9XYRca+U45g4QEvJBLysRUYZ+q0UtU+ngySUEt5+yTYhoPTdRZ7dipD+s8pUYU1kJILDFBsoTpUk21iXLrPCBnGNNJxWF11LxF1UjRkdtJEZijNtYJiBnhZ8rXo3fLncOTu41vmjXnkVYJ4ewNH+QoBrY+NVYOTBH4xdbTKafziiXTyPmXocwweEU9U1uRubQxXKKpzZFqmLstFROthPaVG2diBtlCn/5QLzWniwwgWPeW6IguTTI0L3eor5LRsR0kDkBHemAzYvDT2b7So5xtDDHys7b45+dY7u7b2Is3HLR+GpLX3A7qWlf97ydHi0qUdvpv6fmHq031akZSSdhX8wYhrG/h1u1a07tf00vmJ2FKO7rn9q+JGfLU9rL5FYVMofi+YYNMZvHzD/ORmnxwDvtVLUb79PJd00GLjJfH9AUmQ1/2R4sokJU1KaEBLzPe+kN95NMQxyp+BWmOJNfqWMWPG3aAJXw+LeGcG3ffOPrG6x+ru0mL6LlNv9VKsfR+ABaauKUpG0nSw69lYmFlvk/XL98bLmbvLMkjQejQbjN/KeXZPSNe1TJdPUxXbiuvTtb3HlacaVGQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=44ff843dc30d5790d70532f1b4013180"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <generation_source/>
+        <order>4</order>
+        <parent_ui_id>2da92691-0f96-4885-acff-6b48c7d7513f</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_id>48ff843dc30d5790d70532f1b401317e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <ui_id>3bbb1599-64cd-4331-9324-e68d05469a11</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXW/aMBT9K8jPEUoIZYW3CoQ0qWsluvWlqyJj34AnJ878QWGI/76bxIEMuo5KfUHLU3w/7HNO7omftkRwMiJ94GE0jAYsjuK4F4a96340H8TzqMdjChCRgOQ0A6zUwJTmuF5R6crAdjvWQC3wjtKdbwUvX5Ooy5zWkNvdDku5MIWkm0ffgRG2FJJjnoyengNSUI2bW9BktD1KnYtO0jlILJ018I7h2k1RrrliLkNciWiCt75z4jOdzxPMYFMJJwoDAmsLOQcEklJpICAZzZGl0hsystphAPnz+1xu9hVLkduaaEbXRvzCk/thWZcCMmNehP0y8QLV4XRCLX3AnZl1eq+XEgxMrQmHlDppx+1YXXBfWKHyusXSuWy6lXRZflcrQvYbtL6HMwgCipJnibymlT4s1cusATkVeSWJpygVo3K/otZqMXe2hLMlIKHSOKNFIfJFUmi1ElUzQsm6C4mLbirVC55pxCLvUlbi7qKqtDvF+KQKP1ItShJfcBts3gXEbMxYUmMOVFDD5KcrkdTEPIWkUqGSIKkmoWxmWhT2Bo9agQe+C/z8z6/emjA2PAxUa8+DB9ZJ9GkY9nrDBLgzxTIJE6acRlE1LISxmlbf5cQJ46qoM/uz6H3mOAN6Y46v1Ui8TsX74yR22+7t3NUJ746rD3PH9SW5w9O4eHv8yxRh783fbmuSKh+YliGMpdaZ7y4MYz6DH8DwUjgd/79UvW/+z0DZzP9UgOTmFdjN8EOG8CwkNY0jA/hk59En91fEh7kgGoTVc0Fe+G9uiuff7VjiyisJAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=48ff843dc30d5790d70532f1b401317e"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Ask For Approval">f8f2e9920b10030085c083eb37673abd</action_type>
+        <action_type_parent display_value="Ask For Approval">bae0a1120b10030085c083eb37673a92</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f8f2e9920b10030085c083eb37673abd</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <generation_source/>
+        <order>9</order>
+        <parent_ui_id>55ddbf42-f10f-4205-b60f-f3e748d9226b</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_id>48ff843dc30d5790d70532f1b4013182</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <ui_id>496cb581-8ca8-4202-8a8f-55b608d0fbe1</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1YTXPaOhT9K4zWhMoYjGGXCZOZvnmvnclHNyHjEZIc1BG2K9lpKMN/79WHMYGEkpYs8tJNJrq6Vz73+BzJ4maJBEMjNIjTLh8Ou3gaYBxiHPcpjkM+DQfRICQUozbKyJxDpuI0VwzG90RWJrBcnilOSs5auWpdF8z8mwQdWinFs3K1glQmdCHJ4ouvgAidCclgHo1ubtuoIAoWL7lCo+XW1KHoJJlyCakXNbxtuOWiMGOW02oOuBJRB//1lWM/0/o4hhkoMnBwG/GHkmeMA46USM3baE4yaDJXCzQqVQUBaJ99zuRinTETWen6nJMHLX7Ag8OuyUs5NEY9B+th4vlx4XRMSnIJK9OyUmu6ckG5dpQwnpJKlmebMZfwuShFnrmSkkxlXZ3Lap59coSg9QIbr6PSAIIXpk+D3LWVXs7y7xc1yHORWUZ8izKnRK5HpCyVmFalgbNEXHJL8ZwUhcjukkLl98IWA5R5507CoJPK/Ds8U4u7rEOowd0BVknnHOJjG/5ClDBN/AfLQPGqjfRCn0middMKcJh8qwwS15hvIbEsOApMHVWiKE/hKffcY161vfKndK+2aCMlt1wj/IckGAxxtztMOKt0MUtwQvNKAZWK3wldKmLfxo78z2xS6+Jx0ssccQDq2hFXHvZWF94PdpjYucd2sGWtT27CuyHY7wYfaezgdPSEG2L8htzg23rzdviVE3gvCvvwZ5CGOOgGOOZRHNMhJjSOon4vbDQECKAHIkHoRFv13jfs/elmfwCMWtqnHgd4yeN4FqCXOxgOXsGW1C/roJd594Uyf37XD6L3JPRKXG2x7CI7PL+OI8zjrjPxreIfjY6i7jQa4pidsBRPT3px2D8hlOMTHgV93mcR7QfhK7gIB/t2ZhY/IdJUcMmOa6IDUOyY6NzDeA6et5AdPnVi2PqtE+N4Vooxfkteek+fUHSv2PjGwfEVPn2y11H8ASBqxf/jUGwLfhvc7+g9/Kv3/7/ee/29Utv42F7voTTPmDCI9Ybq3c7L9QX/ymmpT6W8vtl/m+64BbnqAP1qtbrdNc5xFn2Z9w4gZH0/ryTXvyLIO6/5ivNFm+5rvv38pHdg71g39jdmwPdyS6F7tZYOG22xCggCqW/+VjVBDvYEjSYoyzM+Qe0JMlmJEZcNQwaAW0/Y2HLlxpW7r0/MXbgZNrWMLLTN1HTGGSjTRh9FEmsFHz/Gr2MHMFK7b1zx1thRsktSfUWqcTpWxM65d+kT7EofrsTm+dc/2vnX+2u+Y1yIknoTNYcb7H1HdOTtTxSzvew9FgAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=48ff843dc30d5790d70532f1b4013182"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Send Email">c1806bf4a70323008299b39f087901cb</action_type>
+        <action_type_parent display_value="Send Email">98c181d20b100300d97d8bf637673ab5</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>c1806bf4a70323008299b39f087901cb</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <generation_source/>
+        <order>16</order>
+        <parent_ui_id>c9b7ec92-8721-455a-bc67-16d66ab9bd22</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_id>48ff843dc30d5790d70532f1b4013185</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <ui_id>9174783c-f483-47e7-9323-42bbd7831e9c</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1XbVPiOhT+K51+ZrGAoPhtxZeFEXZERGXd6aRJSqPpy6apyDr+93vSFtqCF2Fl5+pcPzClJ+ckzzl5npP0x5POiH6g75J9o2HZu2jPqFVrhrFfbTatWtM29veaRgUTvaR7yKXgKSj2hXp/QDxShqenlqBIUqL5QrsMiPprVso4EoJ68vkZXAkLA46mwzQCLNhhnMC4fvDjZ0kPkIDJJRX6wdPC0LroOLIoB9cBEmMqtf4M5SJqOQ3UO/Fx5AI8k82MZ+kER+mI1j6CEQhSqIySTh8l9QgFODbiIS3pLvIgV19M5xYoA/nu8czgME/ClF/D0McM6hJq0qEadRHj2oRJR0NaAqysq/keQ/YbwNWqaiqbQg2wwso8zAgg0nNmMy0pDLezYfsISXQhRYRlJOaV9hmmYVJNQm0UcdnK2xKH74FkvpeESGTxWbTPI9frJUXU5xPkdjIKAQwNVG1UsrA4JG5fOP6kPwN7wry4imlVuI8Rn7/ZFxQJ7JwwytVWe5FrgW9JR1IKZkVSwQRScPDK1jFjqGot8KScxlvpoiBg3tgMhP/A4gUBvlsec3gp29yfQHzIxl4ZYZVrGXYPlU/AfhSbh0gwlXgXpoHg55IeTsMWR2GYpQ/1N39FCn1SjCIcFW3GhFPBWLBAfoWlHmia7HMpVVuluYrPZDfjbW7OTHGPZgX8qtWmSUkUBo5pmNiPBGyEoGMWSoHivVzSXSt2Am0UnDaT4hrQMykqGr2cSirDJdtZPlbrJQOpCCsbijChYqrBAQhPJr0hkZwmU3hz3e0bRd39i97eh87m6llbaEVB/R3RAElCM2F+mlu8+B+I6TUJGY2GZTWs+l4t42ET22TPshtoD9cy3k2g8QoXiXszbrw5HVWWJZK2lM00sQaWmSagWfOIUO1qBmoVzlQklu9D9/MWFQJId07i6s4VUn3TMZVQU5O+BpvJp3A4zSEpY3Z0SQdJjYVaCLtV1ga+xtKschElbepHmhuFEtwkjBTEVzjvdt+v7lI6pNajF7nyIYS5fQHWVx8EKCM2ckzpr31hLIcyIvHFUVuW5yahm2l4jXTm55q/nFsqVThWYc8WlHoxM6Yqra1WaXJsLYk0d0wZ71cwH0UPCjhnLosJkSh5+xIhKzlFjQKNMM5JZAvfTGssPiN0q7WMZBNC7/7ZsfPJ6A/H6MrKD3HaKPDI2jal11h9RunDBU5bG5O6/knq/wmp66tphQtECiPrjmKZI/YNfFUXvqnV1bhPlRcly6x/zX3Da8vr2GeSuJgjfymbTaTR+LzA/OfK2L4M0Eoq2dViP/XJNKeB28gwajjQFOYvknlTF1Ph+9KCwtzHg+RWv03caOIcBshL/EMO1/gvtkBjVaeZd2dAWp1Be2pVO79GVz1D/e8MeofqOTpt3pGrCre8c969a/PufReenfub676T+al4ctwZdI7iedzm/ei6m/gbx7x32eY9o63iHm7cgN/UzudjYGMWrIGml9Muu5yeq6fXr+PTy7zP5Oa644xqHQefjv8WDmN07aS5p/GnQ4e4w9/Z/MPWqlop/xEr5MHpt8IaI6s2BP/25NIdeui6Z2D3xEBXzUjZUIz18GJ0pbD1+ag1POmzYescfv38vG7Fwa5cwDU8TnJ/+TljxMqemNBlR/Elz5+dIHlb7rApGRfJtpWlNuvOa0hqfmFJBLWksLQvO9LlC13526B7lvXkvTdeVxr1eq3x2ZXffF8JJqRKhB8EaW5bvrP8/AemUCQ+sRsAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=48ff843dc30d5790d70532f1b4013185"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Look Up Record">9d09f99587003300663ca1bb36cb0ba3</action_type>
+        <action_type_parent display_value="Look Up Record">b93f42810b30030085c083eb37673a63</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>9d09f99587003300663ca1bb36cb0ba3</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <generation_source/>
+        <order>2</order>
+        <parent_ui_id>2f663c45-cc44-46f1-bdf5-dca6a3f9e79b</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_id>c0ff843dc30d5790d70532f1b401317d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <ui_id>322a345e-e0dd-485a-84b6-45c3fcfb0384</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VY227jNhD9FUHPjiv5JjtvRQIDC2w3xSa7L9stQYlUTJQmtSSVm+F/71CkZMNWEgtVgAR9M4dD8szMOUPKPzYhI+F5SBbRIl8spvMkisbjKJrNxhmO03Q8y9IoxZNwEAq8puBpcMopDO8wL+34AcXJIhqNFoiSUhcrFCFtSkKFQTm1joTpguPH797/2k0Gy2oyWzFOFBXh+Y+fg7DACg4xVIXnm4OpU1FynFIOrjce5gFq81g0Q1TNOdvn/WXBFzchFbFQokFIHwwVhAKGHHNNB+EaC4KNVI+NRVFMrgTfGVZMGNgxtM4Pmj3BufPI+uUUosqom2uGyOfJmfNLbPC1UWVmSuVds5VkGdUuH4TmuOTmYt/mHK4Kw6RwS1zYbrXk5Vp8cekImw3qsoCl1ACCFjZQi9yHkV+v5P3XGuWSiSonfpLLDPNmhI1RLC2NxbMJKadry4I1LgomblGh5B2rFgOW9fCWw2CYc3kPh2p2K4Y4s8CHkFc8XIL9sjJ/x4rZKP6AbWAxAGIcGIJcCbUsVZXKO5TxUlcTCgvt9gq3g1A/6guOtd5FDilHv0qL2+XBR4xc0uySTLHC/A5b3FEf3HZQC2X6IgUXO8plUhBmUeg9tXhp/FXCarLZXABrDCWBVMG3gtifKB5mpYJcm6H33W7/1gabUrtFf2LAcaSq3vbtKMjXs1EL8mI/HW0p8tI8sn1u28BLM+5NmpMo+kjihMPfnza7q82loF1ytbGi3q72MGrT57ZRaExe5CTZ0U9LZZBL/Z5Ej8XVWRYnQKhlcWWJHKSPz6HyqsgZ5aTtwlraiYMLa/T/vLDepSYAEEGuekxwJqrXBwDtWSwN+6cvUi+ND3hW0WvverI2rLNjDeDAyOCpsxJOgFMr4RrODm4cnhaI9fVQUebwaqiNXgDj3gQwHvUjgE0TZpPIlpzXD05bzdr/yfrjQ3+g4N6CeNsmsE5nxl3PHG2PBTzupOB9srmZy2c41/PL9BlFDt6yBaxgqT8POf2ie0ZuqdmdXnsRae4x/6dt3jMO1YWqwnuDV2784odWuvfKZTlaQ+VYAY9xRTMgh0ZYUZTLUhDkn+E7ItlK5kxp452PG81XCvoRgQRhBmZFg8o7aLw7XsSvx1Gn8lMe1IH403QAgQRVIEETSLewuzStSY9v2b6b1hIzXlUDvrCKvXJSpaR6pnG9UsgXGHFiVzsRVNwrqP/e9tok0Nr+XsH6IT7X+29NGcXpZIRnyTiOoyiOSBLNkySez9J8hpNJvtMoQlpk0E3tP1FAFdge1dSo6xwd9x/XUrs2mhNQ1RS8lMJ+cY8SE1hYUN+ghvU6cN9QUik5xeKgo9zAPfHb0uP3fJ2+u67yIf68KtnNYaadqTXXb/VuKNk3wX6V9JOl2JxGo3lMsrN5Eidnk5zMzhYET8/wIp0mY0KzSd7nU+Dnv0chBvAbFgAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=c0ff843dc30d5790d70532f1b401317d"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <generation_source/>
+        <order>11</order>
+        <parent_ui_id>8d061f2f-9ff4-49f7-8724-08d45f7c0b8d</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_id>c0ff843dc30d5790d70532f1b4013183</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <ui_id>1cfa2d7e-d719-4b04-9be0-4d010bb32e5a</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXW/aMBT9K8jPKEoIZYW3CoQ0qWsluvWlqyJj34Al52P+oDDEf9914kAKXUelvqDxhO+Xzzm5J3naEsHJiPSBh9EwGrA4iuNeGPau+9F8EM+jHo8pQES6JKcZYKUCViiO5xWV1gW227ECaoB3CtX5UXL3N4kCZpWC3Ox2WMqFLiXdPPoOjLClkBzzZPT03CUlVTjcgCKj7VHqXHSSzkFi6ayBdwzXbEp35gWzGeJKRBO89Z0Tn+l8nWAGmxycKOwSWBvIOSCQlEoNXZLRHFkWakNGRlkMIH9+n8vNvmIpclMTzehai994cz90dSkgM+ZF2B8TL1AdTifU0AeczIxVe70KwUDXmnBIqZVm3I7VBfelEUVetxg6l013IW2W39WKkP2A1vOwGkFA6Xg65DWt9GFZvMwakFORV5J4irJgVO5P1Bgl5tY4OFsCEiqNM1qWIl8kpSpWompGKFmwkHgIUlm84J1aLPKAMoc7QFVpMMX4pAo/UiUciW84Bpt3XaI3eiyp1gcqqGHyyzokNTFPIalUqCRIqk1wzUyJ0tzgVSvwwHddv//zq/c2jA0PC9WaefDAOom+DMNeb5gAt7pcJmHCCqtQVAULoY2i1XM5ccK4KurMXhd9zBxnQG/M8b1aibepeH+cxG7bvZ27OuHdcfVp7ri+JHd4Ghdvj3+ZIuy9+9ptbVLlA90yhDbUWP3ThmHMb0pHEPjp+v+l6mP7fwbKZv+nAiTXb8Bulh8yhGcgqWkcGcAnO48+uf9EfJoLokFY/S7IC//Nl+L5D912UmgrCQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=c0ff843dc30d5790d70532f1b4013183"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <generation_source/>
+        <order>15</order>
+        <parent_ui_id>c9b7ec92-8721-455a-bc67-16d66ab9bd22</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_id>c8ff843dc30d5790d70532f1b4013184</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <ui_id>81d20951-4946-41a0-ba6f-32ba0067dfaf</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXW/aMBT9K8jPEUoIZYW3CoQ0qWsluvWlqyJj34AnJ878QWGI/76bxIEMuo5KfUHLU3w/7HNO7omftkRwMiJ94GE0jAYsjuK4F4a96340H8TzqMdjChCRgOQ0A6zUwJTmuF5R6crAdjvWQC3wjtKdbwUvX5Ooy5zWkNvdDku5MIWkm0ffgRG2FJJjnoyengNSUI2bW9BktD1KnYtO0jlILJ018I7h2k1RrrliLkNciWiCt75z4jOdzxPMYFMJJwoDAmsLOQcEklJpICAZzZGl0hsystphAPnz+1xu9hVLkduaaEbXRvzCk/thWZcCMmNehP0y8QLV4XRCLX3AnZl1eq+XEgxMrQmHlDppx+1YXXBfWKHyusXSuWy6lXRZflcrQvYbtL6HMwgCipJnibymlT4s1cusATkVeSWJpygVo3K/otZqMXe2hLMlIKHSOKNFIfJFUmi1ElUzQsm6C4mLbirVC55pxCLvUlbi7qKqtDvF+KQKP1ItShJfcBts3gXEbMxYUmMOVFDD5KcrkdTEPIWkUqGSIKkmoWxmWhT2Bo9agQe+C/z8z6/emjA2PAxUa8+DB9ZJ9GkY9nrDBLgzxTIJE6acRlE1LISxmlbf5cQJ46qoM/uz6H3mOAN6Y46v1Ui8TsX74yR22+7t3NUJ746rD3PH9SW5w9O4eHv8yxRh783fbmuSKh+YliGMpdaZ7y4MYz6DH8DwUjgd/79UvW/+z0DZzP9UgOTmFdjN8EOG8CwkNY0jA/hk59En91fEh7kgGoTVc0Fe+G9uiuff7VjiyisJAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=c8ff843dc30d5790d70532f1b4013184"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <generation_source/>
+        <order>8</order>
+        <parent_ui_id>55ddbf42-f10f-4205-b60f-f3e748d9226b</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_id>ccff843dc30d5790d70532f1b4013180</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <ui_id>d42aa8f8-9e2e-4565-9349-836b03e280c8</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+VVXW/aMBT9K5GfEUqAssJbBUKa1LUT3frSVZFj34Al52P+oDDEf9914kAGVUulvqDxhO+Xzzm5J3naEsHJmAyAh9EoGrJ+1O/3wrB3PYiSYT+JerxPASLSITnNACsVsEJxPK+otC6w3U4UUAM8KFTws+Tubxx1mVUKcrPbYSkXupR08+g7MMKWQnLMk/HTc4eUVOFwA4qMt0epc9FJmoDE0nkD7xiu2ZTuzAtmM8QViyZ46zunPhN8nWIGmxycKOwQWBvIOSCQlEoNHZLRHFkWakPGRlkMIH9+n8vNvmIpclMTzehaiz948yB0dSkgM+ZF2B9jL1AdTqfU0AeczIxVe70KwUDXmnBIqZVm0o7VBfelEUVetxiayKa7kDbL72pFyH5A63lYjSCgdDwd8ppW+rAsXuYNyJnIK0k8RVkwKvcnaowSiTUOzpaAhErjjJalyBdxqYqVqJoRStZdSDx0U1m84J1aLPIuZQ53F1Wl3RnGp1X4kSrhSHzDMdi86xC90RNJtT5QQQ3j39YhqYl5CnGlQiVBXG2Ca2ZKlOYGr1qBB77r+P1Prt7aMDY6LFRr5sED6zj6Mgp7vVEM3OpyGYcxK6xCURUshDaKVs/lxAmTqiiY/1v0MXOcAb0xx49qJV6n4v1xErtt9wZ3dcK74+rT3HF9Se7wNC7eHu+ZIuy9+dptbVLlA90yhDbUWP3LhmGff8c7kWZwUzqiiOXEBu9Uf8wPZ6Bu/DATILl+hUZjBsgQpoG4pnVkCJ8MHn1y/8n4NFdEw7D6XZA3/psvx/NfIgAApjsJAAA=</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=ccff843dc30d5790d70532f1b4013180"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=3fef843dc30d5790d70532f1b401312a"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=3fef843dc30d5790d70532f1b401312a^sys_idNOT IN04ff843dc30d5790d70532f1b4013175,37ef843dc30d5790d70532f1b4013170,3bef843dc30d5790d70532f1b4013172,40ff843dc30d5790d70532f1b401317a,44ff843dc30d5790d70532f1b4013177,8cff843dc30d5790d70532f1b4013173,c4ff843dc30d5790d70532f1b401317b,c8ff843dc30d5790d70532f1b4013178"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">63ef443dc30d5790d70532f1b4013191</block>
+        <comment/>
+        <connected_to>2da92691-0f96-4885-acff-6b48c7d7513f</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>7</order>
+        <outputs_assigned/>
+        <parent_ui_id>2f663c45-cc44-46f1-bdf5-dca6a3f9e79b</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>04ff843dc30d5790d70532f1b4013175</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <ui_id>55ddbf42-f10f-4205-b60f-f3e748d9226b</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1Vy27bMBD8FYNn2dDLhutb4MBAgDQBkiCXNhBWJGUTpUhVJO24gv+9S0l+IHVbt82xN3N2uTsz4sAN0c5WzponfWWMWCoy+/QSEKE8hr8bIhiZkSKEIvpAI5rEkyQOw3iaRvkkyaOYJcAhJgFRUHLspFoxYYVWWQsEZA3S+cJNMXjgVNdscKftYKGdYlhlwlQSts+/bKIrIVnNe24V1DjZ8prMmjelS7lKyLnE1vme7OC2RX6uwm4rjxtbC7Xsz7f9lMc9iLw9qygMCH+1XDGOfAqQhgekBMXA6np7QGoO7F7JI7ASyuI44ptfjfiGC+Px2DcWHCVS3hUPx6w3r4OLa7CAVBy1ru5b6UoLyk1nDuMFOGnnp1jXcF95qd0VC7nc39bSlequc4QcBuy/FSLOIAleeaWeeq+jeFzpzcOe5UKo1pW+KDUFeTiBRe9yZz2fhnDJSxyUlVBV6GhW1Xot2svIpRwtJR5GhdQbXOrf6gioJz5CY2G0QPy6hZ+hFl7FRxyDlzuaORhBs/Zd4zi0iZNdQMzWzCUYcxSJ7mZfnafYSe7FZZ0//gqtRWWvcPOa9zp2wWUxic48sJOENE0Sx5CkYz7kIWPDdDqG4TTNJ8N0TJOCFnmYTNORsWCd2e0+uzBMWPhjiP56zrvmLDqXs/MG/Em44t+Ey3/ZC7MVhuH/cP1zuITJukj02trl75itFx+QbufBayoMUnvy2M3+n8oXtvi4BD2FNrr+4kUdsd13EI0Tu/MGAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">97ef443dc30d5790d70532f1b4013177</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>1</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>37ef843dc30d5790d70532f1b4013170</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <ui_id>2f663c45-cc44-46f1-bdf5-dca6a3f9e79b</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1Vy27bMBD8FYNnQdAjNprcAgcBCqQN0KS5tIGwolY2UYpUScqOK/jfu9TDNlIbdZAeezNnl8uZ0Q7cMt24unH2UV9bKxaKXX17DphQHqPfLRMFu2JlBGV8yWOeJrM0iaLkw0Wcz9I8TooUEFIWMAUVUifXqhBOaJV1QMBWIBtfkOBwUiJ+b6IoxYgqhbC1hM3TyQa+FLIwOHCqwdBEh4Zdta9K53KUkKOk1vlIcnLXIafZu03tceuMUIvhfDdMeRhBbQrPKo4Chi8OVYHEpwRpMWAVqAKcNpsdYhCKeyX3wFIoR+OYb36x4hc9mEynvrFEksixL+6O2WBcD5c34ICoNNw1ZmjlSy042t6cAktopJsfYn3Dfe2l9lcc5HK8rWVTqc+9I2w3YPxOhDSWSGDtlXrqg47yYanXX0aWt0J1rgxFqTnI3QkceZc3zvNpGUqsaFBWQV2To1lt9Ep0l4lLFS4kHcJS6jU96nc0BO6Jh2QshLeE33TwExjhVXyiMXS5p5mDFTzr9pnGkU3ItgGzGzuXYO1eJLmb/Ww8xV7yIC7r/fFXuBG1u6aXVzjo2AZDPC5hWk7jaHp89S5mRxbsIBltO6edcFhMtJl8rQv/M4tD3hgy0oU+F5nBhaAlhG43KSTb7ckcvXfc21J3hvQ/UnfcjrdELflL1Px3PjNpURT9j9q7oyZs1gdk0NY9/g+T9uzj0r+585oLS9QePfZx/L/yhQ0tl+CH0FqbH17UHtv+Bn3z8H35BgAA</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">dbef443dc30d5790d70532f1b401317b</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>3</order>
+        <outputs_assigned/>
+        <parent_ui_id>2f663c45-cc44-46f1-bdf5-dca6a3f9e79b</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>3bef843dc30d5790d70532f1b4013172</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <ui_id>2da92691-0f96-4885-acff-6b48c7d7513f</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1Vy27bMBD8FYNn2dDTcHILHBgIkCZAEuTSBsKKpGyiFKmKpB3X8L93KckPJG7rtD32Zs4ud2dGHHhDtLO1s+ZJXxkj5opcfn4JiFAew98bIhi5JGUIZXRBI5rE4yQOw3iSRsU4KaKYJcAhIQFRUHHspFoxYYVWeQsEZAnS+cJNOXjgVDdscKftYKadYlhlwtQS1s+/bKILIVnDe241NDjZ8oZcbt6UzuUqoeASW6c7soPbFvm5CruuPW5sI9S8P9/2Ux53IPL2rKIwIPzVcsU48ilBGh6QChQDq5v1Hmk4sHslD8BCKIvjiG9+NeI7LoyzzDeWHCVS3hX3x7w3r4PLa7CAVBy1rulb6UILyk1nDuMlOGmnx1jXcF97qd0VC4Xc3dbSVequc4TsB+y+FSLOIAlee6Weeq+jfFzo1cOO5Uyo1pW+KDUFuT+BRe8KZz2fDeGSVzgor6Cu0dG8bvRStJeRSzWaSzyMSqlXuNS/1RFQT3yExsJohvh1Cz9DI7yKTzgGL3c0CzCC5u27xnFoEyfbgJi1mUow5iAS3c2/OU+xk9yLyzt//BXaiNpe4eYl73Vsgz4mF5CVWRRmp59eOj7xwI4SstkkcQxJmvEhDxkbppMMhpO0GA9TnFjSsgiTSToyFqwz2+0XF4YJi96H6I/nfCxnZ4h9l7PTBnwkXPFvwuW/7JnZCsPwf7j+OlzC5F0kem3t8n+YrRcfkG7n3msqDFJ78tjN7p/KF9b4uAQ9hla6+epFHbDtD4VSC4XzBgAA</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">a3ef443dc30d5790d70532f1b401319c</block>
+        <comment/>
+        <connected_to>8d061f2f-9ff4-49f7-8724-08d45f7c0b8d</connected_to>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="Else If">666e5545c3e232002841b63b12d3ae99</logic_definition>
+        <order>14</order>
+        <outputs_assigned/>
+        <parent_ui_id>55ddbf42-f10f-4205-b60f-f3e748d9226b</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>40ff843dc30d5790d70532f1b401317a</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <ui_id>c9b7ec92-8721-455a-bc67-16d66ab9bd22</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1Vy27bMBD8FYNnWaDkBxTfAgcBAqQNEAe5tIGwIimbLUWqImXHNfzvXephG0GCuKiPvZmzy92ZEQfeEVO7snb2yVxbK5eazL69BERqj+HvHZGczEhOIY+uWMRG8XQUUxon4yibjrIo5iMQEJOAaCgEdjKjuXTS6LQBArIGVfvCXT5YOHC1HUg7eBQ/BHOCY51LWyrYPn/SxlZS8Up0/EqocLoTFZnt3pTO5asgEwpb5z3hwX2DfKzEbUuPW1dJvezO992URQ+aintWEQ2IeHVCc2Q/y0FZEZACNAdnqu0BqQTwB62OwEpqh+OIb3618jcujCcT35gLlMhEWzwc086+Fs5vwAFSqZmrq66VrYxkwrbmcJFDrdz8FGsbHkovtb3iIFP9baPqQn9tHSGHAf3XQqS2SEKUXqmn3unIFyuzeexZ3krduNIVlWGgDidw6F1WO89nR4QSBQ5KCyhLdDQtK7OWzWXkUoRLhYcwV2aDS/17DYF54iEaC+Et4jcN/AyV9Cq+4Bi83NLMwEqWNm8bx6FNguwDYrd2rsDao0h0N/1Ve4qt5E5c2vrjr7BKlu4aN69Fp2MfnBeV6J0HdpKS3W58NWXZJImGCYNkOI5pPEwgyYeTSTalCad5JqIQVaEvoFKLWRH7/fea0hFm4KNUXWrsRVMYvZfC9+35m+jFn0TPf/czk0cp/R+9f46etGkbmE5bs/yCyXvx8Wl3Hrxm0iK1J4/d9f9lvrDFxyXZKbQx1U8v6ojt/wCW6yTPFQcAAA==</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">afef443dc30d5790d70532f1b4013195</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>10</order>
+        <outputs_assigned/>
+        <parent_ui_id>55ddbf42-f10f-4205-b60f-f3e748d9226b</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>44ff843dc30d5790d70532f1b4013177</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <ui_id>8d061f2f-9ff4-49f7-8724-08d45f7c0b8d</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXW/aMBT9K8jPIXISggJviKrSpG6V1qovWxXd2A5Yc+IsdqAM8d93nQ9AG1Wp1se94XOvr885uUfsiW5s1VjzqBfGyFVJ5t+ePSJLh+HvPZGczElOIQ9mLGBROI1CSsNkEmTTKAtCHoGAiHikhEJgJ9Mll1bqMm0Bj2xANa4g85GxYBszkma0qKpabwTHOpemUrB7eqONraXitej5VVDjdCtqMt//UbqWr4JMKGxdDoRHdy3yuhK7qxxubC3LVX++66c8DKCuuWMVUI+IFytKjuznOSgjPFJAycHqendEagH8vlQnYC1Li+OIa34x8hc+GMaxa8wFSmSiKx6PaW9fB+c3YAGpNMw2dd/K1loyYTpzuMihUXZ5jnUN95WT2l2xkKnhtlZNUX7pHCHHAcPXQqQxSEJUTqmj3uvIH9Z6+3VgeSvL1pW+qDQDdTyBRe+yxjo+eyKUKHBQWkBVoaOpWwDZXkYuhb9SePBzpbf4qNtXH5gj7qOx4N8iftPCT1BLp+IzjsHLHc0MjGRpu9s4Dm0S5OARszNLBcacRKK76c/GUewk9+LSzh93hdWysgt8eSN6HQevj8oM4jwOaHx59SbTCwt2lpL9fjKbsixOgnHCIBlPQhqOE0jycRxnU5pwmmci8KENBqjUZUUcDt8bSiMOr6bqo8a+L4VXWPFXCi/b857ohW9Ez333K5NHKf0fvX+OnjRpF5heW/v4Bybv2cWne/PoNZMGqT067NPwX+YKO1wuyc6hra5/OFEn7PAbCKSxFBUHAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">1bef443dc30d5790d70532f1b4013181</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="End">d176605ea76103004f27b0d2187901c7</logic_definition>
+        <order>6</order>
+        <outputs_assigned/>
+        <parent_ui_id>2da92691-0f96-4885-acff-6b48c7d7513f</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>8cff843dc30d5790d70532f1b4013173</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <ui_id>131b5177-ee8c-44e4-999b-a7bc2412bd70</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/6tWyi8tKSgtKQ7JdywuzkzPU7KKjtVRyswDiUHYZYlFmYlJOalQbkpqcmZxZn5eCEjME0ldSmVeYm5mMrJQeX5RdlpOfjlCrBYAD1ouqHEAAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">efef443dc30d5790d70532f1b401319f</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="End">d176605ea76103004f27b0d2187901c7</logic_definition>
+        <order>17</order>
+        <outputs_assigned/>
+        <parent_ui_id>c9b7ec92-8721-455a-bc67-16d66ab9bd22</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>c4ff843dc30d5790d70532f1b401317b</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <ui_id>5c61a7e0-2d30-47b9-9b0a-0b6e3202fe76</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/6tWyi8tKSgtKQ7JdywuzkzPU7KKjtVRyswDiUHYZYlFmYlJOalQbkpqcmZxZn5eCEjME0ldSmVeYm5mMrJQeX5RdlpOfjlCrBYAD1ouqHEAAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">ebef443dc30d5790d70532f1b4013199</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Course Registration Approval &amp; Fulfillment">3fef843dc30d5790d70532f1b401312a</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="End">d176605ea76103004f27b0d2187901c7</logic_definition>
+        <order>13</order>
+        <outputs_assigned/>
+        <parent_ui_id>8d061f2f-9ff4-49f7-8724-08d45f7c0b8d</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>c8ff843dc30d5790d70532f1b4013178</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <ui_id>f7e0dabf-bc1e-4dd9-8c59-985baefbb1e4</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/6tWyi8tKSgtKQ7JdywuzkzPU7KKjtVRyswDiUHYZYlFmYlJOalQbkpqcmZxZn5eCEjME0ldSmVeYm5mMrJQeX5RdlpOfjlCrBYAD1ouqHEAAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=3fef843dc30d5790d70532f1b401312a"/>
+    <sys_hub_flow_variable action="delete_multiple" query="model=3fef843dc30d5790d70532f1b401312a"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_variable_3fef843dc30d5790d70532f1b401312a"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>changed_fields</element>
+        <help/>
+        <hint/>
+        <label>Changed Fields</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_3fef843dc30d5790d70532f1b401312a</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>3bef843dc30d5790d70532f1b4013158</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_3fef843dc30d5790d70532f1b401312a</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>b7ef843dc30d5790d70532f1b401314c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_3fef843dc30d5790d70532f1b401312a</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:13</sys_created_on>
+        <sys_id>f3ef843dc30d5790d70532f1b4013164</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:13</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_3fef843dc30d5790d70532f1b401312a"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_3fef843dc30d5790d70532f1b401312a"/>
+    <sys_hub_flow action="UPDATE">
+        <sys_id>2fc2f7e1c3495790d70532f1b40131d9</sys_id>
+        <latest_snapshot>3fef843dc30d5790d70532f1b401312a</latest_snapshot>
+        <compiler_build>glide-australia-02-11-2026__patch7-09-17-2026_10-06-2026_0905.zip</compiler_build>
+        <version_record/>
+    </sys_hub_flow>
+    <sys_flow_trigger_plan action="delete_multiple" query="plan_id=2fc2f7e1c3495790d70532f1b40131d9^sys_idNOT IN88ff843dc30d5790d70532f1b40131c9"/>
+    <sys_flow_trigger_plan action="INSERT_OR_UPDATE">
+        <binding_strategy>com.snc.process_flow.engine.binding.OncePerUniqueChange</binding_strategy>
+        <plan>{"@class":"com.snc.process_flow.engine.serialization.plan_data.ChunkingPlanData","chunk_data":{"table":"sys_flow_trigger_plan","id":"88ff843dc30d5790d70532f1b40131c9","name":"plan","plan_signature":null},"plan_data":"CHUNKING_PLAN"}</plan>
+        <plan_id>2fc2f7e1c3495790d70532f1b40131d9</plan_id>
+        <snapshot>4f03c00ec3c5d790d70532f1b40131d3</snapshot>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 14:05:14</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>88ff843dc30d5790d70532f1b40131c9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_overrides/>
+        <sys_scope/>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 14:05:14</sys_updated_on>
+        <trigger display_value="">44ff843dc30d5790d70532f1b40131c7</trigger>
+    </sys_flow_trigger_plan>
+    <sys_flow_subflow_plan action="delete_multiple" query="plan_id=2fc2f7e1c3495790d70532f1b40131d9"/>
+</record_update>

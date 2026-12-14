@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>false</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_admission_application</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition table="x_1790229_edusph_0_admission_application">statusCHANGESTOverified^EQ<item display_value="Verified" endquery="false" field="status" goto="false" newquery="false" operator="CHANGESTO" or="false" value="verified"/>
+            <item endquery="true" field="" goto="false" newquery="false" operator="=" or="false" value=""/>
+        </filter_condition>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Verify Mand. Doc. Matrix Before Approval</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous) {
+    // Admin exception through system property + remarks
+    var bypass = gs.getProperty('x_1790229_edusph_0.admission.doc_check_bypass', 'false') == 'true';
+    if (bypass && gs.hasRole('x_erp.college_admin') && !current.work_notes.nil()) return;
+
+    var required = ['Class 10 Marksheet', 'Class 12 Marksheet', 'Aadhaar Card',
+                    'Passport Photo', 'Transfer Certificate'];
+    var categoryDocs = { 'OBC': ['OBC Certificate'], 'EWS': ['EWS Certificate'], 'PwD': ['PwD Certificate'] };
+    var cat = current.category.getDisplayValue();
+    if (categoryDocs[cat]) required = required.concat(categoryDocs[cat]);
+
+    var missing = [];
+    required.forEach(function(docType) {
+        var d = new GlideRecord('x_1790229_edusph_0_student_document');
+        d.addQuery('application', current.getUniqueValue());
+        d.addQuery('doc_type', docType);       // if doc_type is a choice, use its stored value
+        d.setLimit(1);
+        d.query();
+        var ok = false;
+        if (d.next()) {
+            var att = new GlideRecord('sys_attachment');
+            att.addQuery('table_name', 'x_1790229_edusph_0_student_document');
+            att.addQuery('table_sys_id', d.getUniqueValue());
+            att.setLimit(1);
+            att.query();
+            ok = att.hasNext();
+        }
+        if (!ok) missing.push(docType);
+    });
+
+    if (missing.length > 0) {
+        gs.addErrorMessage('Cannot verify. Missing documents: ' + missing.join(', '));
+        current.setAbortAction(true);
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-DevanshuK</sys_created_by>
+        <sys_created_on>2026-12-09 06:10:26</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>963ad665c34d1790d70532f1b40131d5</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Verify Mand. Doc. Matrix Before Approval</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_963ad665c34d1790d70532f1b40131d5</sys_update_name>
+        <sys_updated_by>Developer-DevanshuK</sys_updated_by>
+        <sys_updated_on>2026-12-09 06:10:26</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=963ad665c34d1790d70532f1b40131d5"/>
+</record_update>
