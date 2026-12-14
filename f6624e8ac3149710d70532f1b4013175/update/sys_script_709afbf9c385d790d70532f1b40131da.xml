@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_seating_plan</collection>
+        <condition>current.finalized.changesTo(true)</condition>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>SeatingPlan: Sync Timetable on Finalize</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[/**
+ * SeatingPlan: Sync Timetable on Finalize (After Insert / Update)
+ *
+ * When finalized transitions to true:
+ *   1. Calls ExamSeatingEngine.syncFinalizedSeatingToTimetable() to create
+ *      TimetableChange exam-week overrides for affected rooms/sections.
+ *   2. Fires x_1790229_edusph_0.exam.seating_final to notify Exam Head and
+ *      seated students.
+ */
+(function executeRule(current, previous /*null when async*/) {
+    var planId = current.getUniqueValue();
+    new x_1790229_edusph_0.ExamSeatingEngine().syncFinalizedSeatingToTimetable(planId);
+
+    var recipients = {};
+    var notifSvc = new x_1790229_edusph_0.ERPNotificationService();
+    var collegeId = (current.exam && current.exam.college) ? '' + current.exam.college : '';
+
+    var examHeads = notifSvc.getRoleRecipients('x_erp.exam_head', collegeId);
+    for (var i = 0; i < examHeads.length; i++) {
+        if (examHeads[i]) recipients[examHeads[i]] = true;
+    }
+
+    var saGR = new GlideRecord('x_1790229_edusph_0_seat_assignment');
+    saGR.addQuery('plan', planId);
+    saGR.query();
+    while (saGR.next()) {
+        var su = (saGR.student && saGR.student.user) ? '' + saGR.student.user : '';
+        if (su) recipients[su] = true;
+    }
+
+    notifSvc.fireEvent(
+        'x_1790229_edusph_0.exam.seating_final',
+        current,
+        Object.keys(recipients).join(','),
+        current.getDisplayValue('room') || ''
+    );
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-10 07:10:22</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>709afbf9c385d790d70532f1b40131da</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>SeatingPlan: Sync Timetable on Finalize</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_709afbf9c385d790d70532f1b40131da</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:10:22</sys_updated_on>
+        <template/>
+        <when>after</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=709afbf9c385d790d70532f1b40131da"/>
+</record_update>

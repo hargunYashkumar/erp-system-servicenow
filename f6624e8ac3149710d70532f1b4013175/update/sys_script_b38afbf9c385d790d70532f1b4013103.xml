@@ -1,0 +1,100 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_exam_event</collection>
+        <condition>current.status.changesTo('Published')</condition>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>ExamEvent: Publish Notify</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[/**
+ * ExamEvent: Publish Notify (After Insert / Update)
+ *
+ * Fires x_1790229_edusph_0.exam.sched_published when an ExamEvent transitions
+ * to 'Published', notifying active students in the semester, teaching faculty
+ * for the semester's offerings, and the college Exam Head.
+ */
+(function executeRule(current, previous /*null when async*/) {
+    var collegeId = current.getValue('college');
+    var semesterId = current.getValue('semester');
+    var recipients = {};
+
+    // 1. Collect Exam Head user(s) for the college
+    var notifSvc = new x_1790229_edusph_0.ERPNotificationService();
+    var examHeads = notifSvc.getRoleRecipients('x_erp.exam_head', collegeId);
+    for (var i = 0; i < examHeads.length; i++) {
+        if (examHeads[i]) recipients[examHeads[i]] = true;
+    }
+
+    // 2. Collect active Students in this college & semester
+    if (collegeId && semesterId) {
+        var stuGR = new GlideRecord('x_1790229_edusph_0_student');
+        stuGR.addQuery('college', collegeId);
+        stuGR.addQuery('semester', semesterId);
+        stuGR.addQuery('status', 'Active');
+        stuGR.query();
+        while (stuGR.next()) {
+            var su = stuGR.getValue('user');
+            if (su) recipients[su] = true;
+        }
+
+        // 3. Collect teaching Faculty assigned to offerings in this college & semester
+        var offGR = new GlideRecord('x_1790229_edusph_0_course_offering');
+        offGR.addQuery('college', collegeId);
+        offGR.addQuery('semester', semesterId);
+        offGR.addNotNullQuery('faculty');
+        offGR.query();
+        while (offGR.next()) {
+            var facUser = (offGR.faculty && offGR.faculty.user) ? '' + offGR.faculty.user : '';
+            if (facUser) recipients[facUser] = true;
+        }
+    }
+
+    var userList = Object.keys(recipients);
+    notifSvc.fireEvent(
+        'x_1790229_edusph_0.exam.sched_published',
+        current,
+        userList.join(','),
+        current.getDisplayValue('type') || ''
+    );
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-10 07:10:19</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>b38afbf9c385d790d70532f1b4013103</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ExamEvent: Publish Notify</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_b38afbf9c385d790d70532f1b4013103</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:10:19</sys_updated_on>
+        <template/>
+        <when>after</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=b38afbf9c385d790d70532f1b4013103"/>
+</record_update>

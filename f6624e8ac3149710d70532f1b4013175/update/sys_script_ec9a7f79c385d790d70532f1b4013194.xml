@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_seating_plan</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>SeatingPlan: Capacity &amp; Finalize Guard</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[/**
+ * SeatingPlan: Capacity & Finalize Guard (Before Insert / Update)
+ *
+ * Enforces:
+ *   1. Unique (exam, room) per Exam Event.
+ *   2. room.college == exam.college.
+ *   3. Once finalized = true, non-admin users cannot un-finalize or alter exam/room.
+ *   4. Before allowing finalized = true, validates assigned SeatAssignment count
+ *      is >= min_room_block (default 10) and <= effective alternate capacity (<= 30).
+ */
+(function executeRule(current, previous /*null when async*/) {
+    var examId = current.getValue('exam');
+    var roomId = current.getValue('room');
+
+    if (!examId || !roomId) {
+        gs.addErrorMessage('Exam and Room are required for a Seating Plan.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    // 1. Unique (exam, room) check
+    var dupGR = new GlideRecord('x_1790229_edusph_0_seating_plan');
+    dupGR.addQuery('exam', examId);
+    dupGR.addQuery('room', roomId);
+    dupGR.addQuery('sys_id', '!=', current.getUniqueValue());
+    dupGR.setLimit(1);
+    dupGR.query();
+    if (dupGR.hasNext()) {
+        gs.addErrorMessage('A Seating Plan already exists for this Exam Event and Room.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    // 2. Room college must match Exam college
+    var examGR = new GlideRecord('x_1790229_edusph_0_exam_event');
+    var roomGR = new GlideRecord('x_1790229_edusph_0_room');
+    if (examGR.get(examId) && roomGR.get(roomId)) {
+        if (examGR.getValue('college') !== roomGR.getValue('college')) {
+            gs.addErrorMessage('Selected Room does not belong to the Exam Event College.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    var isFinal = ('' + current.getValue('finalized') === 'true' || '' + current.getValue('finalized') === '1');
+    var wasFinal = (!current.isNewRecord() && previous && ('' + previous.getValue('finalized') === 'true' || '' + previous.getValue('finalized') === '1'));
+
+    // 3. Immutability lock once finalized (admin override allowed)
+    if (wasFinal && !gs.hasRole('admin')) {
+        if (!isFinal || current.exam.changes() || current.room.changes()) {
+            gs.addErrorMessage('A finalized Seating Plan cannot be modified or un-finalized.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    // 4. Validate min block and alternate seating capacity when finalizing
+    if (isFinal && !wasFinal) {
+        var ga = new GlideAggregate('x_1790229_edusph_0_seat_assignment');
+        ga.addQuery('plan', current.getUniqueValue());
+        ga.addAggregate('COUNT');
+        ga.query();
+        var assignedCount = ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+
+        var minBlock = parseInt(gs.getProperty('x_1790229_edusph_0.exam.seating.min_room_block', '10'), 10);
+        if (isNaN(minBlock) || minBlock < 1) minBlock = 10;
+
+        var effectiveCap = roomGR.isValidRecord()
+            ? new x_1790229_edusph_0.ExamSeatingEngine().getEffectiveRoomCapacity(roomGR)
+            : 30;
+
+        if (assignedCount < minBlock) {
+            gs.addErrorMessage('Cannot finalize Seating Plan: at least ' + minBlock + ' seat assignments are required (currently ' + assignedCount + ').');
+            current.setAbortAction(true);
+            return;
+        }
+
+        if (assignedCount > effectiveCap) {
+            gs.addErrorMessage('Cannot finalize Seating Plan: ' + assignedCount + ' assigned seats exceed effective exam capacity of ' + effectiveCap + '.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-10 07:10:21</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>ec9a7f79c385d790d70532f1b4013194</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>SeatingPlan: Capacity &amp; Finalize Guard</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_ec9a7f79c385d790d70532f1b4013194</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:10:21</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=ec9a7f79c385d790d70532f1b4013194"/>
+</record_update>

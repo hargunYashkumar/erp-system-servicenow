@@ -1,0 +1,118 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_exam_event</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>ExamEvent: Date, College &amp; Status Guard</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[/**
+ * ExamEvent: Date, College & Status Guard (Before Insert / Update)
+ *
+ * Enforces:
+ *   1. end_date >= start_date (allows single-day exams).
+ *   2. Selected semester's program belongs to the college's university and (when
+ *      CollegeProgram rows exist) is an approved program for that college.
+ *   3. A Completed ExamEvent cannot be reverted or cancelled (unless admin).
+ */
+(function executeRule(current, previous /*null when async*/) {
+    var startStr = current.getValue('start_date');
+    var endStr = current.getValue('end_date');
+
+    // 1. Date window validation (allows single-day exams where start_date == end_date)
+    if (startStr && endStr && endStr < startStr) {
+        gs.addErrorMessage('End Date cannot be earlier than Start Date.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    // 2. Completed status immutability guard
+    if (!current.isNewRecord() && previous && previous.getValue('status') === 'Completed') {
+        var newStatus = current.getValue('status');
+        if (newStatus !== 'Completed' && !gs.hasRole('admin')) {
+            gs.addErrorMessage('A Completed Exam Event cannot be reverted or cancelled.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    // 3. Validate semester belongs to the university/programs adopted by college
+    var collegeId = current.getValue('college');
+    var semesterId = current.getValue('semester');
+    if (collegeId && semesterId) {
+        var colGR = new GlideRecord('x_1790229_edusph_0_college');
+        var semGR = new GlideRecord('x_1790229_edusph_0_semester');
+        if (colGR.get(collegeId) && semGR.get(semesterId)) {
+            var colUni = colGR.getValue('university');
+            var progId = semGR.getValue('program');
+            var semUni = (semGR.program && semGR.program.university) ? '' + semGR.program.university : '';
+
+            if (colUni && semUni && colUni !== semUni) {
+                gs.addErrorMessage('Selected Semester belongs to a different University than the College.');
+                current.setAbortAction(true);
+                return;
+            }
+
+            // If CollegeProgram mappings exist for this college, verify the program is adopted
+            if (progId) {
+                var cpCheck = new GlideRecord('x_1790229_edusph_0_coll_prog');
+                cpCheck.addQuery('college', collegeId);
+                cpCheck.setLimit(1);
+                cpCheck.query();
+                if (cpCheck.hasNext()) {
+                    var cpMatch = new GlideRecord('x_1790229_edusph_0_coll_prog');
+                    cpMatch.addQuery('college', collegeId);
+                    cpMatch.addQuery('program', progId);
+                    cpMatch.setLimit(1);
+                    cpMatch.query();
+                    if (!cpMatch.hasNext()) {
+                        gs.addErrorMessage('Selected Semester program is not adopted by this College in College Program.');
+                        current.setAbortAction(true);
+                        return;
+                    }
+                }
+            }
+        }
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-10 07:10:17</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>638afb79c385d790d70532f1b401316e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ExamEvent: Date, College &amp; Status Guard</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_638afb79c385d790d70532f1b401316e</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:10:17</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=638afb79c385d790d70532f1b401316e"/>
+</record_update>

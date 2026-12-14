@@ -1,0 +1,2068 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_hub_flow">
+    <sys_hub_flow action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <acls/>
+        <active>false</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes/>
+        <authored_on_release_version/>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <compiler_build/>
+        <copied_from/>
+        <copied_from_name/>
+        <description>FLW-EXM-001: 2-tier Hall Ticket approval (Stage 1: Exam Head -&gt; exam_head_approved + approval1/approval1_on; Stage 2: University Dean -&gt; issued + approval2/approval2_on + issued_on + exam.ht_issued event). Trigger on x_1790229_edusph_0_hall_ticket when status changes to eligible and attendance_ok=true and (exam.fee_check_required=false or fee_ok=true).</description>
+        <display_name_after_preview/>
+        <flow_priority/>
+        <generation_source/>
+        <internal_name>flw_exm_001_hall_ticket_2_tier_approval_issuance</internal_name>
+        <label_cache>[{"name":"5059face-ab11-4348-b424-535a57a1b60d.approver_users","label":"1➛Approver Users","reference":"sys_user","reference_display":"Approver Users","type":"glide_list","base_type":"glide_list","parent_table_name":null,"column_name":null,"choices":null,"usedInstances":{},"attributes":{"uiTypeLabel":"List","element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper","uiType":"glide_list","uiUniqueId":"61f176ee-2321-4d9b-b667-d3b3301ef58b"}},{"name":"Created or Updated_1.current.exam.college.sys_id","label":"Trigger - Record Created or Updated➛Hall Ticket Record➛Exam➛College➛Sys ID","reference":"","reference_display":"Sys ID","type":"GUID","base_type":"GUID","parent_table_name":"x_1790229_edusph_0_college","column_name":"sys_id","choices":[{"label":null,"value":null,"order":0.0}],"usedInstances":{"d85ee7ca-b72e-4f6e-8f47-8a899f3b6aaf":["college_id"],"5059face-ab11-4348-b424-535a57a1b60d":["college_id"]},"attributes":null},{"name":"3363380e-e59f-4032-bb36-f6248cb5a38a.Record.approver","label":"4➛Approval Record➛Approver","reference":"sys_user","reference_display":"Approver","type":"reference","base_type":"reference","parent_table_name":"sysapproval_approver","column_name":"approver","choices":[{"label":null,"value":null,"order":0.0}],"usedInstances":{"f57b698d-f3ed-44e9-8f4b-79ba3cc9e1d3":["user_id"]},"attributes":null},{"name":"Created or Updated_1.current.sys_id","label":"Trigger - Record Created or Updated➛Hall Ticket Record➛Sys ID","reference":"","reference_display":"Sys ID","type":"GUID","base_type":"GUID","parent_table_name":"x_1790229_edusph_0_hall_ticket","column_name":"sys_id","choices":[{"label":null,"value":null,"order":0.0}],"usedInstances":{"1884e012-cbef-473e-a599-8997bb139d28":[null]},"attributes":null},{"name":"f57b698d-f3ed-44e9-8f4b-79ba3cc9e1d3.employee_id","label":"9➛Employee_Id","reference":"x_1790229_edusph_0_employee","reference_display":"Employee_Id","type":"reference","base_type":"reference","parent_table_name":null,"column_name":null,"choices":null,"usedInstances":{},"attributes":{"uiTypeLabel":"Reference","element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper","pwd2droppable":"true","uiType":"reference","uiUniqueId":"60805d35-4328-40dd-b07a-0ad926c2f595"}},{"name":"d85ee7ca-b72e-4f6e-8f47-8a899f3b6aaf.approver_users_csv","label":"11➛Approver Users CSV","reference":null,"reference_display":"Approver Users CSV","type":"string","base_type":"string","parent_table_name":null,"column_name":null,"choices":null,"usedInstances":{},"attributes":{"uiTypeLabel":"String","element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper","pwd2droppable":"true","uiType":"string","uiUniqueId":"3dac911e-7b62-4702-9618-7cb606c9585f"}},{"name":"Created or Updated_1.current.student.user.sys_id","label":"Trigger - Record Created or Updated➛Hall Ticket Record➛Student➛User➛Sys ID","reference":"","reference_display":"Sys ID","type":"GUID","base_type":"GUID","parent_table_name":"sys_user","column_name":"sys_id","choices":[{"label":null,"value":null,"order":0.0}],"usedInstances":{"60faa97c-4ec2-438e-a30b-01a9d59cd89d":["parm2"],"ab9d9a70-2443-4648-b219-9fba3c0257d2":["parm1"],"fdc2c1d3-430c-4c09-9514-d2bcb87c974a":["parm1"]},"attributes":null},{"name":"1884e012-cbef-473e-a599-8997bb139d28.Record.approver","label":"14➛Approval Record➛Approver","reference":"sys_user","reference_display":"Approver","type":"reference","base_type":"reference","parent_table_name":"sysapproval_approver","column_name":"approver","choices":[{"label":null,"value":null,"order":0.0}],"usedInstances":{"9214e2cf-388b-4d2d-8e5c-e25197095d34":["user_id"]},"attributes":null},{"name":"Created or Updated_1.current","label":"Trigger - Record Created or Updated➛Hall Ticket Record","reference":"x_1790229_edusph_0_hall_ticket","reference_display":"Hall Ticket","type":"reference","base_type":"reference","parent_table_name":null,"column_name":null,"choices":[{"label":null,"value":null,"order":0.0}],"usedInstances":{"60faa97c-4ec2-438e-a30b-01a9d59cd89d":["hall_ticket_record"],"12794669-a242-4c60-b6dc-8d052193f858":["record"],"f4d1030e-8b26-4ea6-9470-46ec62c257fd":["record"],"695b336e-0085-4c33-9dbd-0470178a41b5":["hall_ticket_record"],"ab9d9a70-2443-4648-b219-9fba3c0257d2":["hall_ticket_record"],"acab0da5-9364-43f1-a029-0ce300ff393b":["record"],"0c49dd27-a923-44aa-a511-2578ab6acc34":["hall_ticket_record"],"4b8740a3-7bc4-4836-9f2a-d420f92190df":["record"],"fdc2c1d3-430c-4c09-9514-d2bcb87c974a":["hall_ticket_record"],"305015cf-5ea6-48a3-928b-284b492fabb0":["record"],"7c4842dd-9143-4a89-9968-6db5fcbc2a5d":["record"]},"attributes":{"":""}},{"name":"9214e2cf-388b-4d2d-8e5c-e25197095d34.employee_id","label":"19➛Employee_Id","reference":"x_1790229_edusph_0_employee","reference_display":"Employee_Id","type":"reference","base_type":"reference","parent_table_name":null,"column_name":null,"choices":null,"usedInstances":{},"attributes":{"uiTypeLabel":"Reference","element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper","pwd2droppable":"true","uiType":"reference","uiUniqueId":"60805d35-4328-40dd-b07a-0ad926c2f595"}},{"name":"Created or Updated_1.current.exam.college","label":"Trigger - Record Created or Updated➛Hall Ticket Record➛Exam➛College","reference":"x_1790229_edusph_0_college","reference_display":"College","type":"reference","base_type":"reference","parent_table_name":"x_1790229_edusph_0_exam_event","column_name":"college","choices":[{"label":null,"value":null,"order":0.0}],"usedInstances":{"d85ee7ca-b72e-4f6e-8f47-8a899f3b6aaf":["college_id"],"5059face-ab11-4348-b424-535a57a1b60d":["college_id"]},"attributes":null},{"name":"305015cf-5ea6-48a3-928b-284b492fabb0.approval_state","label":"3➛Approval State","reference":null,"reference_display":"Approval State","type":"choice","base_type":"choice","parent_table_name":null,"column_name":null,"choices":[{"label":null,"value":null,"order":0.0}],"usedInstances":{},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"12794669-a242-4c60-b6dc-8d052193f858.approval_state","label":"13➛Approval State","reference":null,"reference_display":"Approval State","type":"choice","base_type":"choice","parent_table_name":null,"column_name":null,"choices":[{"label":null,"value":null,"order":0.0}],"usedInstances":{},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"d85ee7ca-b72e-4f6e-8f47-8a899f3b6aaf.approver_users","label":"11➛Approver Users","reference":"sys_user","reference_display":"Approver Users","type":"glide_list","base_type":"glide_list","parent_table_name":null,"column_name":null,"choices":null,"usedInstances":{},"attributes":{"uiTypeLabel":"List","element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper","uiType":"glide_list","uiUniqueId":"61f176ee-2321-4d9b-b667-d3b3301ef58b"}}]</label_cache>
+        <latest_snapshot/>
+        <master_snapshot/>
+        <master_snapshot_digest/>
+        <name>FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance</name>
+        <natlang/>
+        <outputs/>
+        <pre_compiled>false</pre_compiled>
+        <remote_trigger_id/>
+        <run_as>system</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <show_draft_actions>false</show_draft_actions>
+        <show_triggered_flows>false</show_triggered_flows>
+        <status>draft</status>
+        <substatus/>
+        <sys_class_name>sys_hub_flow</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 06:36:15</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>4b2922a1c3cd1790d70532f1b4013134</sys_id>
+        <sys_mod_count>79</sys_mod_count>
+        <sys_name>FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_hub_flow_4b2922a1c3cd1790d70532f1b4013134</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-10 05:13:37</sys_updated_on>
+        <type>flow</type>
+        <updation_source/>
+        <version>1</version>
+        <version_record>33fc3369c3895790d70532f1b4013164</version_record>
+    </sys_hub_flow>
+    <sys_translated_text action="delete_multiple" query="documentkey=4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_variable_value action="delete_multiple" query="document_key=4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=4b2922a1c3cd1790d70532f1b4013134^sys_idNOT IN932922a1c3cd1790d70532f1b401313a"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>4b2922a1c3cd1790d70532f1b4013134</id>
+        <name>FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance</name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 06:36:15</sys_created_on>
+        <sys_id>932922a1c3cd1790d70532f1b401313a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 06:36:15</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=932922a1c3cd1790d70532f1b401313a"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=4b2922a1c3cd1790d70532f1b4013134^sys_idNOT IN2ff6cf61c3c15790d70532f1b40131a7,5bf6cf61c3c15790d70532f1b4013162,e3f6cf61c3c15790d70532f1b4013190"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>child_label=FDChangeDetails,child_name=FDChangeDetails,child_type=object,child_type_label=Object,co_type_name=FDCollection,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=array.object,uiTypeLabel=Array.Object</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>changed_fields</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Changed Fields</label>
+        <mandatory>false</mandatory>
+        <max_length>4000</max_length>
+        <model display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</model>
+        <model_id>4b2922a1c3cd1790d70532f1b4013134</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_4b2922a1c3cd1790d70532f1b4013134</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 08:46:32</sys_created_on>
+        <sys_id>2ff6cf61c3c15790d70532f1b40131a7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 08:46:32</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=2ff6cf61c3c15790d70532f1b40131a7"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</model>
+        <model_id>4b2922a1c3cd1790d70532f1b4013134</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_4b2922a1c3cd1790d70532f1b4013134</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 08:46:31</sys_created_on>
+        <sys_id>5bf6cf61c3c15790d70532f1b4013162</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 08:46:31</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=5bf6cf61c3c15790d70532f1b4013162"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</model>
+        <model_id>4b2922a1c3cd1790d70532f1b4013134</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_4b2922a1c3cd1790d70532f1b4013134</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 08:46:31</sys_created_on>
+        <sys_id>e3f6cf61c3c15790d70532f1b4013190</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 08:46:31</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=e3f6cf61c3c15790d70532f1b4013190"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_hub_trigger_instance action="delete_multiple" query="flow=4b2922a1c3cd1790d70532f1b4013134^sys_idNOT IN8bf60b2dc3815790d70532f1b40131bf"/>
+    <sys_hub_trigger_instance action="INSERT_OR_UPDATE">
+        <comment/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <name>Created or Updated</name>
+        <remote_sys_id/>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 08:46:30</sys_created_on>
+        <sys_id>8bf60b2dc3815790d70532f1b40131bf</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 08:48:53</sys_updated_on>
+        <trigger_definition display_value="Created or Updated">a45d9180c32222002841b63b12d3aea7</trigger_definition>
+        <trigger_inputs/>
+        <trigger_outputs/>
+        <trigger_type>record_create_or_update</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=8bf60b2dc3815790d70532f1b40131bf"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_trigger_instance</document>
+        <document_key>8bf60b2dc3815790d70532f1b40131bf</document_key>
+        <order>200</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 08:48:53</sys_created_on>
+        <sys_id>0687c3e1c3c15790d70532f1b4013155</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 08:48:53</sys_updated_on>
+        <value>always</value>
+        <variable display_value="Run Trigger">2b9def50c31132002841b63b12d3ae5b</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_trigger_instance</document>
+        <document_key>8bf60b2dc3815790d70532f1b40131bf</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 08:46:30</sys_created_on>
+        <sys_id>0ff60b2dc3815790d70532f1b40131c1</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 08:48:53</sys_updated_on>
+        <value>status=eligible^attendance_ok=true^exam.fee_check_required=false^ORfee_ok=true</value>
+        <variable display_value="Condition">707dd180c32222002841b63b12d3aecb</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_trigger_instance</document>
+        <document_key>8bf60b2dc3815790d70532f1b40131bf</document_key>
+        <order>1</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 08:48:53</sys_created_on>
+        <sys_id>4a87c3e1c3c15790d70532f1b4013157</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 08:48:53</sys_updated_on>
+        <value>x_1790229_edusph_0_hall_ticket</value>
+        <variable display_value="Table">cf1e1980c32222002841b63b12d3aea0</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="table=var__m_sys_hub_trigger_output_a45d9180c32222002841b63b12d3aea7^id=8bf60b2dc3815790d70532f1b40131bf"/>
+    <sys_hub_action_instance action="delete_multiple" query="flow=4b2922a1c3cd1790d70532f1b4013134^sys_idNOT IN0332abadc3855790d70532f1b4013176,138a37e1c3895790d70532f1b4013114,2b6b7765c3895790d70532f1b4013134,5f98efadc3c55790d70532f1b40131d3,600c7fa5c3895790d70532f1b4013122,78f42b65c3c55790d70532f1b4013122,8fe5a769c3c55790d70532f1b40131b2,b704e361c3c55790d70532f1b40131dd,bc481729c3455790d70532f1b4013125,c79b7f65c3895790d70532f1b4013129,cd8227edc3855790d70532f1b40131b9,d1a4eb25c3c55790d70532f1b401313a,d6889f29c3455790d70532f1b4013186,da69af21c3095790d70532f1b4013104,f708dbe5c3455790d70532f1b401311c,f7dcfb29c3895790d70532f1b4013141,f96c7be5c3895790d70532f1b40131ad"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>6</order>
+        <parent_ui_id>cc52caa9-9daf-4aab-8d6a-9f05d930a3af</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:45:33</sys_created_on>
+        <sys_id>0332abadc3855790d70532f1b4013176</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:31</sys_updated_on>
+        <ui_id>acab0da5-9364-43f1-a029-0ce300ff393b</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=0332abadc3855790d70532f1b4013176"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>0332abadc3855790d70532f1b4013176</document_key>
+        <order>50</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:46:04</sys_created_on>
+        <sys_id>2252a7adc3855790d70532f1b4013107</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:46:04</sys_updated_on>
+        <value>x_1790229_edusph_0_hall_ticket</value>
+        <variable display_value="Table">b5d01916c31332002841b63b12d3aec9</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>0332abadc3855790d70532f1b4013176</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:46:04</sys_created_on>
+        <sys_id>ea52a7adc3855790d70532f1b4013106</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:46:04</sys_updated_on>
+        <value>status=cancelled^rejection_reason=Rejected at Stage 1 (Exam Head)</value>
+        <variable display_value="Fields">02d01916c31332002841b63b12d3aeee</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=0332abadc3855790d70532f1b4013176"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>record</field>
+        <id>0332abadc3855790d70532f1b4013176</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:46:04</sys_created_on>
+        <sys_id>2a52a7adc3855790d70532f1b4013106</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:46:04</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value>{{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>table_name</field>
+        <id>0332abadc3855790d70532f1b4013176</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:46:04</sys_created_on>
+        <sys_id>ae52a7adc3855790d70532f1b4013105</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:46:04</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>values</field>
+        <id>0332abadc3855790d70532f1b4013176</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:46:04</sys_created_on>
+        <sys_id>e252a7adc3855790d70532f1b4013106</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:46:04</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=0332abadc3855790d70532f1b4013176"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=0332abadc3855790d70532f1b4013176"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Look Up Record">9d09f99587003300663ca1bb36cb0ba3</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>14</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:31:48</sys_created_on>
+        <sys_id>138a37e1c3895790d70532f1b4013114</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:32:54</sys_updated_on>
+        <ui_id>1884e012-cbef-473e-a599-8997bb139d28</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=138a37e1c3895790d70532f1b4013114"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>138a37e1c3895790d70532f1b4013114</document_key>
+        <order>0</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:32:20</sys_created_on>
+        <sys_id>dfaa3be1c3895790d70532f1b401318a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:32:20</sys_updated_on>
+        <value>sysapproval_approver</value>
+        <variable display_value="Table">d909f99587003300663ca1bb36cb0ba4</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=138a37e1c3895790d70532f1b4013114"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>conditions</field>
+        <id>138a37e1c3895790d70532f1b4013114</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:32:54</sys_created_on>
+        <sys_id>6fcabfe1c3895790d70532f1b4013187</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:32:54</sys_updated_on>
+        <table>var__m_sys_hub_action_input_9d09f99587003300663ca1bb36cb0ba3</table>
+        <value>sysapproval={{Created or Updated_1.current.sys_id}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>table</field>
+        <id>138a37e1c3895790d70532f1b4013114</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:32:20</sys_created_on>
+        <sys_id>17aa3be1c3895790d70532f1b401318a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:32:20</sys_updated_on>
+        <table>var__m_sys_hub_action_input_9d09f99587003300663ca1bb36cb0ba3</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=138a37e1c3895790d70532f1b4013114"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=138a37e1c3895790d70532f1b4013114"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>16</order>
+        <parent_ui_id>f9d3be7c-ce87-4a27-b424-451c385ef64f</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:35:38</sys_created_on>
+        <sys_id>2b6b7765c3895790d70532f1b4013134</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:36:09</sys_updated_on>
+        <ui_id>f4d1030e-8b26-4ea6-9470-46ec62c257fd</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=2b6b7765c3895790d70532f1b4013134"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>2b6b7765c3895790d70532f1b4013134</document_key>
+        <order>100</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:36:09</sys_created_on>
+        <sys_id>038bbb65c3895790d70532f1b4013121</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:36:09</sys_updated_on>
+        <value>status=cancelled^rejection_reason=Rejected at Stage 2 (University Dean)</value>
+        <variable display_value="Fields">02d01916c31332002841b63b12d3aeee</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>2b6b7765c3895790d70532f1b4013134</document_key>
+        <order>50</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:36:09</sys_created_on>
+        <sys_id>478bbb65c3895790d70532f1b4013121</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:36:09</sys_updated_on>
+        <value>x_1790229_edusph_0_hall_ticket</value>
+        <variable display_value="Table">b5d01916c31332002841b63b12d3aec9</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=2b6b7765c3895790d70532f1b4013134"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>record</field>
+        <id>2b6b7765c3895790d70532f1b4013134</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:36:09</sys_created_on>
+        <sys_id>4f8bbb65c3895790d70532f1b4013120</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:36:09</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value>{{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>table_name</field>
+        <id>2b6b7765c3895790d70532f1b4013134</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:36:09</sys_created_on>
+        <sys_id>c38bbb65c3895790d70532f1b4013120</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:36:09</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>values</field>
+        <id>2b6b7765c3895790d70532f1b4013134</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:36:09</sys_created_on>
+        <sys_id>0b8bbb65c3895790d70532f1b4013120</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:36:09</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=2b6b7765c3895790d70532f1b4013134"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=2b6b7765c3895790d70532f1b4013134"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Fire Exam Event 2">936057a5c3055790d70532f1b4013143</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>12</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:13:25</sys_created_on>
+        <sys_id>5f98efadc3c55790d70532f1b40131d3</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:15:22</sys_updated_on>
+        <ui_id>695b336e-0085-4c33-9dbd-0470178a41b5</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=5f98efadc3c55790d70532f1b40131d3"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>5f98efadc3c55790d70532f1b40131d3</document_key>
+        <order>4</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:15:22</sys_created_on>
+        <sys_id>7b092321c3095790d70532f1b4013105</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:15:22</sys_updated_on>
+        <value>Stage 2 (University Dean)</value>
+        <variable display_value="parm2">4333dfe9c3055790d70532f1b40131f5</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>5f98efadc3c55790d70532f1b40131d3</document_key>
+        <order>1</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:15:22</sys_created_on>
+        <sys_id>f3092321c3095790d70532f1b4013105</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:15:22</sys_updated_on>
+        <value>x_1790229_edusph_0.exam.ht_approval_need</value>
+        <variable display_value="Event Name">0733dfe9c3055790d70532f1b40131d0</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=5f98efadc3c55790d70532f1b40131d3"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>event_name</field>
+        <id>5f98efadc3c55790d70532f1b40131d3</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:15:22</sys_created_on>
+        <sys_id>b7092321c3095790d70532f1b4013104</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:15:22</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>hall_ticket_record</field>
+        <id>5f98efadc3c55790d70532f1b40131d3</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:15:22</sys_created_on>
+        <sys_id>73092321c3095790d70532f1b4013104</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:15:22</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value>{{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>parm1</field>
+        <id>5f98efadc3c55790d70532f1b40131d3</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:15:22</sys_created_on>
+        <sys_id>fb092321c3095790d70532f1b4013104</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:15:22</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value>{{d85ee7ca-b72e-4f6e-8f47-8a899f3b6aaf.approver_users_csv}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>parm2</field>
+        <id>5f98efadc3c55790d70532f1b40131d3</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:15:22</sys_created_on>
+        <sys_id>33092321c3095790d70532f1b4013105</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:15:22</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=5f98efadc3c55790d70532f1b40131d3"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=5f98efadc3c55790d70532f1b40131d3"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Resolve Employee From User 2">f4b717a5c3455790d70532f1b4013182</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>19</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:38:09</sys_created_on>
+        <sys_id>600c7fa5c3895790d70532f1b4013122</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:39:42</sys_updated_on>
+        <ui_id>9214e2cf-388b-4d2d-8e5c-e25197095d34</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=600c7fa5c3895790d70532f1b4013122"/>
+    <sys_element_mapping action="delete_multiple" query="id=600c7fa5c3895790d70532f1b4013122"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>user_id</field>
+        <id>600c7fa5c3895790d70532f1b4013122</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:39:42</sys_created_on>
+        <sys_id>1f5cf7e5c3895790d70532f1b401316b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:39:42</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f4b717a5c3455790d70532f1b4013182</table>
+        <value>{{1884e012-cbef-473e-a599-8997bb139d28.Record.approver}}</value>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=600c7fa5c3895790d70532f1b4013122"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=600c7fa5c3895790d70532f1b4013122"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>10</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:57:25</sys_created_on>
+        <sys_id>78f42b65c3c55790d70532f1b4013122</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:01:12</sys_updated_on>
+        <ui_id>4b8740a3-7bc4-4836-9f2a-d420f92190df</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=78f42b65c3c55790d70532f1b4013122"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>78f42b65c3c55790d70532f1b4013122</document_key>
+        <order>50</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:00:29</sys_created_on>
+        <sys_id>35a5efe5c3c55790d70532f1b40131ff</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:00:29</sys_updated_on>
+        <value>x_1790229_edusph_0_hall_ticket</value>
+        <variable display_value="Table">b5d01916c31332002841b63b12d3aec9</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=78f42b65c3c55790d70532f1b4013122"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>record</field>
+        <id>78f42b65c3c55790d70532f1b4013122</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:00:29</sys_created_on>
+        <sys_id>31a5afe5c3c55790d70532f1b401311a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:00:29</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value>{{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>table_name</field>
+        <id>78f42b65c3c55790d70532f1b4013122</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:00:29</sys_created_on>
+        <sys_id>bda5afe5c3c55790d70532f1b4013118</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:00:29</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>values</field>
+        <id>78f42b65c3c55790d70532f1b4013122</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:00:29</sys_created_on>
+        <sys_id>f9a5afe5c3c55790d70532f1b4013119</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:01:12</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value>status=exam_head_approved^approval1={{f57b698d-f3ed-44e9-8f4b-79ba3cc9e1d3.employee_id}}^approval1_on=fd-scripted</value>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=78f42b65c3c55790d70532f1b4013122^sys_idNOT IN39a5afe5c3c55790d70532f1b4013116"/>
+    <sys_hub_input_scripts action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <input_name>values</input_name>
+        <instance>78f42b65c3c55790d70532f1b4013122</instance>
+        <referenced_table>sys_hub_action_instance</referenced_table>
+        <script>{"approval1_on":{"scriptActive":true,"script":"/*\n**Access Flow/Action data using the fd_data object. Script must return a value. \n**Order number is offset by +1 in Error Handling Section.\n**Available options display upon pressing \".\" after fd_data\n**example: var shortDesc \u003d fd_data.trigger.current.short_description;\n**return shortDesc;\n*/\n\nreturn new GlideDateTime().getDisplayValue();"}}</script>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:00:29</sys_created_on>
+        <sys_id>39a5afe5c3c55790d70532f1b4013116</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:01:12</sys_updated_on>
+    </sys_hub_input_scripts>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=78f42b65c3c55790d70532f1b4013122"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Resolve Hall Ticket Approvers 2">03165ba1c3455790d70532f1b4013119</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>11</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:01:40</sys_created_on>
+        <sys_id>8fe5a769c3c55790d70532f1b40131b2</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:13:01</sys_updated_on>
+        <ui_id>d85ee7ca-b72e-4f6e-8f47-8a899f3b6aaf</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=8fe5a769c3c55790d70532f1b40131b2"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>8fe5a769c3c55790d70532f1b40131b2</document_key>
+        <order>2</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:02:03</sys_created_on>
+        <sys_id>2806ab69c3c55790d70532f1b4013123</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:02:03</sys_updated_on>
+        <value>2</value>
+        <variable display_value="Stage">4f165ba1c3455790d70532f1b401313f</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=8fe5a769c3c55790d70532f1b40131b2"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>college_id</field>
+        <id>8fe5a769c3c55790d70532f1b40131b2</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:02:03</sys_created_on>
+        <sys_id>2006ab69c3c55790d70532f1b4013123</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:13:01</sys_updated_on>
+        <table>var__m_sys_hub_action_input_03165ba1c3455790d70532f1b4013119</table>
+        <value>{{Created or Updated_1.current.exam.college.sys_id}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>stage</field>
+        <id>8fe5a769c3c55790d70532f1b40131b2</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:02:03</sys_created_on>
+        <sys_id>6406ab69c3c55790d70532f1b4013123</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:02:03</sys_updated_on>
+        <table>var__m_sys_hub_action_input_03165ba1c3455790d70532f1b4013119</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=8fe5a769c3c55790d70532f1b40131b2"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=8fe5a769c3c55790d70532f1b40131b2"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Look Up Record">9d09f99587003300663ca1bb36cb0ba3</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>4</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:31</sys_created_on>
+        <sys_id>b704e361c3c55790d70532f1b40131dd</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:32:29</sys_updated_on>
+        <ui_id>3363380e-e59f-4032-bb36-f6248cb5a38a</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=b704e361c3c55790d70532f1b40131dd"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>b704e361c3c55790d70532f1b40131dd</document_key>
+        <order>0</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:55:48</sys_created_on>
+        <sys_id>c5942b25c3c55790d70532f1b4013153</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:55:48</sys_updated_on>
+        <value>sysapproval_approver</value>
+        <variable display_value="Table">d909f99587003300663ca1bb36cb0ba4</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=b704e361c3c55790d70532f1b40131dd"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>conditions</field>
+        <id>b704e361c3c55790d70532f1b40131dd</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:55:48</sys_created_on>
+        <sys_id>c5942b25c3c55790d70532f1b4013152</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:55:48</sys_updated_on>
+        <table>var__m_sys_hub_action_input_9d09f99587003300663ca1bb36cb0ba3</table>
+        <value>sysapproval={{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>table</field>
+        <id>b704e361c3c55790d70532f1b40131dd</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:55:48</sys_created_on>
+        <sys_id>05942b25c3c55790d70532f1b4013153</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:55:48</sys_updated_on>
+        <table>var__m_sys_hub_action_input_9d09f99587003300663ca1bb36cb0ba3</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=b704e361c3c55790d70532f1b40131dd"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=b704e361c3c55790d70532f1b40131dd"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Fire Exam Event 2">936057a5c3055790d70532f1b4013143</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>2</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:01:59</sys_created_on>
+        <sys_id>bc481729c3455790d70532f1b4013125</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:02:55</sys_updated_on>
+        <ui_id>0c49dd27-a923-44aa-a511-2578ab6acc34</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=bc481729c3455790d70532f1b4013125"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>bc481729c3455790d70532f1b4013125</document_key>
+        <order>4</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:02:55</sys_created_on>
+        <sys_id>2a781f29c3455790d70532f1b4013105</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:02:55</sys_updated_on>
+        <value>Stage 1 (Exam Head)</value>
+        <variable display_value="parm2">4333dfe9c3055790d70532f1b40131f5</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>bc481729c3455790d70532f1b4013125</document_key>
+        <order>1</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:02:55</sys_created_on>
+        <sys_id>ae781f29c3455790d70532f1b4013104</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:02:55</sys_updated_on>
+        <value>x_1790229_edusph_0.exam.ht_approval_need</value>
+        <variable display_value="Event Name">0733dfe9c3055790d70532f1b40131d0</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>bc481729c3455790d70532f1b4013125</document_key>
+        <order>3</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:02:55</sys_created_on>
+        <sys_id>e2781f29c3455790d70532f1b4013105</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:02:55</sys_updated_on>
+        <value>Step 1 -&gt; approver_users_csv</value>
+        <variable display_value="parm1">4f33dfe9c3055790d70532f1b40131ed</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=bc481729c3455790d70532f1b4013125"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>event_name</field>
+        <id>bc481729c3455790d70532f1b4013125</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:02:55</sys_created_on>
+        <sys_id>ea78db29c3455790d70532f1b4013187</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:02:55</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>hall_ticket_record</field>
+        <id>bc481729c3455790d70532f1b4013125</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:02:55</sys_created_on>
+        <sys_id>a678db29c3455790d70532f1b4013187</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:02:55</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value>{{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>parm1</field>
+        <id>bc481729c3455790d70532f1b4013125</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:02:55</sys_created_on>
+        <sys_id>2278db29c3455790d70532f1b4013188</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:02:55</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>parm2</field>
+        <id>bc481729c3455790d70532f1b4013125</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:02:55</sys_created_on>
+        <sys_id>6678db29c3455790d70532f1b4013188</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:02:55</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=bc481729c3455790d70532f1b4013125"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=bc481729c3455790d70532f1b4013125"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Fire Exam Event 2">936057a5c3055790d70532f1b4013143</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>17</order>
+        <parent_ui_id>f9d3be7c-ce87-4a27-b424-451c385ef64f</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:36:25</sys_created_on>
+        <sys_id>c79b7f65c3895790d70532f1b4013129</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:37:33</sys_updated_on>
+        <ui_id>ab9d9a70-2443-4648-b219-9fba3c0257d2</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=c79b7f65c3895790d70532f1b4013129"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>c79b7f65c3895790d70532f1b4013129</document_key>
+        <order>4</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:37:33</sys_created_on>
+        <sys_id>2bdbb7a5c3895790d70532f1b401319d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:37:33</sys_updated_on>
+        <value>Rejected at Stage 2 (University Dean)</value>
+        <variable display_value="parm2">4333dfe9c3055790d70532f1b40131f5</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>c79b7f65c3895790d70532f1b4013129</document_key>
+        <order>1</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:37:33</sys_created_on>
+        <sys_id>e3dbb7a5c3895790d70532f1b401319d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:37:33</sys_updated_on>
+        <value>x_1790229_edusph_0.exam.ht_rejected</value>
+        <variable display_value="Event Name">0733dfe9c3055790d70532f1b40131d0</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=c79b7f65c3895790d70532f1b4013129"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>event_name</field>
+        <id>c79b7f65c3895790d70532f1b4013129</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:37:33</sys_created_on>
+        <sys_id>a7dbb7a5c3895790d70532f1b401319c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:37:33</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>hall_ticket_record</field>
+        <id>c79b7f65c3895790d70532f1b4013129</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:37:33</sys_created_on>
+        <sys_id>63dbb7a5c3895790d70532f1b401319c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:37:33</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value>{{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>parm1</field>
+        <id>c79b7f65c3895790d70532f1b4013129</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:37:33</sys_created_on>
+        <sys_id>ebdbb7a5c3895790d70532f1b401319c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:37:33</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value>{{Created or Updated_1.current.student.user.sys_id}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>parm2</field>
+        <id>c79b7f65c3895790d70532f1b4013129</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:37:33</sys_created_on>
+        <sys_id>23dbb7a5c3895790d70532f1b401319d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:37:33</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=c79b7f65c3895790d70532f1b4013129"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=c79b7f65c3895790d70532f1b4013129"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Fire Exam Event 2">936057a5c3055790d70532f1b4013143</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>7</order>
+        <parent_ui_id>cc52caa9-9daf-4aab-8d6a-9f05d930a3af</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:46:46</sys_created_on>
+        <sys_id>cd8227edc3855790d70532f1b40131b9</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:15:37</sys_updated_on>
+        <ui_id>fdc2c1d3-430c-4c09-9514-d2bcb87c974a</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=cd8227edc3855790d70532f1b40131b9"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>cd8227edc3855790d70532f1b40131b9</document_key>
+        <order>1</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:48:14</sys_created_on>
+        <sys_id>96d2a321c3c55790d70532f1b4013168</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:48:14</sys_updated_on>
+        <value>x_1790229_edusph_0.exam.ht_rejected</value>
+        <variable display_value="Event Name">0733dfe9c3055790d70532f1b40131d0</variable>
+    </sys_variable_value>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>cd8227edc3855790d70532f1b40131b9</document_key>
+        <order>4</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:48:14</sys_created_on>
+        <sys_id>dad2a321c3c55790d70532f1b4013168</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:48:14</sys_updated_on>
+        <value>Rejected at Stage 1 (Exam Head)</value>
+        <variable display_value="parm2">4333dfe9c3055790d70532f1b40131f5</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=cd8227edc3855790d70532f1b40131b9"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>event_name</field>
+        <id>cd8227edc3855790d70532f1b40131b9</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:48:14</sys_created_on>
+        <sys_id>16d2a321c3c55790d70532f1b4013142</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:48:14</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>hall_ticket_record</field>
+        <id>cd8227edc3855790d70532f1b40131b9</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:48:14</sys_created_on>
+        <sys_id>ded2a321c3c55790d70532f1b4013141</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:48:14</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value>{{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>parm1</field>
+        <id>cd8227edc3855790d70532f1b40131b9</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:48:14</sys_created_on>
+        <sys_id>5ad2a321c3c55790d70532f1b4013142</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:48:14</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value>{{Created or Updated_1.current.student.user.sys_id}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>parm2</field>
+        <id>cd8227edc3855790d70532f1b40131b9</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:48:14</sys_created_on>
+        <sys_id>9ed2a321c3c55790d70532f1b4013142</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:48:14</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=cd8227edc3855790d70532f1b40131b9"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=cd8227edc3855790d70532f1b40131b9"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Resolve Employee From User 2">f4b717a5c3455790d70532f1b4013182</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>9</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:56:05</sys_created_on>
+        <sys_id>d1a4eb25c3c55790d70532f1b401313a</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:57:01</sys_updated_on>
+        <ui_id>f57b698d-f3ed-44e9-8f4b-79ba3cc9e1d3</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=d1a4eb25c3c55790d70532f1b401313a"/>
+    <sys_element_mapping action="delete_multiple" query="id=d1a4eb25c3c55790d70532f1b401313a"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>user_id</field>
+        <id>d1a4eb25c3c55790d70532f1b401313a</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:57:01</sys_created_on>
+        <sys_id>03d4e365c3c55790d70532f1b40131ff</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:57:01</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f4b717a5c3455790d70532f1b4013182</table>
+        <value>{{3363380e-e59f-4032-bb36-f6248cb5a38a.Record.approver}}</value>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=d1a4eb25c3c55790d70532f1b401313a"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=d1a4eb25c3c55790d70532f1b401313a"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Ask For Approval">f8f2e9920b10030085c083eb37673abd</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>3</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:03:10</sys_created_on>
+        <sys_id>d6889f29c3455790d70532f1b4013186</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:36:31</sys_updated_on>
+        <ui_id>305015cf-5ea6-48a3-928b-284b492fabb0</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=d6889f29c3455790d70532f1b4013186"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>d6889f29c3455790d70532f1b4013186</document_key>
+        <order>1</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:33:23</sys_created_on>
+        <sys_id>3c7f9b29c3855790d70532f1b40131df</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:33:23</sys_updated_on>
+        <value>x_1790229_edusph_0_hall_ticket</value>
+        <variable display_value="Table">bcf2e9920b10030085c083eb37673acc</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=d6889f29c3455790d70532f1b4013186"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>approval_conditions</field>
+        <id>d6889f29c3455790d70532f1b4013186</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:32:59</sys_created_on>
+        <sys_id>c75f1b29c3855790d70532f1b4013149</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:32:59</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f8f2e9920b10030085c083eb37673abd</table>
+        <value>ApprovesRejectsAnyU[{{5059face-ab11-4348-b424-535a57a1b60d.approver_users}}]</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>record</field>
+        <id>d6889f29c3455790d70532f1b4013186</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:33:23</sys_created_on>
+        <sys_id>347f9b29c3855790d70532f1b40131df</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:33:23</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f8f2e9920b10030085c083eb37673abd</table>
+        <value>{{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>table</field>
+        <id>d6889f29c3455790d70532f1b4013186</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:33:23</sys_created_on>
+        <sys_id>787f9b29c3855790d70532f1b40131df</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:33:23</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f8f2e9920b10030085c083eb37673abd</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=d6889f29c3455790d70532f1b4013186"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=d6889f29c3455790d70532f1b4013186"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Ask For Approval">f8f2e9920b10030085c083eb37673abd</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>13</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:16:54</sys_created_on>
+        <sys_id>da69af21c3095790d70532f1b4013104</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:36:37</sys_updated_on>
+        <ui_id>12794669-a242-4c60-b6dc-8d052193f858</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=da69af21c3095790d70532f1b4013104"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>da69af21c3095790d70532f1b4013104</document_key>
+        <order>1</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:26:09</sys_created_on>
+        <sys_id>398b2f25c3095790d70532f1b40131b7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:26:09</sys_updated_on>
+        <value>x_1790229_edusph_0_hall_ticket</value>
+        <variable display_value="Table">bcf2e9920b10030085c083eb37673acc</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=da69af21c3095790d70532f1b4013104"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>approval_conditions</field>
+        <id>da69af21c3095790d70532f1b4013104</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:26:09</sys_created_on>
+        <sys_id>318b2f25c3095790d70532f1b40131b7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:26:09</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f8f2e9920b10030085c083eb37673abd</table>
+        <value>ApprovesRejectsAnyU[{{d85ee7ca-b72e-4f6e-8f47-8a899f3b6aaf.approver_users}}]</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>record</field>
+        <id>da69af21c3095790d70532f1b4013104</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:26:09</sys_created_on>
+        <sys_id>f98b2f25c3095790d70532f1b40131b6</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:26:09</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f8f2e9920b10030085c083eb37673abd</table>
+        <value>{{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>table</field>
+        <id>da69af21c3095790d70532f1b4013104</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 11:26:09</sys_created_on>
+        <sys_id>758b2f25c3095790d70532f1b40131b7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:26:09</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f8f2e9920b10030085c083eb37673abd</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=da69af21c3095790d70532f1b4013104"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=da69af21c3095790d70532f1b4013104"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Resolve Hall Ticket Approvers 2">03165ba1c3455790d70532f1b4013119</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>1</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:01:05</sys_created_on>
+        <sys_id>f708dbe5c3455790d70532f1b401311c</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:12:50</sys_updated_on>
+        <ui_id>5059face-ab11-4348-b424-535a57a1b60d</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=f708dbe5c3455790d70532f1b401311c"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>f708dbe5c3455790d70532f1b401311c</document_key>
+        <order>2</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:01:46</sys_created_on>
+        <sys_id>35385329c3455790d70532f1b4013124</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:01:46</sys_updated_on>
+        <value>1</value>
+        <variable display_value="Stage">4f165ba1c3455790d70532f1b401313f</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=f708dbe5c3455790d70532f1b401311c"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>college_id</field>
+        <id>f708dbe5c3455790d70532f1b401311c</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:01:46</sys_created_on>
+        <sys_id>3d385329c3455790d70532f1b4013123</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:12:50</sys_updated_on>
+        <table>var__m_sys_hub_action_input_03165ba1c3455790d70532f1b4013119</table>
+        <value>{{Created or Updated_1.current.exam.college.sys_id}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>stage</field>
+        <id>f708dbe5c3455790d70532f1b401311c</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:01:46</sys_created_on>
+        <sys_id>71385329c3455790d70532f1b4013124</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:01:46</sys_updated_on>
+        <table>var__m_sys_hub_action_input_03165ba1c3455790d70532f1b4013119</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=f708dbe5c3455790d70532f1b401311c"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=f708dbe5c3455790d70532f1b401311c"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Fire Exam Event 2">936057a5c3055790d70532f1b4013143</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>21</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:41:55</sys_created_on>
+        <sys_id>f7dcfb29c3895790d70532f1b4013141</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:42:26</sys_updated_on>
+        <ui_id>60faa97c-4ec2-438e-a30b-01a9d59cd89d</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=f7dcfb29c3895790d70532f1b4013141"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>f7dcfb29c3895790d70532f1b4013141</document_key>
+        <order>1</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:42:26</sys_created_on>
+        <sys_id>97fcff29c3895790d70532f1b401319c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:42:26</sys_updated_on>
+        <value>x_1790229_edusph_0.exam.ht_issued</value>
+        <variable display_value="Event Name">0733dfe9c3055790d70532f1b40131d0</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=f7dcfb29c3895790d70532f1b4013141"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>event_name</field>
+        <id>f7dcfb29c3895790d70532f1b4013141</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:42:26</sys_created_on>
+        <sys_id>9ffcff29c3895790d70532f1b401319b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:42:26</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>hall_ticket_record</field>
+        <id>f7dcfb29c3895790d70532f1b4013141</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:42:26</sys_created_on>
+        <sys_id>53fcbf29c3895790d70532f1b4013171</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:42:26</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value>{{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>parm2</field>
+        <id>f7dcfb29c3895790d70532f1b4013141</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:42:26</sys_created_on>
+        <sys_id>d3fcff29c3895790d70532f1b401319c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:42:26</sys_updated_on>
+        <table>var__m_sys_hub_action_input_936057a5c3055790d70532f1b4013143</table>
+        <value>{{Created or Updated_1.current.student.user.sys_id}}</value>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=f7dcfb29c3895790d70532f1b4013141"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=f7dcfb29c3895790d70532f1b4013141"/>
+    <sys_hub_action_instance action="INSERT_OR_UPDATE">
+        <action_inputs/>
+        <action_inputs/>
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot/>
+        <display_text/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <generation_source/>
+        <order>20</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:39:53</sys_created_on>
+        <sys_id>f96c7be5c3895790d70532f1b40131ad</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:41:33</sys_updated_on>
+        <ui_id>7c4842dd-9143-4a89-9968-6db5fcbc2a5d</ui_id>
+        <updation_source/>
+    </sys_hub_action_instance>
+    <sys_variable_value action="delete_multiple" query="document_key=f96c7be5c3895790d70532f1b40131ad"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_action_instance</document>
+        <document_key>f96c7be5c3895790d70532f1b40131ad</document_key>
+        <order>50</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:41:33</sys_created_on>
+        <sys_id>56ccf729c3895790d70532f1b401315b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:41:33</sys_updated_on>
+        <value>x_1790229_edusph_0_hall_ticket</value>
+        <variable display_value="Table">b5d01916c31332002841b63b12d3aec9</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=f96c7be5c3895790d70532f1b40131ad"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>record</field>
+        <id>f96c7be5c3895790d70532f1b40131ad</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:41:33</sys_created_on>
+        <sys_id>92ccf729c3895790d70532f1b401315b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:41:33</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value>{{Created or Updated_1.current}}</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>table_name</field>
+        <id>f96c7be5c3895790d70532f1b40131ad</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:41:33</sys_created_on>
+        <sys_id>1accf729c3895790d70532f1b401315a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:41:33</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>values</field>
+        <id>f96c7be5c3895790d70532f1b40131ad</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:41:33</sys_created_on>
+        <sys_id>5eccf729c3895790d70532f1b401315a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:41:33</sys_updated_on>
+        <table>var__m_sys_hub_action_input_f9d01dd2c31332002841b63b12d3aea1</table>
+        <value>status=issued^approval2={{9214e2cf-388b-4d2d-8e5c-e25197095d34.employee_id}}^approval1_on=fd-scripted^issued_on=fd-scripted</value>
+    </sys_element_mapping>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=f96c7be5c3895790d70532f1b40131ad^sys_idNOT IN96ccf729c3895790d70532f1b4013159"/>
+    <sys_hub_input_scripts action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <input_name>values</input_name>
+        <instance>f96c7be5c3895790d70532f1b40131ad</instance>
+        <referenced_table>sys_hub_action_instance</referenced_table>
+        <script>{"issued_on":{"scriptActive":true,"script":"/*\n**Access Flow/Action data using the fd_data object. Script must return a value. \n**Order number is offset by +1 in Error Handling Section.\n**Available options display upon pressing \".\" after fd_data\n**example: var shortDesc \u003d fd_data.trigger.current.short_description;\n**return shortDesc;\n*/\n\nreturn new GlideDateTime().getDisplayValue();"},"approval1_on":{"scriptActive":true,"script":"/*\n**Access Flow/Action data using the fd_data object. Script must return a value. \n**Order number is offset by +1 in Error Handling Section.\n**Available options display upon pressing \".\" after fd_data\n**example: var shortDesc \u003d fd_data.trigger.current.short_description;\n**return shortDesc;\n*/\n\nreturn new GlideDateTime().getDisplayValue();"}}</script>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:41:33</sys_created_on>
+        <sys_id>96ccf729c3895790d70532f1b4013159</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:41:33</sys_updated_on>
+    </sys_hub_input_scripts>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=f96c7be5c3895790d70532f1b40131ad"/>
+    <sys_hub_flow_logic action="delete_multiple" query="flow=4b2922a1c3cd1790d70532f1b4013134^sys_idNOT IN06eb3ba5c3895790d70532f1b401318a,418f5f29c3855790d70532f1b40131b3,983b3f25c3895790d70532f1b401310a,9de2e321c3c55790d70532f1b40131bb"/>
+    <sys_hub_flow_logic action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">0eeb3ba5c3895790d70532f1b4013189</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <decision_table_inputs/>
+        <display_text/>
+        <extended_inputs/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <flow_variable/>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <inputs/>
+        <logic_definition display_value="End">d176605ea76103004f27b0d2187901c7</logic_definition>
+        <order>18</order>
+        <outputs_assigned/>
+        <outputs_to_assign/>
+        <parent_ui_id>f9d3be7c-ce87-4a27-b424-451c385ef64f</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:37:43</sys_created_on>
+        <sys_id>06eb3ba5c3895790d70532f1b401318a</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:37:43</sys_updated_on>
+        <ui_id>84efb62a-5039-4be4-bc37-05b78ade16ac</ui_id>
+        <updation_source/>
+        <workflow_inputs/>
+        <workflow_reference/>
+    </sys_hub_flow_logic>
+    <sys_variable_value action="delete_multiple" query="document_key=06eb3ba5c3895790d70532f1b401318a"/>
+    <sys_hub_flow_logic_ext_input action="delete_multiple" query="model=06eb3ba5c3895790d70532f1b401318a"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=06eb3ba5c3895790d70532f1b401318a"/>
+    <sys_hub_flow_logic action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">498f5f29c3855790d70532f1b40131b2</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <decision_table_inputs/>
+        <display_text/>
+        <extended_inputs/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <flow_variable/>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <inputs/>
+        <inputs/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>5</order>
+        <outputs_assigned/>
+        <outputs_to_assign/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:33:41</sys_created_on>
+        <sys_id>418f5f29c3855790d70532f1b40131b3</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:31</sys_updated_on>
+        <ui_id>cc52caa9-9daf-4aab-8d6a-9f05d930a3af</ui_id>
+        <updation_source/>
+        <workflow_inputs/>
+        <workflow_reference/>
+    </sys_hub_flow_logic>
+    <sys_variable_value action="delete_multiple" query="document_key=418f5f29c3855790d70532f1b40131b3"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_flow_logic</document>
+        <document_key>418f5f29c3855790d70532f1b40131b3</document_key>
+        <order>10</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:34:29</sys_created_on>
+        <sys_id>30bfd369c3855790d70532f1b40131e7</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:34:29</sys_updated_on>
+        <value>Approval State is Rejected (or Cancelled)</value>
+        <variable display_value="Condition Label">f0af19c1c32632002841b63b12d3aea3</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=418f5f29c3855790d70532f1b40131b3"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>condition</field>
+        <id>418f5f29c3855790d70532f1b40131b3</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:34:29</sys_created_on>
+        <sys_id>7cbfd369c3855790d70532f1b40131e6</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:34:29</sys_updated_on>
+        <table>var__m_sys_hub_flow_logic_input_af4e1945c3e232002841b63b12d3ae3e</table>
+        <value>{{305015cf-5ea6-48a3-928b-284b492fabb0.approval_state}}=rejected^NQ{{305015cf-5ea6-48a3-928b-284b492fabb0.approval_state}}=cancelled</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>condition_name</field>
+        <id>418f5f29c3855790d70532f1b40131b3</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:34:29</sys_created_on>
+        <sys_id>38bfd369c3855790d70532f1b40131e6</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:34:29</sys_updated_on>
+        <table>var__m_sys_hub_flow_logic_input_af4e1945c3e232002841b63b12d3ae3e</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_flow_logic_ext_input action="delete_multiple" query="model=418f5f29c3855790d70532f1b40131b3"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=418f5f29c3855790d70532f1b40131b3"/>
+    <sys_hub_flow_logic action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">903b3f25c3895790d70532f1b401310a</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <decision_table_inputs/>
+        <display_text/>
+        <extended_inputs/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <flow_variable/>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <inputs/>
+        <inputs/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>15</order>
+        <outputs_assigned/>
+        <outputs_to_assign/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:34:36</sys_created_on>
+        <sys_id>983b3f25c3895790d70532f1b401310a</sys_id>
+        <sys_mod_count>5</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:37:43</sys_updated_on>
+        <ui_id>f9d3be7c-ce87-4a27-b424-451c385ef64f</ui_id>
+        <updation_source/>
+        <workflow_inputs/>
+        <workflow_reference/>
+    </sys_hub_flow_logic>
+    <sys_variable_value action="delete_multiple" query="document_key=983b3f25c3895790d70532f1b401310a"/>
+    <sys_variable_value action="INSERT_OR_UPDATE">
+        <document>sys_hub_flow_logic</document>
+        <document_key>983b3f25c3895790d70532f1b401310a</document_key>
+        <order>10</order>
+        <sys_class_name>sys_variable_value</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:35:20</sys_created_on>
+        <sys_id>4f5bb365c3895790d70532f1b4013154</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:35:20</sys_updated_on>
+        <value>Approval State is Rejected (or Cancelled)</value>
+        <variable display_value="Condition Label">f0af19c1c32632002841b63b12d3aea3</variable>
+    </sys_variable_value>
+    <sys_element_mapping action="delete_multiple" query="id=983b3f25c3895790d70532f1b401310a"/>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>condition</field>
+        <id>983b3f25c3895790d70532f1b401310a</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:35:20</sys_created_on>
+        <sys_id>8b5bb365c3895790d70532f1b4013154</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:35:20</sys_updated_on>
+        <table>var__m_sys_hub_flow_logic_input_af4e1945c3e232002841b63b12d3ae3e</table>
+        <value>{{12794669-a242-4c60-b6dc-8d052193f858.approval_state}}=rejected^NQ{{12794669-a242-4c60-b6dc-8d052193f858.approval_state}}=cancelled</value>
+    </sys_element_mapping>
+    <sys_element_mapping action="INSERT_OR_UPDATE">
+        <field>condition_name</field>
+        <id>983b3f25c3895790d70532f1b401310a</id>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 12:35:20</sys_created_on>
+        <sys_id>475bb365c3895790d70532f1b4013154</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 12:35:20</sys_updated_on>
+        <table>var__m_sys_hub_flow_logic_input_af4e1945c3e232002841b63b12d3ae3e</table>
+        <value/>
+    </sys_element_mapping>
+    <sys_hub_flow_logic_ext_input action="delete_multiple" query="model=983b3f25c3895790d70532f1b401310a"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=983b3f25c3895790d70532f1b401310a"/>
+    <sys_hub_flow_logic action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">95e2e321c3c55790d70532f1b40131bb</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <decision_table_inputs/>
+        <display_text/>
+        <extended_inputs/>
+        <flow display_value="FLW-EXM-001: Hall Ticket 2-Tier Approval &amp; Issuance">4b2922a1c3cd1790d70532f1b4013134</flow>
+        <flow_variable/>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <inputs/>
+        <logic_definition display_value="End">d176605ea76103004f27b0d2187901c7</logic_definition>
+        <order>8</order>
+        <outputs_assigned/>
+        <outputs_to_assign/>
+        <parent_ui_id>cc52caa9-9daf-4aab-8d6a-9f05d930a3af</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 10:48:26</sys_created_on>
+        <sys_id>9de2e321c3c55790d70532f1b40131bb</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:31</sys_updated_on>
+        <ui_id>4e32eb65-a0f7-4ef1-b2d0-90311f6f6b4d</ui_id>
+        <updation_source/>
+        <workflow_inputs/>
+        <workflow_reference/>
+    </sys_hub_flow_logic>
+    <sys_variable_value action="delete_multiple" query="document_key=9de2e321c3c55790d70532f1b40131bb"/>
+    <sys_hub_flow_logic_ext_input action="delete_multiple" query="model=9de2e321c3c55790d70532f1b40131bb"/>
+    <sys_hub_input_scripts action="delete_multiple" query="instance=9de2e321c3c55790d70532f1b40131bb"/>
+    <sys_hub_sub_flow_instance action="delete_multiple" query="flow=4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_hub_flow_variable action="delete_multiple" query="model=4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_variable_4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_4b2922a1c3cd1790d70532f1b4013134</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 08:46:31</sys_created_on>
+        <sys_id>e7f6cf61c3c15790d70532f1b401317f</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 08:46:31</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>changed_fields</element>
+        <help/>
+        <hint/>
+        <label>Changed Fields</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_4b2922a1c3cd1790d70532f1b4013134</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 08:46:32</sys_created_on>
+        <sys_id>e7f6cf61c3c15790d70532f1b40131af</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 08:46:32</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_4b2922a1c3cd1790d70532f1b4013134</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-09 08:46:31</sys_created_on>
+        <sys_id>eff6cf61c3c15790d70532f1b4013196</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-09 08:46:31</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_flow_trigger_plan action="delete_multiple" query="plan_id=4b2922a1c3cd1790d70532f1b4013134"/>
+    <sys_flow_subflow_plan action="delete_multiple" query="plan_id=4b2922a1c3cd1790d70532f1b4013134"/>
+</record_update>

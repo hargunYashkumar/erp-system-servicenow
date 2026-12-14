@@ -1,0 +1,129 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_hall_ticket</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>HallTicket: Eligibility &amp; Approval Guard</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[/**
+ * HallTicket: Eligibility & Approval Guard (Before Insert / Update)
+ *
+ * Enforces:
+ *   1. Unique (student, exam) when exam is populated.
+ *   2. student.college == exam.college when exam is populated.
+ *   3. Syncs attendance_ok & fee_ok from ExamEligibilityService.evaluateStudentEligibility()
+ *      on insert or when student/exam changes (preserving explicit admin overrides).
+ *   4. Blocks status transitions to exam_head_approved / approved / issued unless
+ *      attendance_ok == true AND (!exam.fee_check_required || fee_ok == true).
+ *   5. Requires non-empty rejection_reason when status == 'cancelled'.
+ */
+(function executeRule(current, previous /*null when async*/) {
+    var studentId = current.getValue('student');
+    var examId = current.getValue('exam');
+    var status = ('' + (current.getValue('status') || '')).toLowerCase();
+
+    if (studentId && examId) {
+        // 1. Unique (student, exam) check
+        var dupHT = new GlideRecord('x_1790229_edusph_0_hall_ticket');
+        dupHT.addQuery('student', studentId);
+        dupHT.addQuery('exam', examId);
+        dupHT.addQuery('sys_id', '!=', current.getUniqueValue());
+        dupHT.setLimit(1);
+        dupHT.query();
+        if (dupHT.hasNext()) {
+            gs.addErrorMessage('A Hall Ticket already exists for this Student and Exam Event.');
+            current.setAbortAction(true);
+            return;
+        }
+
+        // 2. College match check
+        var stuCol = (current.student && current.student.college) ? '' + current.student.college : '';
+        var examCol = (current.exam && current.exam.college) ? '' + current.exam.college : '';
+        if (stuCol && examCol && stuCol !== examCol) {
+            gs.addErrorMessage('Student College does not match the Exam Event College.');
+            current.setAbortAction(true);
+            return;
+        }
+
+        // 3. Evaluate eligibility on insert or when student/exam changes (unless admin explicitly set flags)
+        var shouldEval = current.isNewRecord() || current.student.changes() || current.exam.changes();
+        var adminOverride = gs.hasRole('admin') && (current.attendance_ok.changes() || current.fee_ok.changes());
+        if (shouldEval && !adminOverride) {
+            var evalRes = new x_1790229_edusph_0.ExamEligibilityService().evaluateStudentEligibility(studentId, examId);
+            if (evalRes.valid) {
+                current.setValue('attendance_ok', evalRes.attendance_ok);
+                current.setValue('fee_ok', evalRes.fee_ok);
+            }
+        }
+    }
+
+    // 4. Approval transition guard
+    if (status === 'exam_head_approved' || status === 'approved' || status === 'issued') {
+        var attOk = ('' + current.getValue('attendance_ok') === 'true' || '' + current.getValue('attendance_ok') === '1');
+        var feeReq = (current.exam && ('' + current.exam.fee_check_required === 'true' || '' + current.exam.fee_check_required === '1'));
+        var feeOk = ('' + current.getValue('fee_ok') === 'true' || '' + current.getValue('fee_ok') === '1');
+
+        if (!attOk) {
+            gs.addErrorMessage('Cannot approve or issue Hall Ticket: Attendance Ok must be true.');
+            current.setAbortAction(true);
+            return;
+        }
+        if (feeReq && !feeOk) {
+            gs.addErrorMessage('Cannot approve or issue Hall Ticket: Fee Ok must be true when Exam Fee Check is required.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    // 5. Mandatory rejection_reason when cancelled
+    if (status === 'cancelled') {
+        var reason = ('' + (current.getValue('rejection_reason') || '')).trim();
+        if (!reason) {
+            gs.addErrorMessage('Rejection Reason is mandatory when Hall Ticket status is Cancelled.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-10 10:03:14</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>f022608ac3c9d790d70532f1b401311a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>HallTicket: Eligibility &amp; Approval Guard</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_f022608ac3c9d790d70532f1b401311a</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-10 10:03:14</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=f022608ac3c9d790d70532f1b401311a"/>
+</record_update>

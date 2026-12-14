@@ -1,0 +1,157 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>true</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_seat_assignment</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>SeatAssignment: Anti-Adjacency Guard</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[/**
+ * SeatAssignment: Anti-Adjacency Guard (Before Insert / Update / Delete)
+ *
+ * Enforces:
+ *   1. Immutability: block insert, update, or delete if parent SeatingPlan.finalized == true (unless admin).
+ *   2. Required fields: plan, student, and seat_no must be populated.
+ *   3. Uniqueness: unique (plan, student) and unique (plan, seat_no).
+ *   4. Capacity: total seats assigned to plan <= ExamSeatingEngine.getEffectiveRoomCapacity(room).
+ *   5. Hall Ticket: student must have an eligible/approved/issued HallTicket for plan.exam.
+ *   6. Anti-Adjacency: calls ExamSeatingEngine.validateAdjacentSeatConflict() to prevent
+ *      students from the same semester sitting in adjacent seats (seat_no +/- 1).
+ */
+(function executeRule(current, previous /*null when async*/) {
+    var op = current.operation();
+    var planId = current.getValue('plan');
+
+    // 1. Block any insert/update/delete if parent SeatingPlan is finalized (admin override allowed)
+    var planGR = new GlideRecord('x_1790229_edusph_0_seating_plan');
+    if (planId && planGR.get(planId)) {
+        var isFinal = ('' + planGR.getValue('finalized') === 'true' || '' + planGR.getValue('finalized') === '1');
+        if (isFinal && !gs.hasRole('admin')) {
+            gs.addErrorMessage('Cannot modify Seat Assignments after the Seating Plan is finalized.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    if (op === 'delete') return;
+
+    var studentId = current.getValue('student');
+    var seatNo = ('' + (current.getValue('seat_no') || '')).trim();
+
+    if (!planId || !studentId || !seatNo) {
+        gs.addErrorMessage('Seating Plan, Student, and Seat No are required.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    // 2. Unique (plan, student) check
+    var dupStu = new GlideRecord('x_1790229_edusph_0_seat_assignment');
+    dupStu.addQuery('plan', planId);
+    dupStu.addQuery('student', studentId);
+    dupStu.addQuery('sys_id', '!=', current.getUniqueValue());
+    dupStu.setLimit(1);
+    dupStu.query();
+    if (dupStu.hasNext()) {
+        gs.addErrorMessage('This Student is already assigned a seat in this Seating Plan.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    // 3. Unique (plan, seat_no) check
+    var dupSeat = new GlideRecord('x_1790229_edusph_0_seat_assignment');
+    dupSeat.addQuery('plan', planId);
+    dupSeat.addQuery('seat_no', seatNo);
+    dupSeat.addQuery('sys_id', '!=', current.getUniqueValue());
+    dupSeat.setLimit(1);
+    dupSeat.query();
+    if (dupSeat.hasNext()) {
+        gs.addErrorMessage('Seat No ' + seatNo + ' is already assigned in this Seating Plan.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    var seatingEngine = new x_1790229_edusph_0.ExamSeatingEngine();
+
+    // 4. Effective room capacity guard
+    if (planGR.isValidRecord() && planGR.getValue('room')) {
+        var roomGR = new GlideRecord('x_1790229_edusph_0_room');
+        if (roomGR.get(planGR.getValue('room'))) {
+            var maxCap = seatingEngine.getEffectiveRoomCapacity(roomGR);
+            var ga = new GlideAggregate('x_1790229_edusph_0_seat_assignment');
+            ga.addQuery('plan', planId);
+            ga.addQuery('sys_id', '!=', current.getUniqueValue());
+            ga.addAggregate('COUNT');
+            ga.query();
+            var otherCount = ga.next() ? parseInt(ga.getAggregate('COUNT'), 10) : 0;
+            if ((otherCount + 1) > maxCap) {
+                gs.addErrorMessage('Room capacity exceeded: effective exam capacity is ' + maxCap + ' seats.');
+                current.setAbortAction(true);
+                return;
+            }
+        }
+    }
+
+    // 5. Verify student has an eligible/approved/issued Hall Ticket for plan.exam
+    if (planGR.isValidRecord() && planGR.getValue('exam')) {
+        var htGR = new GlideRecord('x_1790229_edusph_0_hall_ticket');
+        htGR.addQuery('student', studentId);
+        htGR.addQuery('exam', planGR.getValue('exam'));
+        htGR.addQuery('status', 'IN', 'eligible,exam_head_approved,approved,issued');
+        htGR.setLimit(1);
+        htGR.query();
+        if (!htGR.hasNext()) {
+            gs.addErrorMessage('Student does not have an Eligible, Approved, or Issued Hall Ticket for this Exam.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    // 6. Anti-adjacency check (same-semester students cannot sit at seat_no +/- 1)
+    var adj = seatingEngine.validateAdjacentSeatConflict(planId, studentId, seatNo);
+    if (!adj.valid) {
+        gs.addErrorMessage(adj.reason || 'Adjacent seat conflict detected.');
+        current.setAbortAction(true);
+        return;
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-10 10:03:12</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>5422608ac3c9d790d70532f1b4013109</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>SeatAssignment: Anti-Adjacency Guard</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_5422608ac3c9d790d70532f1b4013109</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-10 10:03:12</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=5422608ac3c9d790d70532f1b4013109"/>
+</record_update>

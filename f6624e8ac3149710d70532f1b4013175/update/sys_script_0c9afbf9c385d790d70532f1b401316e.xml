@@ -1,0 +1,159 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_exam_schedule</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>ExamSchedule: Clash &amp; Window Guard</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[/**
+ * ExamSchedule: Clash & Window Guard (Before Insert / Update)
+ *
+ * Enforces:
+ *   1. exam, course, and date are populated.
+ *   2. Unique (exam, course) — prevents scheduling the same course twice in an exam.
+ *   3. Schedule date falls within [exam.start_date, exam.end_date].
+ *   4. Student-group clash check — blocks scheduling two courses belonging to the
+ *      same (program, semester) on the exact same (exam, date, shift).
+ */
+(function executeRule(current, previous /*null when async*/) {
+    var examId = current.getValue('exam');
+    var courseId = current.getValue('course');
+    var schedDate = current.getValue('date');
+    var shift = current.getValue('shift');
+
+    if (!examId || !courseId || !schedDate) {
+        gs.addErrorMessage('Exam, Course, and Date are required for an Exam Schedule.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    // 1. Unique (exam, course) check
+    var dupGR = new GlideRecord('x_1790229_edusph_0_exam_schedule');
+    dupGR.addQuery('exam', examId);
+    dupGR.addQuery('course', courseId);
+    dupGR.addQuery('sys_id', '!=', current.getUniqueValue());
+    dupGR.setLimit(1);
+    dupGR.query();
+    if (dupGR.hasNext()) {
+        gs.addErrorMessage('This Course is already scheduled in the selected Exam Event.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    // 2. Date within ExamEvent [start_date, end_date] window
+    var examGR = new GlideRecord('x_1790229_edusph_0_exam_event');
+    if (examGR.get(examId)) {
+        var startStr = examGR.getValue('start_date');
+        var endStr = examGR.getValue('end_date');
+        if ((startStr && schedDate < startStr) || (endStr && schedDate > endStr)) {
+            gs.addErrorMessage('Exam Schedule Date (' + schedDate + ') must fall between Exam Event Start Date (' + startStr + ') and End Date (' + endStr + ').');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    // 3. Student-group clash check on same (exam, date, shift)
+    var clashGR = new GlideRecord('x_1790229_edusph_0_exam_schedule');
+    clashGR.addQuery('exam', examId);
+    clashGR.addQuery('date', schedDate);
+    if (shift) {
+        clashGR.addQuery('shift', shift);
+    } else {
+        clashGR.addNullQuery('shift');
+    }
+    clashGR.addQuery('sys_id', '!=', current.getUniqueValue());
+    clashGR.query();
+
+    if (!clashGR.hasNext()) return;
+
+    // Collect (program|sem_no) keys for the current course via CurriculumCourse
+    var getCourseGroups = function(cId) {
+        var map = {};
+        var cc = new GlideRecord('x_1790229_edusph_0_curriculum_course');
+        cc.addQuery('course', cId);
+        cc.query();
+        while (cc.next()) {
+            var p = cc.getValue('program');
+            var s = cc.getValue('sem_no');
+            if (p && s) map[p + '|' + s] = true;
+        }
+        return map;
+    };
+
+    var curGroups = getCourseGroups(courseId);
+    var curKeys = Object.keys(curGroups);
+
+    while (clashGR.next()) {
+        var otherCourseId = clashGR.getValue('course');
+        if (!otherCourseId) continue;
+
+        if (curKeys.length > 0) {
+            var otherGroups = getCourseGroups(otherCourseId);
+            for (var i = 0; i < curKeys.length; i++) {
+                if (otherGroups[curKeys[i]]) {
+                    gs.addErrorMessage('Schedule clash: another course from the same Program & Semester is already scheduled on ' + schedDate + (shift ? ' (' + shift + ' shift).' : '.'));
+                    current.setAbortAction(true);
+                    return;
+                }
+            }
+        } else if (examGR.isValidRecord() && examGR.getValue('college') && examGR.getValue('semester')) {
+            // Fallback: check if both courses have offerings in this exam's college & semester
+            var hasOff = function(cId) {
+                var off = new GlideRecord('x_1790229_edusph_0_course_offering');
+                off.addQuery('college', examGR.getValue('college'));
+                off.addQuery('semester', examGR.getValue('semester'));
+                off.addQuery('course', cId);
+                off.setLimit(1);
+                off.query();
+                return off.hasNext();
+            };
+            if (hasOff(courseId) && hasOff(otherCourseId)) {
+                gs.addErrorMessage('Schedule clash: another course for this College & Semester is already scheduled on ' + schedDate + (shift ? ' (' + shift + ' shift).' : '.'));
+                current.setAbortAction(true);
+                return;
+            }
+        }
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-10 07:10:20</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>0c9afbf9c385d790d70532f1b401316e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ExamSchedule: Clash &amp; Window Guard</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_0c9afbf9c385d790d70532f1b401316e</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:10:20</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=0c9afbf9c385d790d70532f1b401316e"/>
+</record_update>
