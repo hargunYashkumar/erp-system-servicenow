@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_scope_privilege">
+    <sys_scope_privilege action="DELETE">
+        <operation>execute</operation>
+        <source_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</source_scope>
+        <status>allowed</status>
+        <sys_class_name>sys_scope_privilege</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-08 07:28:31</sys_created_on>
+        <sys_id>cb8b2dddc3899390d70532f1b4013147</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>GlideRecord.deleteMultiple</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_scope_privilege_cb8b2dddc3899390d70532f1b4013147</sys_update_name>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-08 07:28:31</sys_updated_on>
+        <target_name>GlideRecord.deleteMultiple</target_name>
+        <target_scope display_value="Global">global</target_scope>
+        <target_type>scriptable</target_type>
+    </sys_scope_privilege>
+    <sys_update_version action="INSERT_OR_UPDATE">
+        <action>DELETE</action>
+        <application display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</application>
+        <file_path/>
+        <instance_id>899734a8db923d582f082a5913961960</instance_id>
+        <instance_name>dev199710</instance_name>
+        <name>sys_scope_privilege_cb8b2dddc3899390d70532f1b4013147</name>
+        <payload><![CDATA[<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_scope_privilege"><sys_scope_privilege action="INSERT_OR_UPDATE"><operation>execute</operation><source_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</source_scope><status>allowed</status><sys_class_name>sys_scope_privilege</sys_class_name><sys_created_by>developer.abhinav</sys_created_by><sys_created_on>2026-12-08 07:28:31</sys_created_on><sys_id>cb8b2dddc3899390d70532f1b4013147</sys_id><sys_mod_count>0</sys_mod_count><sys_name>GlideRecord.deleteMultiple</sys_name><sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package><sys_policy/><sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope><sys_update_name>sys_scope_privilege_cb8b2dddc3899390d70532f1b4013147</sys_update_name><sys_updated_by>developer.abhinav</sys_updated_by><sys_updated_on>2026-12-08 07:28:31</sys_updated_on><target_name>GlideRecord.deleteMultiple</target_name><target_scope display_value="Global">global</target_scope><target_type>scriptable</target_type></sys_scope_privilege></record_update>]]></payload>
+        <payload_hash>319032383</payload_hash>
+        <record_name>GlideRecord.deleteMultiple</record_name>
+        <reverted_from/>
+        <source>04c4aee2c3e41350d70532f1b40131bd</source>
+        <source_table>sys_update_set</source_table>
+        <state>previous</state>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-08 07:28:31</sys_created_on>
+        <sys_id>8f8b2dddc3899390d70532f1b401314a</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_recorded_at>1a2548dd60b0000001</sys_recorded_at>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-08 07:28:31</sys_updated_on>
+        <type>Cross scope privilege</type>
+        <update_guid>4f8b2ddd438993907554efbe0507cb49</update_guid>
+        <update_guid_history>4f8b2ddd438993907554efbe0507cb49:319032383</update_guid_history>
+    </sys_update_version>
+    <sys_metadata_delete action="INSERT_OR_UPDATE">
+        <sys_audit_delete/>
+        <sys_class_name>sys_metadata_delete</sys_class_name>
+        <sys_created_by>developer.abhinav</sys_created_by>
+        <sys_created_on>2026-12-08 07:29:19</sys_created_on>
+        <sys_db_object display_value="" name="sys_scope_privilege">sys_scope_privilege</sys_db_object>
+        <sys_id>76de1f90152c4ea19b161413802c4e49</sys_id>
+        <sys_metadata>cb8b2dddc3899390d70532f1b4013147</sys_metadata>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>GlideRecord.deleteMultiple</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_parent/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_scope_delete display_value="">496efbe1a9de4fe0a3807b4e0edc8400</sys_scope_delete>
+        <sys_update_name>sys_scope_privilege_cb8b2dddc3899390d70532f1b4013147</sys_update_name>
+        <sys_update_version display_value="sys_scope_privilege_cb8b2dddc3899390d70532f1b4013147">8f8b2dddc3899390d70532f1b401314a</sys_update_version>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-08 07:29:19</sys_updated_on>
+    </sys_metadata_delete>
+</record_update>

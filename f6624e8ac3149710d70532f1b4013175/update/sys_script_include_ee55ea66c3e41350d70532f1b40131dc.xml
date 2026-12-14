@@ -77,7 +77,7 @@ ERPSecurityUtils.prototype = {
         }
         var keys = ['loaded', 'loaded_at', 'user_type', 'employee_id', 'department_id', 'student_id', 'section_id', 'lab_batch_id', 'college'];
         for (var i = 0; i < keys.length; i++) {
-            this.session.clearClientData(this.cachePrefix + keys[i]);
+            this.session.putClientData(this.cachePrefix + keys[i], '');
         }
     },
 
@@ -158,6 +158,54 @@ ERPSecurityUtils.prototype = {
             return true;
         }
         return false;
+    },
+
+    _isCreateTemplateOrNew: function(record) {
+        if (this._isNewRec(record)) {
+            return true;
+        }
+        var rec = (record && typeof record === 'object') ? record : (typeof current !== 'undefined' ? current : null);
+        if (rec && typeof rec.isValidRecord === 'function' && typeof rec.getUniqueValue === 'function') {
+            return !rec.isValidRecord() && !rec.getUniqueValue();
+        }
+        return false;
+    },
+
+    canCreateInCollege: function(recordCollegeId, record) {
+        if (this.isUniversityLeadership()) {
+            return true;
+        }
+        var userCollege = this.getUserCollege();
+        if (!userCollege) {
+            return false;
+        }
+        var recCol = this._val(recordCollegeId);
+        if (recCol) {
+            return String(userCollege) === recCol;
+        }
+        return this._isCreateTemplateOrNew(record);
+    },
+
+    canCreateStudentOwner: function(studentField, record) {
+        if (this.isUniversityLeadership()) return true;
+        var myStuId = this.getStudentId();
+        if (!myStuId) return false;
+        var stuId = this._val(studentField);
+        if (stuId) {
+            return String(myStuId) === stuId;
+        }
+        return this._isCreateTemplateOrNew(record);
+    },
+
+    canCreateFacultyOwner: function(facultyField, record) {
+        if (this.isUniversityLeadership()) return true;
+        var myEmpId = this.getEmployeeId();
+        if (!myEmpId) return false;
+        var facId = this._val(facultyField);
+        if (facId) {
+            return String(myEmpId) === facId;
+        }
+        return this._isCreateTemplateOrNew(record);
     },
 
     canAccessCollege: function(recordCollegeId, record) {
@@ -444,13 +492,13 @@ ERPSecurityUtils.prototype = {
         <sys_created_by>developer.abhinav</sys_created_by>
         <sys_created_on>2026-11-17 12:22:05</sys_created_on>
         <sys_id>ee55ea66c3e41350d70532f1b40131dc</sys_id>
-        <sys_mod_count>12</sys_mod_count>
+        <sys_mod_count>14</sys_mod_count>
         <sys_name>ERPSecurityUtils</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_ee55ea66c3e41350d70532f1b40131dc</sys_update_name>
-        <sys_updated_by>Developer-NikhilP</sys_updated_by>
-        <sys_updated_on>2026-12-02 12:29:34</sys_updated_on>
+        <sys_updated_by>developer.abhinav</sys_updated_by>
+        <sys_updated_on>2026-12-04 11:35:41</sys_updated_on>
     </sys_script_include>
 </record_update>
