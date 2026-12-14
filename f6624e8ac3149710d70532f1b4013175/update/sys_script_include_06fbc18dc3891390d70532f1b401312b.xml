@@ -1,0 +1,133 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.StudentDuplicateDetector</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>StudentDuplicateDetector</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var StudentDuplicateDetector = Class.create();
+StudentDuplicateDetector.prototype = {
+    initialize: function() {},
+
+    checkRollNumberDuplicate: function(rollNo, excludeSysId) {
+        var cleanRollNo = rollNo ? String(rollNo).trim() : '';
+        if (!cleanRollNo) {
+            return false;
+        }
+
+        var cleanExcludeId = excludeSysId ? String(excludeSysId).trim() : '';
+        var gr = new GlideRecord('x_1790229_edusph_0_student');
+        gr.addQuery('roll_no', cleanRollNo);
+        if (cleanExcludeId) {
+            gr.addQuery('sys_id', '!=', cleanExcludeId);
+        }
+        gr.setLimit(1);
+        gr.query();
+
+        return gr.hasNext();
+    },
+
+
+    findPotentialDuplicates: function(email, mobile, name, dob, excludeSysId) {
+        var cleanEmail = email ? String(email).trim().toLowerCase() : '';
+        var cleanMobile = mobile ? String(mobile).trim() : '';
+        var cleanName = name ? String(name).trim().toLowerCase() : '';
+        var cleanDob = dob ? String(dob).trim() : '';
+        var cleanExcludeId = excludeSysId ? String(excludeSysId).trim() : '';
+
+        if (!cleanEmail && !cleanMobile && !(cleanName && cleanDob)) {
+            return [];
+        }
+
+        var tables = [
+            'x_1790229_edusph_0_admission_application',
+            'x_1790229_edusph_0_student'
+        ];
+        var seenIds = {};
+        var matchedSysIds = [];
+
+        for (var i = 0; i < tables.length; i++) {
+            var gr = new GlideRecord(tables[i]);
+            if (!gr.isValid()) {
+                continue;
+            }
+
+            var hasCondition = false;
+            var qc = null;
+
+            if (cleanEmail && gr.isValidField('email')) {
+                qc = gr.addQuery('email', cleanEmail);
+                hasCondition = true;
+            }
+
+            if (cleanMobile && gr.isValidField('mobile')) {
+                if (!hasCondition) {
+                    qc = gr.addQuery('mobile', cleanMobile);
+                    hasCondition = true;
+                } else {
+                    qc.addOrCondition('mobile', cleanMobile);
+                }
+            }
+
+            if (cleanName && cleanDob && gr.isValidField('name') && gr.isValidField('date_of_birth')) {
+                var dobEncoded = 'date_of_birth=' + cleanDob;
+                if (!hasCondition) {
+                    gr.addEncodedQuery(dobEncoded);
+                    hasCondition = true;
+                } else {
+                    gr.addEncodedQuery('^OR' + dobEncoded);
+                }
+            }
+
+            if (!hasCondition) {
+                continue;
+            }
+
+            if (cleanExcludeId) {
+                gr.addQuery('sys_id', '!=', cleanExcludeId);
+            }
+
+            gr.query();
+            while (gr.next()) {
+                var recordName = gr.isValidField('name') ? String(gr.getValue('name')).trim().toLowerCase() : '';
+                var recordDob = gr.isValidField('date_of_birth') ? String(gr.getValue('date_of_birth')).trim() : '';
+                var recordEmail = gr.isValidField('email') ? String(gr.getValue('email')).trim().toLowerCase() : '';
+                var recordMobile = gr.isValidField('mobile') ? String(gr.getValue('mobile')).trim() : '';
+
+                var emailMatch = cleanEmail && recordEmail === cleanEmail;
+                var mobileMatch = cleanMobile && recordMobile === cleanMobile;
+                var nameDobMatch = (cleanName && cleanDob) && (recordName === cleanName && recordDob === cleanDob);
+
+                if (emailMatch || mobileMatch || nameDobMatch) {
+                    var sysId = gr.getUniqueValue();
+                    if (!seenIds[sysId]) {
+                        seenIds[sysId] = true;
+                        matchedSysIds.push(sysId);
+                    }
+                }
+            }
+        }
+
+        return matchedSysIds;
+    },
+
+    type: 'StudentDuplicateDetector'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-07 10:34:18</sys_created_on>
+        <sys_id>06fbc18dc3891390d70532f1b401312b</sys_id>
+        <sys_mod_count>13</sys_mod_count>
+        <sys_name>StudentDuplicateDetector</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_06fbc18dc3891390d70532f1b401312b</sys_update_name>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:59:47</sys_updated_on>
+    </sys_script_include>
+</record_update>

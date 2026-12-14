@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.CourseOfferingDepartmentRef</api_name>
+        <caller_access/>
+        <client_callable>true</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>CourseOfferingDepartmentRef</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var CourseOfferingDepartmentRef = Class.create();
+CourseOfferingDepartmentRef.prototype = Object.extendsObject(global.AbstractAjaxProcessor, {
+
+    getDepartmentsByCollege: function(collegeId) {
+        var deptSysIds = [];
+
+        if (!collegeId) {
+            return 'sys_idIN';
+        }
+
+        var deptGr = new GlideRecord('x_1790229_edusph_0_department');
+        deptGr.addQuery('college', collegeId);
+        deptGr.addActiveQuery();
+        deptGr.query();
+
+        while (deptGr.next()) {
+            deptSysIds.push(deptGr.getUniqueValue());
+        }
+
+        return 'sys_idIN' + deptSysIds.join(',');
+    },
+
+    type: 'CourseOfferingDepartmentRef'
+});]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-10 07:17:08</sys_created_on>
+        <sys_id>ddabff7dc385d790d70532f1b401315c</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>CourseOfferingDepartmentRef</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_ddabff7dc385d790d70532f1b401315c</sys_update_name>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:17:08</sys_updated_on>
+    </sys_script_include>
+</record_update>

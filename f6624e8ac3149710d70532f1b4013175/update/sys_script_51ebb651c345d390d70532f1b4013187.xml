@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_admission_application</collection>
+        <condition>current.isNewRecord() || current.email.changes() || current.mobile.changes() || current.name.changes() || current.date_of_birth.changes()</condition>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Admission Duplicate Guard</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+
+    // Guard: ensure required fields exist before querying
+    var email = current.getValue('email') ? current.getValue('email').trim().toLowerCase() : '';
+    var mobile = current.getValue('mobile') ? current.getValue('mobile').replace(/\D/g, '') : '';
+    var fullName = current.getValue('name') ? current.getValue('name').trim().toLowerCase() : '';
+    var dob = current.getValue('date_of_birth') ? current.getValue('date_of_birth').trim() : '';
+
+    if (!email && !mobile && !(fullName && dob)) {
+        return;
+    }
+
+    var matches = [];
+    var matchList = [];
+    var seenKeys = {};
+
+    function recordMatch(sourceTable, gr) {
+        var id = gr.getUniqueValue();
+        var key = sourceTable + ':' + id;
+        if (!seenKeys[key]) {
+            seenKeys[key] = true;
+            matches.push({
+                table: sourceTable,
+                sys_id: id,
+                number: gr.isValidField('number') ? gr.getDisplayValue('number') : '',
+                name: gr.isValidField('name') ? gr.getDisplayValue('name') : ''
+            });
+            matchList.push(id);
+        }
+    }
+
+    // 1. Check existing Admission Applications (excluding current record)
+    var appGr = new GlideRecord('x_1790229_edusph_0_admission_application');
+    if (!current.isNewRecord()) {
+        appGr.addQuery('sys_id', '!=', current.getUniqueValue());
+    }
+
+    var appCond = null;
+    if (email) {
+        appCond = appGr.addQuery('email', current.getValue('email'));
+    }
+    if (mobile) {
+        if (!appCond) {
+            appCond = appGr.addQuery('mobile', current.getValue('mobile'));
+        } else {
+            appCond.addOrCondition('mobile', current.getValue('mobile'));
+        }
+    }
+    if (fullName && dob) {
+        var nameDobQuery = 'name=' + current.getValue('name') + '^date_of_birth=' + dob;
+        if (!appCond) {
+            appGr.addEncodedQuery(nameDobQuery);
+        } else {
+            appGr.addEncodedQuery(nameDobQuery + '^ORemail=' + current.getValue('email') + (mobile ? '^ORmobile=' + current.getValue('mobile') : ''));
+        }
+    }
+    appGr.query();
+    while (appGr.next()) {
+        recordMatch('x_1790229_edusph_0_admission_application', appGr);
+    }
+
+    // 2. Check existing Student records (verify exact table/field names in EduSphere scope)
+    var stuGr = new GlideRecord('x_1790229_edusph_0_student');
+    var stuCond = null;
+    if (email) {
+        stuCond = stuGr.addQuery('email', current.getValue('email'));
+    }
+    if (mobile) {
+        if (!stuCond) {
+            stuCond = stuGr.addQuery('mobile', current.getValue('mobile'));
+        } else {
+            stuCond.addOrCondition('mobile', current.getValue('mobile'));
+        }
+    }
+    if (fullName && dob) {
+        var stuNameDob = 'name=' + current.getValue('name') + '^date_of_birth=' + dob;
+        if (!stuCond) {
+            stuGr.addEncodedQuery(stuNameDob);
+        } else {
+            stuGr.addEncodedQuery(stuNameDob + '^ORemail=' + current.getValue('email') + (mobile ? '^ORmobile=' + current.getValue('mobile') : ''));
+        }
+    }
+    stuGr.query();
+    while (stuGr.next()) {
+        recordMatch('x_1790229_edusph_0_student', stuGr);
+    }
+
+    // Stop if no duplicates were found
+    if (matches.length === 0) {
+        return;
+    }
+
+    if (current.isValidField('duplicate_flag')) {
+        current.setValue('duplicate_flag', true);
+    }
+
+    // Find Degree College Administration employees for the same college as the application
+    var adminRecipients = [];
+    var collegeValue = current.getValue('college'); // Verify exact field name on Admission Application
+
+    if (collegeValue) {
+        var empGr = new GlideRecord('x_1790229_edusph_0_employee');
+        empGr.addQuery('designation', 'college_administrator');
+        empGr.addQuery('college', collegeValue); // Adjust if named differently (e.g., u_college / academic_institution)
+        empGr.query();
+
+        while (empGr.next()) {
+            // If Employee has a reference to sys_user (e.g., user / sys_user), prefer user sys_id:
+            var recipientId = empGr.getValue('user') || empGr.getValue('sys_user') || empGr.getValue('email');
+            if (recipientId && adminRecipients.indexOf(recipientId) === -1) {
+                adminRecipients.push(recipientId);
+            }
+        }
+    }
+
+    // Pass recipient list in parm1 and duplicate match summary in parm2
+    gs.eventQueue(
+        'x_1790229_edusph_0.duplicate_flagged',
+        current,
+        adminRecipients.join(','),
+        JSON.stringify({
+            matchCount: matches.length,
+            matchList: matchList
+        })
+    );
+
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-08 13:20:38</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>51ebb651c345d390d70532f1b4013187</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_name>Admission Duplicate Guard</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_51ebb651c345d390d70532f1b4013187</sys_update_name>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-10 10:32:45</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=51ebb651c345d390d70532f1b4013187"/>
+</record_update>

@@ -22,14 +22,15 @@
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" display="true" label="User" mandatory="true" max_length="32" name="user" reference="sys_user" reference_qual="roles=x_erp.student^EQ" reference_qual_condition="roles=x_erp.student^EQ" type="reference"/>
         <element attributes="edge_encryption_enabled=true" choice="1" label="Status" mandatory="true" max_length="40" name="status" type="choice">
             <choice>
-                <element inactive_on_update="false" label="Withdrawn" sequence="7" value="Withdrawn"/>
-                <element inactive_on_update="false" label="Alumni" sequence="9" value="Alumni"/>
+                <element inactive_on_update="false" label="Withdrawn" sequence="8" value="Withdrawn"/>
+                <element inactive_on_update="false" label="Alumni" sequence="10" value="Alumni"/>
+                <element inactive_on_update="false" label="Deferred Pending" sequence="5" value="Deferred Pending"/>
                 <element inactive_on_update="false" label="Alumini" sequence="1" value="Alumini"/>
                 <element inactive="true" inactive_on_update="true" label="Lateral Entry" sequence="0" value="Lateral Entry"/>
-                <element inactive_on_update="false" label="Deferred" sequence="5" value="Deferred"/>
+                <element inactive_on_update="false" label="Deferred" sequence="6" value="Deferred"/>
                 <element inactive_on_update="false" label="Dropout" sequence="4" value="Dropout"/>
-                <element inactive_on_update="false" label="Semester Repeat" sequence="6" value="Semester Repeat"/>
-                <element inactive_on_update="false" label="Transferred" sequence="8" value="Transferred"/>
+                <element inactive_on_update="false" label="Semester Repeat" sequence="7" value="Semester Repeat"/>
+                <element inactive_on_update="false" label="Transferred" sequence="9" value="Transferred"/>
                 <element inactive_on_update="false" label="Suspended" sequence="3" value="Suspended"/>
                 <element inactive_on_update="false" label="Terminated" sequence="0" value="Terminated"/>
                 <element inactive_on_update="false" label="Active" sequence="2" value="Active"/>

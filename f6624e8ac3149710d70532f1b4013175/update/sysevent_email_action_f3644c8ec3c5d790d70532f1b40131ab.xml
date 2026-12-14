@@ -1,0 +1,235 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sysevent_email_action">
+    <sysevent_email_action action="INSERT_OR_UPDATE">
+        <action_insert>false</action_insert>
+        <action_update>false</action_update>
+        <active>true</active>
+        <advanced_condition/>
+        <affected_field_on_event/>
+        <category display_value="Uncategorized" name="Uncategorized">c97d83137f4432005f58108c3ffa917a</category>
+        <collection>x_1790229_edusph_0_admission_application</collection>
+        <condition/>
+        <content_type>text/html</content_type>
+        <default_digest>false</default_digest>
+        <default_interval/>
+        <description/>
+        <digest_from/>
+        <digest_html/>
+        <digest_reply_to/>
+        <digest_separator_html><![CDATA[<p>&nbsp;</p>
+<hr>
+<p>&nbsp;</p>]]></digest_separator_html>
+        <digest_separator_text><![CDATA[\n--------------------------------------------------------------------------------\n]]></digest_separator_text>
+        <digest_subject/>
+        <digest_template/>
+        <digest_text/>
+        <digest_type>single</digest_type>
+        <digestable>false</digestable>
+        <enable_dynamic_translation>false</enable_dynamic_translation>
+        <event_name>x_1790229_edusph_0.duplicate_flagged</event_name>
+        <event_parm_1>true</event_parm_1>
+        <event_parm_2>true</event_parm_2>
+        <exclude_delegates>false</exclude_delegates>
+        <force_delivery>false</force_delivery>
+        <from/>
+        <generation_type>event</generation_type>
+        <importance/>
+        <include_attachments>false</include_attachments>
+        <item>event.parm1</item>
+        <item_table/>
+        <mandatory>false</mandatory>
+        <message/>
+        <message_html><![CDATA[<p>&nbsp;</p>
+<style>
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: #f4f6f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1f2937;
+    }
+    .wrapper {
+      width: 100%;
+      padding: 24px 12px;
+      box-sizing: border-box;
+    }
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      background-color: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 8px;
+      overflow: hidden;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+    .header {
+      background-color: #0f294a;
+      color: #ffffff;
+      padding: 20px 24px;
+    }
+    .header h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      letter-spacing: 0.2px;
+    }
+    .header p {
+      margin: 6px 0 0;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .content {
+      padding: 24px;
+      font-size: 14px;
+      line-height: 1.6;
+    }
+    .alert-banner {
+      background-color: #fffbeb;
+      border-left: 4px solid #d97706;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      border-radius: 4px;
+      color: #92400e;
+      font-weight: 500;
+    }
+    .details-table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0 20px;
+      font-size: 13px;
+    }
+    .details-table th,
+    .details-table td {
+      padding: 10px 12px;
+      border: 1px solid #e5e7eb;
+      text-align: left;
+      vertical-align: top;
+    }
+    .details-table th {
+      background-color: #f9fafb;
+      color: #374151;
+      width: 34%;
+      font-weight: 600;
+    }
+    .code-box {
+      background-color: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 12px;
+      color: #0f172a;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .footer {
+      background-color: #f9fafb;
+      padding: 16px 24px;
+      font-size: 12px;
+      color: #6b7280;
+      border-top: 1px solid #e5e7eb;
+    }
+  </style>
+<div class="wrapper">
+<div class="container">
+<div class="header">
+<h1>EduSphere University ERP &mdash; Duplicate Alert</h1>
+<p>Event: x_1790229_edusph_0.duplicate_flagged</p>
+</div>
+<div class="content">
+<div class="alert-banner">Potential duplicate record(s) detected for Admission Application ${current.number} (${current.college.getDisplayValue()}).</div>
+<p>Hello Degree College Admin,</p>
+<p>The <strong>Admission Duplicate Guard</strong> business rule detected one or more matching records across <em>Admission Application</em> and <em>Student</em> for <strong>${current.college.getDisplayValue()}</strong> based on email, mobile number, or name + date of birth.</p>
+<table class="details-table">
+<tbody>
+<tr>
+<th>Application Number</th>
+<td>${current.number}</td>
+</tr>
+<tr>
+<th>College</th>
+<td>${current.college.getDisplayValue()}</td>
+</tr>
+<tr>
+<th>Applicant Name</th>
+<td>${current.name}</td>
+</tr>
+<tr>
+<th>Email</th>
+<td>${current.email}</td>
+</tr>
+<tr>
+<th>Mobile</th>
+<td>${current.mobile}</td>
+</tr>
+<tr>
+<th>Date of Birth</th>
+<td>${current.date_of_birth}</td>
+</tr>
+<tr>
+<th>Notified Recipients (parm1)</th>
+<td>${event.parm1}</td>
+</tr>
+<tr>
+<th>Match Details (parm2)</th>
+<td>
+<div class="code-box">${event.parm2}</div>
+</td>
+</tr>
+<tr>
+<th>Duplicate Flag</th>
+<td>${current.duplicate_flag}</td>
+</tr>
+</tbody>
+</table>
+<p>Please review the matched records in ServiceNow and verify whether this application should be merged, held for review, or approved.</p>
+</div>
+<div class="footer">Automated notification from EduSphere University ERP System (ServiceNow).</div>
+</div>
+</div>]]></message_html>
+        <message_list/>
+        <message_text/>
+        <name>PotentialDuplicates</name>
+        <omit_watermark>false</omit_watermark>
+        <order>100</order>
+        <push_message_only>false</push_message_only>
+        <recipient_fields/>
+        <recipient_groups/>
+        <recipient_users/>
+        <reply_to/>
+        <send_self>true</send_self>
+        <sms_alternate/>
+        <style/>
+        <subject>Potential Duplicates Detected - Admission Application ${current.number}</subject>
+        <subscribable>false</subscribable>
+        <sys_class_name>sysevent_email_action</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-10 07:58:03</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>f3644c8ec3c5d790d70532f1b40131ab</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_name>PotentialDuplicates</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sysevent_email_action_f3644c8ec3c5d790d70532f1b40131ab</sys_update_name>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-10 10:28:46</sys_updated_on>
+        <sys_version>2</sys_version>
+        <template display_value="Unsubscribe and Preferences">7ed0481f3b0b2200c869c2c703efc487</template>
+        <type>email</type>
+        <weight>0</weight>
+    </sysevent_email_action>
+    <sys_es_latest_script action="INSERT_OR_UPDATE">
+        <id>f3644c8ec3c5d790d70532f1b40131ab</id>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-10 07:59:48</sys_created_on>
+        <sys_id>f0e54842c309d790d70532f1b4013100</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-10 07:59:48</sys_updated_on>
+        <table>sysevent_email_action</table>
+        <use_es_latest>true</use_es_latest>
+    </sys_es_latest_script>
+</record_update>

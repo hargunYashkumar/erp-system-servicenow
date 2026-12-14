@@ -1,0 +1,542 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.StudentLifecycleEngine</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description/>
+        <mobile_callable>false</mobile_callable>
+        <name>StudentLifecycleEngine</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var StudentLifecycleEngine = Class.create();
+StudentLifecycleEngine.prototype = {
+    initialize: function() {},
+
+
+validateStatusChange: function(studentGR, newStatus, params) {
+    
+
+    if (!studentGR || !newStatus) {
+        return {
+            valid: false,
+            reason: 'Student record and target status are required.'
+        };
+    }
+
+    // Only enforce validation when target status is 'Deferred'
+    if (newStatus !== 'Deferred') {
+        return {
+            valid: true,
+            reason: ''
+        };
+    }
+
+    var studentSysId = String(studentGR.getUniqueValue() || '').trim();
+    if (!studentSysId || !this._hasApprovedRecord(studentSysId)) {
+        return {
+            valid: false,
+            reason: 'Student status cannot be set to Deferred without an Approved record in the Approval table.'
+        };
+    }
+
+    return {
+        valid: true,
+        reason: ''
+    };
+},
+
+_hasApprovedRecord: function(documentSysId) {
+    if (!documentSysId) {
+        return false;
+    }
+
+    var apprGR = new GlideRecord('sysapproval_approver');
+    apprGR.addQuery('document_id', documentSysId);
+	apprGR.addQuery('approver',params.college.principal.user);
+    apprGR.addQuery('state', 'approved');
+    apprGR.setLimit(1);
+    apprGR.query();
+
+    return apprGR.hasNext();
+},
+    /**
+     * Executes Branch Transfer / Readmission:
+     * - Marks oldStudent.status = 'Transferred' (preserves old attendance, marks, and fees read-only)
+     * - Inserts a NEW x_1790229_edusph_0_student record with new roll_no, previous_enrollment,
+     *   user, category, admitted_on = today, status = 'Active', college, program, section, lab_batch
+     * - Copies/links verified StudentDocument records and queues Transfer Confirmation event
+     */
+    executeBranchTransferOrReadmission: function(oldStudentSysId, targetCollegeId, targetProgramId, targetSectionId, reason) {
+        if (!oldStudentSysId) {
+            return { success: false, newStudentSysId: '', newRollNo: '', message: 'Missing source Student sys_id.' };
+        }
+
+        var oldStudentGR = new GlideRecord('x_1790229_edusph_0_student');
+        if (!oldStudentGR.get(oldStudentSysId)) {
+            return { success: false, newStudentSysId: '', newRollNo: '', message: 'Source Student not found: ' + oldStudentSysId };
+        }
+
+        var collegeId = targetCollegeId || this._safeGetValue(oldStudentGR, 'college');
+        var programId = targetProgramId || this._safeGetValue(oldStudentGR, 'program');
+
+        var check = this.validateStatusChange(oldStudentGR, 'Transferred', {
+            target_college_id: collegeId,
+            target_program_id: programId,
+            target_section_id: targetSectionId || ''
+        });
+        if (!check.valid) {
+            return { success: false, newStudentSysId: '', newRollNo: '', message: check.reason };
+        }
+
+        // 1. Mark old student record as Transferred (leaves historical attendance, marks, and fees read-only)
+        oldStudentGR.setValue('status', 'Transferred');
+        if (reason && oldStudentGR.isValidField('transfer_reason')) {
+            oldStudentGR.setValue('transfer_reason', reason);
+        }
+        oldStudentGR.update();
+
+        // 2. Resolve target section, lab batch, new roll_no, and today's date
+        var sectionId = targetSectionId || this._findAvailableSection(collegeId, programId);
+        var labBatchId = this._findMatchingLabBatch(sectionId, oldStudentGR);
+        var newRollNo = this._generateTransferRollNo(oldStudentGR);
+        var todayStr = new GlideDate().getValue();
+
+        // 3. Insert new linked Student record
+        var newStudentGR = new GlideRecord('x_1790229_edusph_0_student');
+        newStudentGR.initialize();
+
+        if (newStudentGR.isValidField('roll_no')) {
+            newStudentGR.setValue('roll_no', newRollNo);
+        }
+        if (newStudentGR.isValidField('previous_enrollment')) {
+            newStudentGR.setValue('previous_enrollment', oldStudentSysId);
+        }
+        if (newStudentGR.isValidField('user') && oldStudentGR.isValidField('user')) {
+            newStudentGR.setValue('user', oldStudentGR.getValue('user'));
+        }
+        if (newStudentGR.isValidField('name') && oldStudentGR.isValidField('name')) {
+            newStudentGR.setValue('name', oldStudentGR.getValue('name'));
+        }
+        if (newStudentGR.isValidField('category') && oldStudentGR.isValidField('category')) {
+            newStudentGR.setValue('category', oldStudentGR.getValue('category'));
+        }
+        if (newStudentGR.isValidField('admitted_on')) {
+            newStudentGR.setValue('admitted_on', todayStr);
+        }
+        if (newStudentGR.isValidField('status')) {
+            newStudentGR.setValue('status', 'Active');
+        }
+        if (newStudentGR.isValidField('college') && collegeId) {
+            newStudentGR.setValue('college', collegeId);
+        }
+        if (newStudentGR.isValidField('program') && programId) {
+            newStudentGR.setValue('program', programId);
+        }
+        if (newStudentGR.isValidField('section') && sectionId) {
+            newStudentGR.setValue('section', sectionId);
+        }
+        if (newStudentGR.isValidField('lab_batch') && labBatchId) {
+            newStudentGR.setValue('lab_batch', labBatchId);
+        }
+        if (newStudentGR.isValidField('semester') && oldStudentGR.isValidField('semester')) {
+            newStudentGR.setValue('semester', oldStudentGR.getValue('semester'));
+        }
+
+        var newStudentSysId = newStudentGR.insert();
+        if (!newStudentSysId) {
+            return {
+                success: false,
+                newStudentSysId: '',
+                newRollNo: '',
+                message: 'Could not insert new Student record for transfer.'
+            };
+        }
+
+        // 4. Copy/link verified StudentDocument records
+        this._copyVerifiedDocuments(oldStudentSysId, newStudentSysId);
+
+        // 5. Send Transfer Confirmation notification event
+        if (gs.eventQueue) {
+            gs.eventQueue(
+                'x_1790229_edusph_0.student.transferred',
+                newStudentGR,
+                oldStudentSysId,
+                newRollNo
+            );
+        }
+
+        return {
+            success: true,
+            newStudentSysId: newStudentSysId,
+            newRollNo: newRollNo,
+            message: 'Branch transfer completed. New Student Roll No: ' + newRollNo
+        };
+    },
+
+    _getRollLabel: function(studentGR) {
+        return studentGR.getDisplayValue('roll_no') || studentGR.getValue('roll_no') || studentGR.getUniqueValue();
+    },
+
+    _safeGetValue: function(gr, fieldName) {
+        if (!gr || !fieldName || !gr.isValidField(fieldName)) {
+            return '';
+        }
+        return gr.getValue(fieldName) || '';
+    },
+
+    _getSemesterRecord: function(studentGR) {
+        var semId = this._safeGetValue(studentGR, 'semester');
+        if (!semId) {
+            return null;
+        }
+        var semGR = new GlideRecord('x_1790229_edusph_0_semester');
+        if (semGR.get(semId)) {
+            return semGR;
+        }
+        return null;
+    },
+
+    _hasVacantSeat: function(collegeId, programId, sectionId) {
+        if (!collegeId || !programId) {
+            return false;
+        }
+
+        var cpGR = new GlideRecord('x_1790229_edusph_0_coll_prog');
+        cpGR.addQuery('college', collegeId);
+        cpGR.addQuery('program', programId);
+        if (cpGR.isValidField('active')) {
+            cpGR.addQuery('active', true);
+        }
+        cpGR.setLimit(1);
+        cpGR.query();
+        if (!cpGR.next()) {
+            return false;
+        }
+
+        var programSeats = 0;
+        if (cpGR.isValidField('intake_seats')) {
+            programSeats = parseInt(cpGR.getValue('intake_seats'), 10) || 0;
+        } else if (cpGR.isValidField('total_seats')) {
+            programSeats = parseInt(cpGR.getValue('total_seats'), 10) || 0;
+        }
+        if (programSeats < 1) {
+            return false;
+        }
+
+        if (sectionId) {
+            var secGR = new GlideRecord('x_1790229_edusph_0_section');
+            if (!secGR.get(sectionId)) {
+                return false;
+            }
+            var maxSeats = 0;
+            if (secGR.isValidField('strength')) {
+                maxSeats = parseInt(secGR.getValue('strength'), 10) || 0;
+            } else if (secGR.isValidField('capacity')) {
+                maxSeats = parseInt(secGR.getValue('capacity'), 10) || 0;
+            }
+            if (maxSeats < 1) {
+                return false;
+            }
+
+            var countGA = new GlideAggregate('x_1790229_edusph_0_student');
+            countGA.addQuery('section', sectionId);
+            countGA.addQuery('status', 'Active');
+            countGA.addAggregate('COUNT');
+            countGA.query();
+
+            var enrolled = 0;
+            if (countGA.next()) {
+                enrolled = parseInt(countGA.getAggregate('COUNT'), 10) || 0;
+            }
+            return (maxSeats - enrolled) >= 1;
+        }
+
+        return true;
+    },
+
+    _findAvailableSection: function(collegeId, programId) {
+        var secGR = new GlideRecord('x_1790229_edusph_0_section');
+        secGR.addQuery('college', collegeId);
+        secGR.addQuery('program', programId);
+        if (secGR.isValidField('active')) {
+            secGR.addQuery('active', true);
+        }
+        secGR.query();
+
+        while (secGR.next()) {
+            var secId = secGR.getUniqueValue();
+            if (this._hasVacantSeat(collegeId, programId, secId)) {
+                return secId;
+            }
+        }
+        return '';
+    },
+
+    _findMatchingLabBatch: function(sectionId, oldStudentGR) {
+        if (!sectionId) {
+            return '';
+        }
+        var batchGR = new GlideRecord('x_1790229_edusph_0_lab_batch');
+        if (batchGR.isValidField('section')) {
+            batchGR.addQuery('section', sectionId);
+        }
+        if (batchGR.isValidField('active')) {
+            batchGR.addQuery('active', true);
+        }
+        batchGR.setLimit(1);
+        batchGR.query();
+        return batchGR.next() ? batchGR.getUniqueValue() : this._safeGetValue(oldStudentGR, 'lab_batch');
+    },
+
+    _generateTransferRollNo: function(oldStudentGR) {
+        var baseRoll = this._safeGetValue(oldStudentGR, 'roll_no') || 'STU';
+        var suffix = String(new GlideDateTime().getNumericValue()).slice(-4);
+        return baseRoll + '-TR' + suffix;
+    },
+
+    _copyVerifiedDocuments: function(oldStudentSysId, newStudentSysId) {
+        var docGR = new GlideRecord('x_1790229_edusph_0_student_document');
+        if (!docGR.isValid()) {
+            return;
+        }
+        docGR.addQuery('student', oldStudentSysId);
+        if (docGR.isValidField('verified')) {
+            docGR.addQuery('verified', true);
+        }
+        docGR.query();
+
+        while (docGR.next()) {
+            var copyGR = new GlideRecord('x_1790229_edusph_0_student_document');
+            copyGR.initialize();
+            copyGR.setValue('student', newStudentSysId);
+            if (copyGR.isValidField('document_type') && docGR.isValidField('document_type')) {
+                copyGR.setValue('document_type', docGR.getValue('document_type'));
+            }
+            if (copyGR.isValidField('verified') && docGR.isValidField('verified')) {
+                copyGR.setValue('verified', docGR.getValue('verified'));
+            }
+            if (copyGR.isValidField('copied_from')) {
+                copyGR.setValue('copied_from', docGR.getUniqueValue());
+            }
+            copyGR.insert();
+        }
+    },
+
+	checkStatusClient: function() {
+        var studentId = String(this.getParameter('sysparm_student_id') || '').trim();
+        var newStatus = String(this.getParameter('sysparm_status') || '').trim();
+        var semId = String(this.getParameter('sysparm_semester_id') || '').trim();
+        var collegeId = String(this.getParameter('sysparm_college_id') || '').trim();
+        var programId = String(this.getParameter('sysparm_program_id') || '').trim();
+        var sectionId = String(this.getParameter('sysparm_section_id') || '').trim();
+
+        var result = {
+            valid: true,
+            reason: ''
+        };
+
+        if (newStatus === 'Withdrawn') {
+            result = this._validateWithdrawn(studentId, semId);
+        } else if (newStatus === 'Branch Transfer') {
+            result = this._validateBranchTransfer(studentId, semId, collegeId, programId, sectionId);
+        }
+
+        return JSON.stringify(result);
+    },
+
+    _validateWithdrawn: function(studentId, semId) {
+        if (!semId && studentId) {
+            var stuGR = new GlideRecord('x_1790229_edusph_0_student');
+            if (stuGR.get(studentId)) {
+                semId = String(stuGR.getValue('semester') || '').trim();
+            }
+        }
+
+        if (!semId) {
+            return {
+                valid: false,
+                reason: 'Semester is missing; cannot validate Withdrawn window (within 30 days of semester start date).'
+            };
+        }
+
+        var semGR = new GlideRecord('x_1790229_edusph_0_semester');
+        if (!semGR.get(semId)) {
+            return {
+                valid: false,
+                reason: 'Associated semester record not found for Withdrawn validation.'
+            };
+        }
+
+        var startDateStr = String(semGR.getValue('start_date') || '').trim();
+        if (!startDateStr) {
+            return {
+                valid: false,
+                reason: 'Semester start date is not set; Withdrawn status cannot be validated.'
+            };
+        }
+
+        var deadlineGD = new GlideDate();
+        deadlineGD.setValue(startDateStr);
+        deadlineGD.addDays(30);
+
+        var todayGD = new GlideDate();
+        if (todayGD.compareTo(deadlineGD) > 0 && !this._hasPrincipalOverride(studentId)) {
+            return {
+                valid: false,
+                reason: 'Withdrawal window expired: today is past 30 days from semester start date (' + startDateStr + ') without Principal override.'
+            };
+        }
+
+        return { valid: true, reason: '' };
+    },
+
+    _hasPrincipalOverride: function(studentId) {
+        if (!studentId) {
+            return false;
+        }
+        var stuGR = new GlideRecord('x_1790229_edusph_0_student');
+        if (stuGR.get(studentId) && stuGR.isValidField('principal_override')) {
+            return String(stuGR.getValue('principal_override') || '') === 'true';
+        }
+        return false;
+    },
+
+    _validateBranchTransfer: function(studentId, semId, collegeId, programId, sectionId) {
+        if (!semId && studentId) {
+            var stuGR = new GlideRecord('x_1790229_edusph_0_student');
+            if (stuGR.get(studentId)) {
+                semId = String(stuGR.getValue('semester') || '').trim();
+                if (!collegeId) {
+                    collegeId = String(stuGR.getValue('college') || '').trim();
+                }
+                if (!programId) {
+                    programId = String(stuGR.getValue('program') || '').trim();
+                }
+                if (!sectionId) {
+                    sectionId = String(stuGR.getValue('section') || '').trim();
+                }
+            }
+        }
+
+        if (!semId) {
+            return {
+                valid: false,
+                reason: 'Student semester is required for Branch Transfer validation.'
+            };
+        }
+
+        var semGR = new GlideRecord('x_1790229_edusph_0_semester');
+        if (!semGR.get(semId)) {
+            return {
+                valid: false,
+                reason: 'Semester record not found for Branch Transfer validation.'
+            };
+        }
+
+        var semNumber = parseInt(semGR.getValue('number'), 10);
+        if (isNaN(semNumber) || semNumber < 2) {
+            return {
+                valid: false,
+                reason: 'Branch Transfer is not allowed during or before Semester 1 (current semester number must be 2 or higher).'
+            };
+        }
+
+        if (!this._hasVacantSectionSeat(sectionId, collegeId, programId)) {
+            return {
+                valid: false,
+                reason: 'No vacant seat available in the target Section for Branch Transfer.'
+            };
+        }
+
+        if (!this._hasVacantProgramSeat(collegeId, programId)) {
+            return {
+                valid: false,
+                reason: 'No vacant seat available in College Program for Branch Transfer.'
+            };
+        }
+
+        return { valid: true, reason: '' };
+    },
+
+    _hasVacantSectionSeat: function(sectionId, collegeId, programId) {
+        var secGR = new GlideRecord('x_1790229_edusph_0_section');
+        if (sectionId && secGR.get(sectionId)) {
+            var strength = parseInt(secGR.getValue('strength'), 10) || 0;
+            var enrolled = this._countActiveStudentsInSection(secGR.getUniqueValue());
+            return (strength - enrolled) >= 1;
+        }
+
+        if (!collegeId || !programId) {
+            return false;
+        }
+
+        var searchSec = new GlideRecord('x_1790229_edusph_0_section');
+        searchSec.addQuery('college', collegeId);
+        searchSec.addQuery('program', programId);
+        searchSec.query();
+
+        while (searchSec.next()) {
+            var cap = parseInt(searchSec.getValue('strength'), 10) || 0;
+            var count = this._countActiveStudentsInSection(searchSec.getUniqueValue());
+            if ((cap - count) >= 1) {
+                return true;
+            }
+        }
+        return false;
+    },
+
+    _countActiveStudentsInSection: function(sectionSysId) {
+        var gaCount = new GlideAggregate('x_1790229_edusph_0_student');
+        gaCount.addQuery('section', sectionSysId);
+        gaCount.addQuery('status', '!=', 'Withdrawn');
+        gaCount.addQuery('status', '!=', 'Transferred');
+        gaCount.addAggregate('COUNT');
+        gaCount.query();
+
+        if (gaCount.next()) {
+            return parseInt(gaCount.getAggregate('COUNT'), 10) || 0;
+        }
+        return 0;
+    },
+
+    _hasVacantProgramSeat: function(collegeId, programId) {
+        if (!collegeId || !programId) {
+            return true;
+        }
+
+        var cpGR = new GlideRecord('x_1790229_edusph_0_coll_prog');
+        cpGR.addQuery('college', collegeId);
+        cpGR.addQuery('program', programId);
+        cpGR.setLimit(1);
+        cpGR.query();
+
+        if (!cpGR.next()) {
+            return false;
+        }
+
+        if (cpGR.isValidField('intake_seats') && cpGR.isValidField('filled_seats')) {
+            var intake = parseInt(cpGR.getValue('intake_seats'), 10) || 0;
+            var filled = parseInt(cpGR.getValue('filled_seats'), 10) || 0;
+            return (intake - filled) >= 1;
+        }
+
+        return true;
+    },
+
+    type: 'StudentLifecycleEngine'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-08 06:19:08</sys_created_on>
+        <sys_id>4aea999dc3099390d70532f1b401317c</sys_id>
+        <sys_mod_count>9</sys_mod_count>
+        <sys_name>StudentLifecycleEngine</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy>read</sys_policy>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_4aea999dc3099390d70532f1b401317c</sys_update_name>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:57:28</sys_updated_on>
+    </sys_script_include>
+</record_update>

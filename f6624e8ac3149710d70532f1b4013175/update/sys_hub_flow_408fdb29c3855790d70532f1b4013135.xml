@@ -1,0 +1,1164 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_hub_flow">
+    <sys_hub_flow action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>true</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,timeFromCreateToActivate=1194000,viewActivatedIn=naturalLanguage</attributes>
+        <authored_on_release_version>29000</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description/>
+        <display_name_after_preview/>
+        <flow_priority>MEDIUM</flow_priority>
+        <generation_source/>
+        <internal_name>student_lifecycle_status_change</internal_name>
+        <label_cache>[{"name":"ff93d79c-1839-4813-9c75-33f66ed1bfed.record","label":"3 - Update Record➛Student Record","reference":"x_1790229_edusph_0_student","reference_display":"Student","type":"reference","base_type":"reference","usedInstances":{},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"Updated_1.current","label":"Trigger - Record Updated➛Student Record","reference":"x_1790229_edusph_0_student","reference_display":"Student","type":"reference","base_type":"reference","choices":[{"order":0.0}],"usedInstances":{"ff93d79c-1839-4813-9c75-33f66ed1bfed":["record"],"a44bd07c-e512-4400-9d94-0cf2a8c86851":["record"]},"attributes":{"":""}},{"name":"a44bd07c-e512-4400-9d94-0cf2a8c86851.approval_state","label":"1 - Ask For Approval➛Approval State","reference_display":"Approval State","type":"choice","base_type":"choice","choices":[{"label":"-- None --","value":"","order":0.0},{"label":"Not Yet Requested","value":"not requested","order":1.0},{"label":"Requested","value":"requested","order":2.0},{"label":"Approved","value":"approved","order":3.0},{"label":"Rejected","value":"rejected","order":4.0},{"label":"Cancelled","value":"cancelled","order":5.0},{"label":"No Longer Required","value":"not_required","order":6.0},{"label":"Skipped","value":"skipped","order":7.0}],"usedInstances":{},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"Updated_1.current.college.principal.user","label":"Trigger - Record Updated➛Student Record➛College➛Principal➛User","reference":"sys_user","reference_display":"User","type":"reference","base_type":"reference","parent_table_name":"x_1790229_edusph_0_employee","column_name":"user","choices":[{"order":0.0}],"usedInstances":{"a44bd07c-e512-4400-9d94-0cf2a8c86851":["approval_conditions"]}}]</label_cache>
+        <master_snapshot>23f32fa1c3c55790d70532f1b40131d8</master_snapshot>
+        <master_snapshot_digest/>
+        <name>Student Lifecycle Status Change</name>
+        <natlang/>
+        <outputs/>
+        <pre_compiled>false</pre_compiled>
+        <remote_trigger_id>4014a3e1c3c55790d70532f1b4013126</remote_trigger_id>
+        <run_as>user</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <show_draft_actions>false</show_draft_actions>
+        <show_triggered_flows>false</show_triggered_flows>
+        <status>published</status>
+        <substatus/>
+        <sys_class_name>sys_hub_flow</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:33:36</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>408fdb29c3855790d70532f1b4013135</sys_id>
+        <sys_mod_count>20</sys_mod_count>
+        <sys_name>Student Lifecycle Status Change</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_hub_flow_408fdb29c3855790d70532f1b4013135</sys_update_name>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:36</sys_updated_on>
+        <type>flow</type>
+        <updation_source/>
+        <version>2</version>
+        <version_record>ec14a3e1c3c55790d70532f1b40131cc</version_record>
+    </sys_hub_flow>
+    <sys_translated_text action="delete_multiple" query="documentkey=408fdb29c3855790d70532f1b4013135"/>
+    <sys_variable_value action="delete_multiple" query="document_key=408fdb29c3855790d70532f1b4013135"/>
+    <sys_flow_record_trigger action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <condition table="x_1790229_edusph_0_student">status=Deferred Pending<item display_value="Deferred Pending" endquery="false" field="status" goto="false" newquery="false" operator="=" or="false" value="Deferred Pending"/>
+        </condition>
+        <name/>
+        <on_delete>false</on_delete>
+        <on_insert>false</on_insert>
+        <on_update>true</on_update>
+        <published_version/>
+        <run_flow_in>background</run_flow_in>
+        <run_on_extended>false</run_on_extended>
+        <run_when_setting>both</run_when_setting>
+        <run_when_user_list/>
+        <run_when_user_setting>any</run_when_user_setting>
+        <sys_class_name>sys_flow_record_trigger</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:33</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>4014a3e1c3c55790d70532f1b4013126</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_overrides/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:33</sys_updated_on>
+        <table>x_1790229_edusph_0_student</table>
+        <trigger_definition/>
+    </sys_flow_record_trigger>
+    <sys_trigger_runner_mapping action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <data>{"run_flow_in":"background","run_when_user_list":[],"run_when_setting":"both","run_when_user_setting":"any","run_on_extended":"false"}</data>
+        <identifier>408fdb29c3855790d70532f1b4013135</identifier>
+        <identifier_type>flow</identifier_type>
+        <runner>FDTriggerRunner</runner>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:33</sys_created_on>
+        <sys_id>4c14a3e1c3c55790d70532f1b4013126</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:33</sys_updated_on>
+        <trigger display_value="">4014a3e1c3c55790d70532f1b4013126</trigger>
+    </sys_trigger_runner_mapping>
+    <sys_trigger_runner_mapping action="delete_multiple" query="identifier=408fdb29c3855790d70532f1b4013135^sys_idNOT IN4c14a3e1c3c55790d70532f1b4013126"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=408fdb29c3855790d70532f1b4013135"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=408fdb29c3855790d70532f1b4013135^sys_idNOT IN8c8fdb29c3855790d70532f1b4013135"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>408fdb29c3855790d70532f1b4013135</id>
+        <name>Student Lifecycle Status Change</name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:33:36</sys_created_on>
+        <sys_id>8c8fdb29c3855790d70532f1b4013135</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:33:36</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=8c8fdb29c3855790d70532f1b4013135"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=408fdb29c3855790d70532f1b4013135^sys_idNOT IN7dff1f69c3855790d70532f1b40131fd,adff1f69c3855790d70532f1b40131bc,edff1f69c3855790d70532f1b40131f1"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>child_label=FDChangeDetails,child_name=FDChangeDetails,child_type=object,child_type_label=Object,co_type_name=FDCollection,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=array.object,uiTypeLabel=Array.Object</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>changed_fields</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Changed Fields</label>
+        <mandatory>false</mandatory>
+        <max_length>4000</max_length>
+        <model display_value="Student Lifecycle Status Change">408fdb29c3855790d70532f1b4013135</model>
+        <model_id>408fdb29c3855790d70532f1b4013135</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_408fdb29c3855790d70532f1b4013135</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:35:38</sys_created_on>
+        <sys_id>7dff1f69c3855790d70532f1b40131fd</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:35:38</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=7dff1f69c3855790d70532f1b40131fd"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name,uiTypeLabel=Table Name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Student Lifecycle Status Change">408fdb29c3855790d70532f1b4013135</model>
+        <model_id>408fdb29c3855790d70532f1b4013135</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_408fdb29c3855790d70532f1b4013135</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:35:37</sys_created_on>
+        <sys_id>adff1f69c3855790d70532f1b40131bc</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:13</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=adff1f69c3855790d70532f1b40131bc"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id,uiTypeLabel=Document ID</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Student Lifecycle Status Change">408fdb29c3855790d70532f1b4013135</model>
+        <model_id>408fdb29c3855790d70532f1b4013135</model_id>
+        <model_table>sys_hub_flow</model_table>
+        <name>var__m_sys_hub_flow_input_408fdb29c3855790d70532f1b4013135</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:35:37</sys_created_on>
+        <sys_id>edff1f69c3855790d70532f1b40131f1</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:13</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=edff1f69c3855790d70532f1b40131f1"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=408fdb29c3855790d70532f1b4013135"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=408fdb29c3855790d70532f1b4013135"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=408fdb29c3855790d70532f1b4013135^sys_idNOT INd5ff5329c3855790d70532f1b4013140"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment/>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">408fdb29c3855790d70532f1b4013135</flow>
+        <generation_source/>
+        <name>Updated</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:35:36</sys_created_on>
+        <sys_id>d5ff5329c3855790d70532f1b4013140</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:30</sys_updated_on>
+        <trigger_definition display_value="Updated">bb695e60c31322002841b63b12d3aea5</trigger_definition>
+        <trigger_inputs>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</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>record_update</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=408fdb29c3855790d70532f1b4013135^sys_idNOT IN2d8267edc3855790d70532f1b40131ef,396067a9c3855790d70532f1b401318e,e4b2ebedc3855790d70532f1b40131f0"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">408fdb29c3855790d70532f1b4013135</flow>
+        <generation_source/>
+        <order>3</order>
+        <parent_ui_id>7f33dce0-d57c-4d57-b4dd-c10bd3abb282</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:46:49</sys_created_on>
+        <sys_id>2d8267edc3855790d70532f1b40131ef</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:54:25</sys_updated_on>
+        <ui_id>ff93d79c-1839-4813-9c75-33f66ed1bfed</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1T2WrbQBT9FTPPQmhx3NhvJcZQSBOIU7+kQYxmruyB0dJZHLvG/94raSS7zoIDeWigervrnHN0z8OOCE4mZAg8CMfhiMVhHEdBEF0Ow3QUp2HEYwoQEo8UNAfsVMBKxTFeU2nrxG73o+LUAE9Cn1mloDD7Pda50JWk24VrwwxbCcmxTiYPjx6pqMKNBhSZ7E5K50KSNAWJrXcdplOMZlvVMS+ZzRFXIrrktZucusrg2xQrOFTDCQOPwMZAwQGBZFRq8EhOC2RZqi2ZGGUxoYDy20Ju+46VKExLNKcbLX7jy8Og7ssAmTEnQh8mTqA2nU2poXPczIxVvV6lYKBbTThk1EpzdZxrG24rI8qiHTE0ld10KW1e3LSKkH7B0f+wGkFAVfOskbe0svmqfLrrQM5E0UjiKMqSUdlH1BglUmtqODsCEhqNc1pVolgmlSrXohlGKLm/lBj4mSyf8E0tloVPWY3bR1WpP8P8tEkvqBI1ie+4Bof3HtFbfSWp1gcqqGHyy9ZIWmKOQtKo0EiQNJdQDzMlKvMVn1qDA7733NEH0ZsXBoeDam5dHx29NtRY/dMGQcyntVgK+PObf6XrfT44A2Xng5kAyfULsJ0PDOQIz0DS0vjbCveuOFi4Yu+GD7NDOAqa778p/l1TpBdvnRsbH67raOfBGJsk/DIOomicALe6WiVBoo1ttHxmj3lfeJ8jzoDYOeK++fUvQ+5McZq7Pp4d3LQFZ4aLD/PC5WdygaPx6W3w2vE//gF89dtYCAkAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=2d8267edc3855790d70532f1b40131ef"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Ask For Approval">f8f2e9920b10030085c083eb37673abd</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f8f2e9920b10030085c083eb37673abd</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">408fdb29c3855790d70532f1b4013135</flow>
+        <generation_source/>
+        <order>1</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:37:33</sys_created_on>
+        <sys_id>396067a9c3855790d70532f1b401318e</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:54:25</sys_updated_on>
+        <ui_id>a44bd07c-e512-4400-9d94-0cf2a8c86851</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1YW2+bMBj9KxXPKTMhENK3alGlTbtIveylqpBjfzSeHGDYbM2i/Pd9BgNZ0qXpRqV26kuEv8+X4+NzfMn1yhHcOXFgFPoB/owTn3hDj0QQRhGbEMqiMAxGvjNwUroArEnzvMi+UxkXQFWWYgILpcngJxcql3T5pYuwuZC8gNQ5ub4ZODktsBcNhXOy2kodCkPSGUisempxHJ03OP4IUC9zk1C6EOmtLX+w3Vw0wazgBtZw4MCdhpQD4kmoVDBwFjTlVGfFso1g1/xzKrvAXKS6nvCC3inxE8fzQmIqJoBTZJaNthhbpupwMqWaIpKS6bJoicsEA1WTwyGhpdRvN2N1hc+5FjjJqommM9m0zmS5SD/VjDhtBxsLUyoEAbmZqYFu55FczLMf5w3KM5FWpNikzBiVbYlqpG5WaoNn5ZTicovlOrLDM0hY4IjxAtcJI7FZLFGNgqAX7q3EgpvI7AeiU+I2dSkzM3RxBah7hvFpFf5CC2Gm+xG7wcZmuKtUfCvhndFROJyFExLxY56Q2fEo8oNjyoAcQ+gFEPCQBZ7vrAeOWqq3kirVEYUrFH8rzTRr2ixBcc2xacIKketTBPUdLBfrgXUR8ZIhTCZDMvMI8QmJAkYiH2b+OBz7lEf3iDQRIHm/JjoAxY6JziyMP8GzFqqKcVXpdxtV7Y8+1YnerRQR8pK8hIP/i5WexiGPV3tNwQOSZ3vFBhsHx9esLNKnUfwBIBrFv69RbAt+G9zf6N1/1fv/r/dxtE9qjHSSKoChMDaEvlpd5YgZeOy5rCyQJr1e96D+AyA16j9vMG1jtHrnGSurtRB8S/BTmzl6N+0UT/YrvtbFIYL3h69yf5ZyZ8E+bSWTTkq8RJJQ3T3v7A+P32h7WsLRtAawC6l5ArA58FLW4ViLnX39wlaoenpzKTb396C3/X30knb3f30ZPN2FP26uqUbNaMr+bvRN0OBvVYTfe6tiZ+vWOKO9woUNlbZ3bZalXJipqw0P1Td0UOfwFZhWp+ny6vqeg8TFZZVwC26OzywmcipdXMZivb7ZNWEfXT7OxQeQ0Z5QaD71EDnWzd1L3zbadHL3/4BNWheP+jqzXtgl7XnauP83+IztvQ2xTls1m53V7mJvPCHD4STGI0Dl85jESpcVezseumgTj3PCAegaJ1xaeFtorfar4n0vk6rZ1svEe+TJVZvgXs2/Kv7ZKP7mF3Sm0om9FQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=396067a9c3855790d70532f1b401318e"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Send Notification">0d8dd9f10f11101051218e8ebc767e27</action_type>
+        <action_type_parent/>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>0d8dd9f10f11101051218e8ebc767e27</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">408fdb29c3855790d70532f1b4013135</flow>
+        <generation_source/>
+        <order>4</order>
+        <parent_ui_id>7f33dce0-d57c-4d57-b4dd-c10bd3abb282</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:47:34</sys_created_on>
+        <sys_id>e4b2ebedc3855790d70532f1b40131f0</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:54:25</sys_updated_on>
+        <ui_id>90fe38a2-13b1-4bb5-8042-79c0d22c185e</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/9VVTU/jMBD9K5XPTRXbTZP0tqJCQmJB2rJcELIce0wtuUlIHKBb8d/XTkJpKbDALkh7zGQ+3rzxm7lYIy3RFI1xImWqcKgwxiEOI0xwAglkIp7EQBM0RDlfgvPMC6uVFtzqInfWG24ab5ZCkgklWFARRXEayjiMKFE4G4eYYgzOVeq6NHx13kfMbSMht4NjrUCshIHB3HLb1IODBc+vfIBYaCMryNH04nKISl45BBYqNF0/+fXWFgzPwDjXk90enu/MrkpvrUCBKySgNx33OX5s2YtKelh0iODOQi7B4VHc1DBES55Lbotqhaa2apyhAi5Pc7PaeCx0bl0+5H3vav3LFaVkuFV3iupVDTeOKwZLrg3jooe48WE9t/u9qRm3fO5KC9tU0NURi0ILqDvuJCjeGHuwbescTss2RxtieWZeQyIK0yzzk45IrtxELUimNBjJipy1MWhT7OEJOEtTO/BQetI8DR1Har4objcEH+q8pbfnyxSCm82XmgOvxOLQV/Iz9AiGiFtb6ayxvqE1avTZ/ix3pj1FvrCH07o+N+MaLOvhMzdRzlRRLbmfXIvEeYCBpadmyctS51esrIob3SJ39CxHV8Z9jJQpbl2eWl/lo469kc82OnT2WWs+55X2bH93aVywx/Qz19cNHLWvPMUQU5IE6YSIYAw0CjJJaYBxJgA4KCIxuh/6QR0YXtf9SLrHwq4bTx1qJ9Fzzrr2fUXWsueDRaVL+83Bu4Ge6fvhw6aQr8mMbG2KCoQTxtaOWK+VSqmMUxHghKbBOME0SEUcBZSqyQQkzhTIURd3f7+/Mt6/E/4M1mxm3aN9ir7fA7IQTTteLZ9sgln/Z3A0e9wF+PVd0Fs+sgxe0P2/1/pTWX+Kfl9Q6i7bu6rc5ftLVCdxGNM0FEFMIhqMQ8GDLJFZwDOiovF4kkyyz1Vd8vpxI4/vdivno/LuGHY3mZCUgWzqcsFCVnfn98W7/G6tvQHig9bO2hf2PORebnu24+3YwUn3oxcbeafYulf6jNaS8D/S2uYC/q3Ydrje1doO218iNZFlmcogDdxBcwcuhiRICI8DiEJBFaFhGKsPSO0lgV3+BgNNjfsCCwAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=e4b2ebedc3855790d70532f1b40131f0"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=408fdb29c3855790d70532f1b4013135"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=408fdb29c3855790d70532f1b4013135^sys_idNOT IN0132e32dc3855790d70532f1b401310b,1204afa1c3c55790d70532f1b4013163"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">0932e32dc3855790d70532f1b401310a</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">408fdb29c3855790d70532f1b4013135</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>2</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:45:25</sys_created_on>
+        <sys_id>0132e32dc3855790d70532f1b401310b</sys_id>
+        <sys_mod_count>7</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:30</sys_updated_on>
+        <ui_id>7f33dce0-d57c-4d57-b4dd-c10bd3abb282</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1UTW8TMRD9K63Pycr7FZLcIlAlJKASrXqh1WrW9iYWXnuxvW1DlP/OeD/SQIJAqEdu6zeemfdmnndHTOub1rtbs3JOrjVZfnmYEKkDht87oqEWZEmY0Vx6aTSZkEdQbcB2O8iyktM3bCryOJlmGaXTBV9kU8qqBOZsPpvncQRNYw3mFM6DF/v9fUtpyntUcKzHpWsUbO9euSzbSMWtGCQ1YFGJF5Ysd7+E/LYRhYJSKOx+463Ua0yXHE8LyKs8pjlLk1maUJrMs7icpWWc8BRENsN7Y+LbowmdGVpogpAbyxvLA5eEToh49kJz5LysQDkxITVoDt7YLVl62yJgBfBrrbaHGxupPVYj4e6zk99FqERpuFkJFMZEHz0ci2HIPcw2RjJx3XTcOsRDqYYcZlRb60+9hLAeUUGr/LgeRFqH9UQTSAcaA6fqZmOePo8Nr6TuBA5BZRiowwk8jqFsvXBhG0KJGgsVNS4Ph1OEDcouGbnU0VrhIaqUecKmwaMRsEA8whlBdIX4uw6+AyuDio9YBpNxg65wzMpm1NY1J/tuKsW3NvDp9Q1Kin4YeKFPW2GbRzGQ3k9O30LRAS8PYjWY7+Ly8tTWPwdfw5wVhSpesPi8OSE9Z86LDx1yatFRy298Gv/BpwPyV0bN8/8+PfZpoFmCk6zo/rtYLrz6fzbqQzBk38L1HuKCSYdMbgP2fvy3h8AWty7ZMfRk7Neg4QXb/wBuDUyLJQYAAA==</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">ef0423e1c3c55790d70532f1b4013179</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">408fdb29c3855790d70532f1b4013135</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="End">d176605ea76103004f27b0d2187901c7</logic_definition>
+        <order>5</order>
+        <outputs_assigned/>
+        <parent_ui_id>7f33dce0-d57c-4d57-b4dd-c10bd3abb282</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:25</sys_created_on>
+        <sys_id>1204afa1c3c55790d70532f1b4013163</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:30</sys_updated_on>
+        <ui_id>7438a679-0130-4b61-9528-9270a9832496</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/6tWyi8tKSgtKQ7JdywuzkzPU7KKjtVRyswDiUHYZYlFmYlJOalQbkpqcmZxZn5eCEjME0ldSmVeYm5mMrJQeX5RdlpOfjlCrBYAD1ouqHEAAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=408fdb29c3855790d70532f1b4013135"/>
+    <sys_hub_flow_variable action="delete_multiple" query="model=408fdb29c3855790d70532f1b4013135"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_variable_408fdb29c3855790d70532f1b4013135"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_408fdb29c3855790d70532f1b4013135</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:35:37</sys_created_on>
+        <sys_id>29ff1f69c3855790d70532f1b40131ed</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:35:37</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>changed_fields</element>
+        <help/>
+        <hint/>
+        <label>Changed Fields</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_408fdb29c3855790d70532f1b4013135</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:35:38</sys_created_on>
+        <sys_id>39ff5f69c3855790d70532f1b401311e</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:35:38</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_408fdb29c3855790d70532f1b4013135</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:35:38</sys_created_on>
+        <sys_id>6dff1f69c3855790d70532f1b40131f8</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:35:38</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_408fdb29c3855790d70532f1b4013135"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_408fdb29c3855790d70532f1b4013135"/>
+    <sys_hub_flow_snapshot action="INSERT_OR_UPDATE">
+        <access>public</access>
+        <acls/>
+        <active>true</active>
+        <allow_high_security_roles>false</allow_high_security_roles>
+        <annotation/>
+        <attributes>browserActivatedIn=chrome,integrationActivatedIn=standalone,labelCacheCleanUpExecuted=true,viewActivatedIn=naturalLanguage</attributes>
+        <authored_on_release_version>29000</authored_on_release_version>
+        <callable_by_client_api>false</callable_by_client_api>
+        <category/>
+        <copied_from/>
+        <copied_from_name/>
+        <description/>
+        <flow_priority>MEDIUM</flow_priority>
+        <internal_name>student_lifecycle_status_change</internal_name>
+        <label_cache>[{"name":"ff93d79c-1839-4813-9c75-33f66ed1bfed.record","label":"3 - Update Record➛Student Record","reference":"x_1790229_edusph_0_student","reference_display":"Student","type":"reference","base_type":"reference","usedInstances":{},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"Updated_1.current","label":"Trigger - Record Updated➛Student Record","reference":"x_1790229_edusph_0_student","reference_display":"Student","type":"reference","base_type":"reference","choices":[{"order":0.0}],"usedInstances":{"ff93d79c-1839-4813-9c75-33f66ed1bfed":["record"],"a44bd07c-e512-4400-9d94-0cf2a8c86851":["record"]},"attributes":{"":""}},{"name":"a44bd07c-e512-4400-9d94-0cf2a8c86851.approval_state","label":"1 - Ask For Approval➛Approval State","reference_display":"Approval State","type":"choice","base_type":"choice","choices":[{"label":"-- None --","value":"","order":0.0},{"label":"Not Yet Requested","value":"not requested","order":1.0},{"label":"Requested","value":"requested","order":2.0},{"label":"Approved","value":"approved","order":3.0},{"label":"Rejected","value":"rejected","order":4.0},{"label":"Cancelled","value":"cancelled","order":5.0},{"label":"No Longer Required","value":"not_required","order":6.0},{"label":"Skipped","value":"skipped","order":7.0}],"usedInstances":{},"attributes":{"element_mapping_provider":"com.glide.flow_design.action.data.FlowDesignVariableMapper"}},{"name":"Updated_1.current.college.principal.user","label":"Trigger - Record Updated➛Student Record➛College➛Principal➛User","reference":"sys_user","reference_display":"User","type":"reference","base_type":"reference","parent_table_name":"x_1790229_edusph_0_employee","column_name":"user","choices":[{"order":0.0}],"usedInstances":{"a44bd07c-e512-4400-9d94-0cf2a8c86851":["approval_conditions"]}}]</label_cache>
+        <master>true</master>
+        <name>Student Lifecycle Status Change</name>
+        <natlang/>
+        <outputs/>
+        <parent_flow display_value="Student Lifecycle Status Change">408fdb29c3855790d70532f1b4013135</parent_flow>
+        <remote_trigger_id/>
+        <run_as>user</run_as>
+        <run_with_roles/>
+        <sc_callable>false</sc_callable>
+        <status>published</status>
+        <sys_class_name>sys_hub_flow_snapshot</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:14</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>23f32fa1c3c55790d70532f1b40131d8</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_overrides/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:32</sys_updated_on>
+        <type>flow</type>
+        <version>2</version>
+    </sys_hub_flow_snapshot>
+    <sys_translated_text action="delete_multiple" query="documentkey=23f32fa1c3c55790d70532f1b40131d8"/>
+    <sys_variable_value action="delete_multiple" query="document_key=23f32fa1c3c55790d70532f1b40131d8"/>
+    <sys_hub_flow_stage action="delete_multiple" query="flow=23f32fa1c3c55790d70532f1b40131d8"/>
+    <sys_flow_cat_variable_model action="delete_multiple" query="id=23f32fa1c3c55790d70532f1b40131d8^sys_idNOT INe3f32fa1c3c55790d70532f1b40131da"/>
+    <sys_flow_cat_variable_model action="INSERT_OR_UPDATE">
+        <id>23f32fa1c3c55790d70532f1b40131d8</id>
+        <name>Student Lifecycle Status Change</name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:14</sys_created_on>
+        <sys_id>e3f32fa1c3c55790d70532f1b40131da</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:14</sys_updated_on>
+    </sys_flow_cat_variable_model>
+    <sys_flow_cat_variable action="delete_multiple" query="flow_catalog_model=e3f32fa1c3c55790d70532f1b40131da"/>
+    <sys_hub_flow_input action="delete_multiple" query="model=23f32fa1c3c55790d70532f1b40131d8^sys_idNOT IN3ff32fa1c3c55790d70532f1b40131f1,67f32fa1c3c55790d70532f1b40131dc,bff32fa1c3c55790d70532f1b40131fd"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>child_label=FDChangeDetails,child_name=FDChangeDetails,child_type=object,child_type_label=Object,co_type_name=FDCollection,element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,pwd2droppable=true,uiType=array.object,uiTypeLabel=Array.Object</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>changed_fields</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="String">string</internal_type>
+        <label>Changed Fields</label>
+        <mandatory>false</mandatory>
+        <max_length>4000</max_length>
+        <model display_value="Student Lifecycle Status Change">23f32fa1c3c55790d70532f1b40131d8</model>
+        <model_id>23f32fa1c3c55790d70532f1b40131d8</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_23f32fa1c3c55790d70532f1b40131d8</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:15</sys_created_on>
+        <sys_id>3ff32fa1c3c55790d70532f1b40131f1</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:32</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=3ff32fa1c3c55790d70532f1b40131f1"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,uiType=document_id</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent>table_name</dependent>
+        <dependent_on_field>table_name</dependent_on_field>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>current</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">document_id</internal_type>
+        <label>Record</label>
+        <mandatory>true</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Student Lifecycle Status Change">23f32fa1c3c55790d70532f1b40131d8</model>
+        <model_id>23f32fa1c3c55790d70532f1b40131d8</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_23f32fa1c3c55790d70532f1b40131d8</name>
+        <next_element/>
+        <order>100</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:14</sys_created_on>
+        <sys_id>67f32fa1c3c55790d70532f1b40131dc</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:32</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>true</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=67f32fa1c3c55790d70532f1b40131dc"/>
+    <sys_hub_flow_input action="INSERT_OR_UPDATE">
+        <active>true</active>
+        <array>false</array>
+        <array_denormalized>false</array_denormalized>
+        <attributes>element_mapping_provider=com.glide.flow_design.action.data.FlowDesignVariableMapper,test_input_hidden=true,uiType=table_name</attributes>
+        <audit>false</audit>
+        <calculation><![CDATA[(function calculatedFieldValue(current) {
+
+	// Add your code here
+	return '';  // return the calculated value
+
+})(current);]]></calculation>
+        <choice/>
+        <choice_field/>
+        <choice_table/>
+        <column_label/>
+        <comments/>
+        <create_roles/>
+        <default_value/>
+        <defaultsort/>
+        <delete_roles/>
+        <dependent/>
+        <dependent_on_field/>
+        <display>false</display>
+        <dynamic_creation>false</dynamic_creation>
+        <dynamic_creation_script/>
+        <dynamic_default_value/>
+        <dynamic_ref_qual/>
+        <element>table_name</element>
+        <element_reference>false</element_reference>
+        <foreign_database/>
+        <formula/>
+        <function_definition/>
+        <function_field>false</function_field>
+        <help/>
+        <hint/>
+        <internal_type display_value="">table_name</internal_type>
+        <label>Table Name</label>
+        <mandatory>false</mandatory>
+        <max_length>200</max_length>
+        <model display_value="Student Lifecycle Status Change">23f32fa1c3c55790d70532f1b40131d8</model>
+        <model_id>23f32fa1c3c55790d70532f1b40131d8</model_id>
+        <model_table>sys_hub_flow_snapshot</model_table>
+        <name>var__m_sys_hub_flow_input_23f32fa1c3c55790d70532f1b40131d8</name>
+        <next_element/>
+        <order>101</order>
+        <primary>false</primary>
+        <read_only>false</read_only>
+        <read_only_option/>
+        <read_roles/>
+        <reference/>
+        <reference_cascade_rule/>
+        <reference_floats>false</reference_floats>
+        <reference_key/>
+        <reference_qual/>
+        <reference_qual_condition/>
+        <reference_type/>
+        <sizeclass/>
+        <spell_check>false</spell_check>
+        <staged>false</staged>
+        <sys_class_name>sys_hub_flow_input</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:15</sys_created_on>
+        <sys_id>bff32fa1c3c55790d70532f1b40131fd</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_name/>
+        <sys_package/>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:32</sys_updated_on>
+        <table_reference>false</table_reference>
+        <text_index>false</text_index>
+        <unique>false</unique>
+        <use_dependent_field>false</use_dependent_field>
+        <use_dynamic_default>false</use_dynamic_default>
+        <use_reference_qualifier>simple</use_reference_qualifier>
+        <virtual>false</virtual>
+        <virtual_type>script</virtual_type>
+        <widget/>
+        <write_roles/>
+        <xml_view>false</xml_view>
+    </sys_hub_flow_input>
+    <sys_hub_action_input_action_instance action="delete_multiple" query="action_input=bff32fa1c3c55790d70532f1b40131fd"/>
+    <sys_hub_flow_output action="delete_multiple" query="model=23f32fa1c3c55790d70532f1b40131d8"/>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=23f32fa1c3c55790d70532f1b40131d8"/>
+    <sys_hub_trigger_instance_v2 action="delete_multiple" query="flow=23f32fa1c3c55790d70532f1b40131d8^sys_idNOT IN33f36fa1c3c55790d70532f1b4013119"/>
+    <sys_hub_trigger_instance_v2 action="INSERT_OR_UPDATE">
+        <comment/>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">23f32fa1c3c55790d70532f1b40131d8</flow>
+        <generation_source/>
+        <name>Updated</name>
+        <published_version/>
+        <remote_sys_id/>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:15</sys_created_on>
+        <sys_id>33f36fa1c3c55790d70532f1b4013119</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_scope/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:32</sys_updated_on>
+        <trigger_definition display_value="Updated">bb695e60c31322002841b63b12d3aea5</trigger_definition>
+        <trigger_inputs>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</trigger_inputs>
+        <trigger_outputs/>
+        <trigger_type>record_update</trigger_type>
+        <updation_source/>
+    </sys_hub_trigger_instance_v2>
+    <sys_hub_action_instance_v2 action="delete_multiple" query="flow=23f32fa1c3c55790d70532f1b40131d8^sys_idNOT IN7ff36fa1c3c55790d70532f1b4013113,bbf36fa1c3c55790d70532f1b4013116,f3f36fa1c3c55790d70532f1b4013115"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Ask For Approval">f8f2e9920b10030085c083eb37673abd</action_type>
+        <action_type_parent display_value="Ask For Approval">bae0a1120b10030085c083eb37673a92</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f8f2e9920b10030085c083eb37673abd</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">23f32fa1c3c55790d70532f1b40131d8</flow>
+        <generation_source/>
+        <order>1</order>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:15</sys_created_on>
+        <sys_id>7ff36fa1c3c55790d70532f1b4013113</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:15</sys_updated_on>
+        <ui_id>a44bd07c-e512-4400-9d94-0cf2a8c86851</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1YW2+bMBj9KxXPKTMhENK3alGlTbtIveylqpBjfzSeHGDYbM2i/Pd9BgNZ0qXpRqV26kuEv8+X4+NzfMn1yhHcOXFgFPoB/owTn3hDj0QQRhGbEMqiMAxGvjNwUroArEnzvMi+UxkXQFWWYgILpcngJxcql3T5pYuwuZC8gNQ5ub4ZODktsBcNhXOy2kodCkPSGUisempxHJ03OP4IUC9zk1C6EOmtLX+w3Vw0wazgBtZw4MCdhpQD4kmoVDBwFjTlVGfFso1g1/xzKrvAXKS6nvCC3inxE8fzQmIqJoBTZJaNthhbpupwMqWaIpKS6bJoicsEA1WTwyGhpdRvN2N1hc+5FjjJqommM9m0zmS5SD/VjDhtBxsLUyoEAbmZqYFu55FczLMf5w3KM5FWpNikzBiVbYlqpG5WaoNn5ZTicovlOrLDM0hY4IjxAtcJI7FZLFGNgqAX7q3EgpvI7AeiU+I2dSkzM3RxBah7hvFpFf5CC2Gm+xG7wcZmuKtUfCvhndFROJyFExLxY56Q2fEo8oNjyoAcQ+gFEPCQBZ7vrAeOWqq3kirVEYUrFH8rzTRr2ixBcc2xacIKketTBPUdLBfrgXUR8ZIhTCZDMvMI8QmJAkYiH2b+OBz7lEf3iDQRIHm/JjoAxY6JziyMP8GzFqqKcVXpdxtV7Y8+1YnerRQR8pK8hIP/i5WexiGPV3tNwQOSZ3vFBhsHx9esLNKnUfwBIBrFv69RbAt+G9zf6N1/1fv/r/dxtE9qjHSSKoChMDaEvlpd5YgZeOy5rCyQJr1e96D+AyA16j9vMG1jtHrnGSurtRB8S/BTmzl6N+0UT/YrvtbFIYL3h69yf5ZyZ8E+bSWTTkq8RJJQ3T3v7A+P32h7WsLRtAawC6l5ArA58FLW4ViLnX39wlaoenpzKTb396C3/X30knb3f30ZPN2FP26uqUbNaMr+bvRN0OBvVYTfe6tiZ+vWOKO9woUNlbZ3bZalXJipqw0P1Td0UOfwFZhWp+ny6vqeg8TFZZVwC26OzywmcipdXMZivb7ZNWEfXT7OxQeQ0Z5QaD71EDnWzd1L3zbadHL3/4BNWheP+jqzXtgl7XnauP83+IztvQ2xTls1m53V7mJvPCHD4STGI0Dl85jESpcVezseumgTj3PCAegaJ1xaeFtorfar4n0vk6rZ1svEe+TJVZvgXs2/Kv7ZKP7mF3Sm0om9FQAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=7ff36fa1c3c55790d70532f1b4013113"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Send Notification">0d8dd9f10f11101051218e8ebc767e27</action_type>
+        <action_type_parent display_value="Send Notification">7eda5d710f11101051218e8ebc767ec1</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>0d8dd9f10f11101051218e8ebc767e27</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">23f32fa1c3c55790d70532f1b40131d8</flow>
+        <generation_source/>
+        <order>4</order>
+        <parent_ui_id>7f33dce0-d57c-4d57-b4dd-c10bd3abb282</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:15</sys_created_on>
+        <sys_id>bbf36fa1c3c55790d70532f1b4013116</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:15</sys_updated_on>
+        <ui_id>90fe38a2-13b1-4bb5-8042-79c0d22c185e</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/9VVTU/jMBD9K5XPTRXbTZP0tqJCQmJB2rJcELIce0wtuUlIHKBb8d/XTkJpKbDALkh7zGQ+3rzxm7lYIy3RFI1xImWqcKgwxiEOI0xwAglkIp7EQBM0RDlfgvPMC6uVFtzqInfWG24ab5ZCkgklWFARRXEayjiMKFE4G4eYYgzOVeq6NHx13kfMbSMht4NjrUCshIHB3HLb1IODBc+vfIBYaCMryNH04nKISl45BBYqNF0/+fXWFgzPwDjXk90enu/MrkpvrUCBKySgNx33OX5s2YtKelh0iODOQi7B4VHc1DBES55Lbotqhaa2apyhAi5Pc7PaeCx0bl0+5H3vav3LFaVkuFV3iupVDTeOKwZLrg3jooe48WE9t/u9qRm3fO5KC9tU0NURi0ILqDvuJCjeGHuwbescTss2RxtieWZeQyIK0yzzk45IrtxELUimNBjJipy1MWhT7OEJOEtTO/BQetI8DR1Har4objcEH+q8pbfnyxSCm82XmgOvxOLQV/Iz9AiGiFtb6ayxvqE1avTZ/ix3pj1FvrCH07o+N+MaLOvhMzdRzlRRLbmfXIvEeYCBpadmyctS51esrIob3SJ39CxHV8Z9jJQpbl2eWl/lo469kc82OnT2WWs+55X2bH93aVywx/Qz19cNHLWvPMUQU5IE6YSIYAw0CjJJaYBxJgA4KCIxuh/6QR0YXtf9SLrHwq4bTx1qJ9Fzzrr2fUXWsueDRaVL+83Bu4Ge6fvhw6aQr8mMbG2KCoQTxtaOWK+VSqmMUxHghKbBOME0SEUcBZSqyQQkzhTIURd3f7+/Mt6/E/4M1mxm3aN9ir7fA7IQTTteLZ9sgln/Z3A0e9wF+PVd0Fs+sgxe0P2/1/pTWX+Kfl9Q6i7bu6rc5ftLVCdxGNM0FEFMIhqMQ8GDLJFZwDOiovF4kkyyz1Vd8vpxI4/vdivno/LuGHY3mZCUgWzqcsFCVnfn98W7/G6tvQHig9bO2hf2PORebnu24+3YwUn3oxcbeafYulf6jNaS8D/S2uYC/q3Ydrje1doO218iNZFlmcogDdxBcwcuhiRICI8DiEJBFaFhGKsPSO0lgV3+BgNNjfsCCwAA</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=bbf36fa1c3c55790d70532f1b4013116"/>
+    <sys_hub_action_instance_v2 action="INSERT_OR_UPDATE">
+        <action_type display_value="Update Record">f9d01dd2c31332002841b63b12d3aea1</action_type>
+        <action_type_parent display_value="Update Record">baf174c8c3c232002841b63b12d3aee4</action_type_parent>
+        <attributes/>
+        <comment/>
+        <compiled_snapshot>f9d01dd2c31332002841b63b12d3aea1</compiled_snapshot>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">23f32fa1c3c55790d70532f1b40131d8</flow>
+        <generation_source/>
+        <order>3</order>
+        <parent_ui_id>7f33dce0-d57c-4d57-b4dd-c10bd3abb282</parent_ui_id>
+        <sys_class_name>sys_hub_action_instance_v2</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:15</sys_created_on>
+        <sys_id>f3f36fa1c3c55790d70532f1b4013115</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:15</sys_updated_on>
+        <ui_id>ff93d79c-1839-4813-9c75-33f66ed1bfed</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1T2WrbQBT9FTPPQmhx3NhvJcZQSBOIU7+kQYxmruyB0dJZHLvG/94raSS7zoIDeWigervrnHN0z8OOCE4mZAg8CMfhiMVhHEdBEF0Ow3QUp2HEYwoQEo8UNAfsVMBKxTFeU2nrxG73o+LUAE9Cn1mloDD7Pda50JWk24VrwwxbCcmxTiYPjx6pqMKNBhSZ7E5K50KSNAWJrXcdplOMZlvVMS+ZzRFXIrrktZucusrg2xQrOFTDCQOPwMZAwQGBZFRq8EhOC2RZqi2ZGGUxoYDy20Ju+46VKExLNKcbLX7jy8Og7ssAmTEnQh8mTqA2nU2poXPczIxVvV6lYKBbTThk1EpzdZxrG24rI8qiHTE0ld10KW1e3LSKkH7B0f+wGkFAVfOskbe0svmqfLrrQM5E0UjiKMqSUdlH1BglUmtqODsCEhqNc1pVolgmlSrXohlGKLm/lBj4mSyf8E0tloVPWY3bR1WpP8P8tEkvqBI1ie+4Bof3HtFbfSWp1gcqqGHyy9ZIWmKOQtKo0EiQNJdQDzMlKvMVn1qDA7733NEH0ZsXBoeDam5dHx29NtRY/dMGQcyntVgK+PObf6XrfT44A2Xng5kAyfULsJ0PDOQIz0DS0vjbCveuOFi4Yu+GD7NDOAqa778p/l1TpBdvnRsbH67raOfBGJsk/DIOomicALe6WiVBoo1ttHxmj3lfeJ8jzoDYOeK++fUvQ+5McZq7Pp4d3LQFZ4aLD/PC5WdygaPx6W3w2vE//gF89dtYCAkAAA==</values>
+    </sys_hub_action_instance_v2>
+    <sys_hub_alias_mapping action="delete_multiple" query="source_id=f3f36fa1c3c55790d70532f1b4013115"/>
+    <sys_hub_sub_flow_instance_v2 action="delete_multiple" query="flow=23f32fa1c3c55790d70532f1b40131d8"/>
+    <sys_hub_flow_logic_instance_v2 action="delete_multiple" query="flow=23f32fa1c3c55790d70532f1b40131d8^sys_idNOT INb30463e1c3c55790d70532f1b401316e,b3f36fa1c3c55790d70532f1b4013111"/>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">ef0423e1c3c55790d70532f1b4013179</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">23f32fa1c3c55790d70532f1b40131d8</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="End">d176605ea76103004f27b0d2187901c7</logic_definition>
+        <order>5</order>
+        <outputs_assigned/>
+        <parent_ui_id>7f33dce0-d57c-4d57-b4dd-c10bd3abb282</parent_ui_id>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:32</sys_created_on>
+        <sys_id>b30463e1c3c55790d70532f1b401316e</sys_id>
+        <sys_mod_count>3</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:32</sys_updated_on>
+        <ui_id>7438a679-0130-4b61-9528-9270a9832496</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/6tWyi8tKSgtKQ7JdywuzkzPU7KKjtVRyswDiUHYZYlFmYlJOalQbkpqcmZxZn5eCEjME0ldSmVeYm5mMrJQeX5RdlpOfjlCrBYAD1ouqHEAAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_flow_logic_instance_v2 action="INSERT_OR_UPDATE">
+        <attributes/>
+        <block display_value="">0932e32dc3855790d70532f1b401310a</block>
+        <comment/>
+        <connected_to/>
+        <decision_table/>
+        <display_text/>
+        <flow display_value="Student Lifecycle Status Change">23f32fa1c3c55790d70532f1b40131d8</flow>
+        <flow_variables_assigned/>
+        <generation_source/>
+        <logic_definition display_value="If">af4e1945c3e232002841b63b12d3ae3e</logic_definition>
+        <order>2</order>
+        <outputs_assigned/>
+        <parent_ui_id/>
+        <sys_class_name>sys_hub_flow_logic_instance_v2</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:15</sys_created_on>
+        <sys_id>b3f36fa1c3c55790d70532f1b4013111</sys_id>
+        <sys_mod_count>4</sys_mod_count>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:32</sys_updated_on>
+        <ui_id>7f33dce0-d57c-4d57-b4dd-c10bd3abb282</ui_id>
+        <updation_source/>
+        <values>H4sIAAAAAAAA/+1VXW/aMBT9K62fA3JCwoA3RFVp0rZKa9WXrYpubAesmTizndIs4r/vOh/ABtJWrY97w8f3Xp9zfBwaoitXVs4+6KW1cl2QxZengMjCY/i7IQVsBVkQpgsundQFCcgzqMpjTQNxnHH6jo1EEkajOKZ0NOfzeERZHsGMzaazJBxDWRqNPal14MR+/7WidMI7VHCcx6UtFdSPbzyWbaTiRvSSSjCoxAlDFs1vW5LjqXNI8iSkCZtE00lEaTSLw2w6ycKIT0DEUxyoIBMKS1cnXlywx9Wlh6wzslj36w996/0AasM9lYgGRLw4UXCkvMhBWRGQLRQcnDY1WThTIWAE8LtC1YeKjSwcTiO+9sXKH8JPotRX5gJ1MdHtHpZp73EH5zfgAKlUzFWmL2UbLZmwnSNc5FAptzrFuoK7slXZtjjI1NCtVbUtPnVmkMOA4UoRqSySEKVX6rn3QvL7jd59HljeyqJ1pd9UmoE6rMChd1nlPJ+GCCW2OCjd4oWjo6m/ddk2I5fteK1wMc6V3uGhPtdjYJ74GI2F8S3iNy38CEZ6FR9xDDZjFmxqmZHloK09nOwDYmu7UmDtUSOam36vPMNOca8t7ezxLe2gJR78LHoZ++D8RaUtcHxWyz7CV9fX54/j183XRTynkIdzFl6OOEwuRfyqS+550AfWr0l7+Ie098hfxT1J/qf9n9PuaWZgJUvbLz6O8x+cN4z7k491d+jBbCYtcnvw2Pvhf8Zv1JgoyU6hnTbfvKojtv8JJHfrrbEGAAA=</values>
+        <workflow_reference/>
+    </sys_hub_flow_logic_instance_v2>
+    <sys_hub_pill_compound action="delete_multiple" query="attached_to=23f32fa1c3c55790d70532f1b40131d8"/>
+    <sys_hub_flow_variable action="delete_multiple" query="model=23f32fa1c3c55790d70532f1b40131d8"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_variable_23f32fa1c3c55790d70532f1b40131d8"/>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>current</element>
+        <help/>
+        <hint/>
+        <label>Record</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_23f32fa1c3c55790d70532f1b40131d8</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:14</sys_created_on>
+        <sys_id>37f32fa1c3c55790d70532f1b40131ed</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:14</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>table_name</element>
+        <help/>
+        <hint/>
+        <label>Table Name</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_23f32fa1c3c55790d70532f1b40131d8</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:15</sys_created_on>
+        <sys_id>73f36fa1c3c55790d70532f1b4013105</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:15</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_documentation action="INSERT_OR_UPDATE">
+        <element>changed_fields</element>
+        <help/>
+        <hint/>
+        <label>Changed Fields</label>
+        <language>en</language>
+        <name>var__m_sys_hub_flow_input_23f32fa1c3c55790d70532f1b40131d8</name>
+        <plural/>
+        <sys_class_name>sys_documentation</sys_class_name>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:15</sys_created_on>
+        <sys_id>b7f32fa1c3c55790d70532f1b40131f9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:15</sys_updated_on>
+        <url/>
+        <url_target/>
+    </sys_documentation>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_input_23f32fa1c3c55790d70532f1b40131d8"/>
+    <sys_choice action="delete_multiple" query="name=var__m_sys_hub_flow_output_23f32fa1c3c55790d70532f1b40131d8"/>
+    <sys_hub_flow action="UPDATE">
+        <sys_id>408fdb29c3855790d70532f1b4013135</sys_id>
+        <latest_snapshot>23f32fa1c3c55790d70532f1b40131d8</latest_snapshot>
+        <compiler_build>glide-australia-02-11-2026__patch7-09-17-2026_10-06-2026_0905.zip</compiler_build>
+        <version_record/>
+    </sys_hub_flow>
+    <sys_flow_trigger_plan action="delete_multiple" query="plan_id=408fdb29c3855790d70532f1b4013135^sys_idNOT IN4c046fa1c3c55790d70532f1b4013147"/>
+    <sys_flow_trigger_plan action="INSERT_OR_UPDATE">
+        <binding_strategy>com.snc.process_flow.engine.binding.OncePerRecord</binding_strategy>
+        <plan>{"@class":"com.snc.process_flow.engine.serialization.plan_data.ChunkingPlanData","chunk_data":{"table":"sys_flow_trigger_plan","id":"4c046fa1c3c55790d70532f1b4013147","name":"plan","plan_signature":null},"plan_data":"CHUNKING_PLAN"}</plan>
+        <plan_id>408fdb29c3855790d70532f1b4013135</plan_id>
+        <snapshot>7c44ebe1c3c55790d70532f1b401315c</snapshot>
+        <sys_created_by>Developer-AbhishekR</sys_created_by>
+        <sys_created_on>2026-12-09 10:53:16</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>4c046fa1c3c55790d70532f1b4013147</sys_id>
+        <sys_mod_count>1</sys_mod_count>
+        <sys_overrides/>
+        <sys_scope/>
+        <sys_updated_by>Developer-AbhishekR</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:53:33</sys_updated_on>
+        <trigger display_value="">4014a3e1c3c55790d70532f1b4013126</trigger>
+    </sys_flow_trigger_plan>
+    <sys_flow_subflow_plan action="delete_multiple" query="plan_id=408fdb29c3855790d70532f1b4013135"/>
+</record_update>
