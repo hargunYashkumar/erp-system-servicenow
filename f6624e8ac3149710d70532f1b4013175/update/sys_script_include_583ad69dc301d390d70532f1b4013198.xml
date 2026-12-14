@@ -1,0 +1,362 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.ExamEligibilityService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>SI-EXM-002: Evaluates Hall Ticket attendance &amp; fee eligibility, upserts HallTicket records, and runs paged batch generation for ExamEvents.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>ExamEligibilityService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var ExamEligibilityService = Class.create();
+ExamEligibilityService.prototype = {
+    TABLE_EXAM_EVENT: 'x_1790229_edusph_0_exam_event',
+    TABLE_STUDENT: 'x_1790229_edusph_0_student',
+    TABLE_COURSE_REG: 'x_1790229_edusph_0_course_registration',
+    TABLE_ATT_SUMMARY: 'x_1790229_edusph_0_attendance_summary',
+    TABLE_ELIG_APP: 'x_1790229_edusph_0_eligibility_application',
+    TABLE_STUDENT_FEE: 'x_1790229_edusph_0_student_fee',
+    TABLE_HALL_TICKET: 'x_1790229_edusph_0_hall_ticket',
+
+    PROP_MIN_ATT_PCT: 'x_1790229_edusph_0.exam.attendance.min_pct',
+
+    initialize: function() {},
+
+    _str: function(val) {
+        return (val !== null && val !== undefined) ? ('' + val).trim() : '';
+    },
+
+    _bool: function(val) {
+        var s = this._str(val).toLowerCase();
+        return s === 'true' || s === '1';
+    },
+
+    _getMinAttendancePct: function() {
+        var raw = gs.getProperty(this.PROP_MIN_ATT_PCT, '75');
+        var parsed = parseFloat(raw);
+        return isNaN(parsed) ? 75 : parsed;
+    },
+
+    /**
+     * Evaluates whether a student meets attendance (>= min_pct or Approved EligibilityApplication)
+     * and fee clearance (when ExamEvent.fee_check_required is true) for a given ExamEvent.
+     */
+    evaluateStudentEligibility: function(studentId, examEventId) {
+        var stuId = this._str(studentId);
+        var examId = this._str(examEventId);
+        var res = {
+            valid: false,
+            attendance_ok: false,
+            fee_ok: false,
+            weighted_pct: 0,
+            has_exception: false,
+            eligible: false,
+            reasons: []
+        };
+
+        if (!stuId || !examId) {
+            res.reasons.push('Missing studentId or examEventId');
+            return res;
+        }
+
+        var examGR = new GlideRecord(this.TABLE_EXAM_EVENT);
+        if (!examGR.get(examId)) {
+            res.reasons.push('ExamEvent not found');
+            return res;
+        }
+
+        var stuGR = new GlideRecord(this.TABLE_STUDENT);
+        if (!stuGR.get(stuId)) {
+            res.reasons.push('Student not found');
+            return res;
+        }
+
+        var examCollege = this._str(examGR.getValue('college'));
+        var examSem = this._str(examGR.getValue('semester'));
+        var stuCollege = this._str(stuGR.getValue('college'));
+        var stuStatus = this._str(stuGR.getValue('status'));
+
+        if (examCollege && stuCollege && examCollege !== stuCollege) {
+            res.reasons.push('Student college does not match ExamEvent college');
+            return res;
+        }
+
+        if (stuStatus !== 'Active' && stuStatus !== 'Lateral Entry') {
+            res.reasons.push('Student status is ' + (stuStatus || 'unknown') + ' (must be Active or Lateral Entry)');
+            return res;
+        }
+
+        res.valid = true;
+
+        // 1. Attendance check (AttendanceSummary >= min_pct or eligible=true, else Approved EligibilityApplication)
+        var minPct = this._getMinAttendancePct();
+        var attPassed = false;
+
+        if (examSem) {
+            var attGR = new GlideRecord(this.TABLE_ATT_SUMMARY);
+            attGR.addQuery('student', stuId);
+            attGR.addQuery('semester', examSem);
+            attGR.orderByDesc('calculated_on');
+            attGR.setLimit(1);
+            attGR.query();
+
+            if (attGR.next()) {
+                var pct = parseFloat(attGR.getValue('weighted_pct'));
+                if (!isNaN(pct)) {
+                    res.weighted_pct = pct;
+                }
+                if (this._bool(attGR.getValue('eligible')) || (!isNaN(pct) && pct >= minPct)) {
+                    attPassed = true;
+                }
+            }
+
+            if (!attPassed) {
+                var excGR = new GlideRecord(this.TABLE_ELIG_APP);
+                excGR.addQuery('student', stuId);
+                excGR.addQuery('semester', examSem);
+                excGR.addQuery('status', 'Approved');
+                excGR.setLimit(1);
+                excGR.query();
+                if (excGR.hasNext()) {
+                    res.has_exception = true;
+                    attPassed = true;
+                }
+            }
+        }
+
+        res.attendance_ok = attPassed;
+        if (!attPassed) {
+            res.reasons.push('Weighted attendance ' + res.weighted_pct + '% (< ' + minPct + '%) with no approved exception');
+        }
+
+        // 2. Fee check (required only when ExamEvent.fee_check_required is true)
+        var feeRequired = this._bool(examGR.getValue('fee_check_required'));
+        var feePassed = true;
+
+        if (feeRequired) {
+            var feeGR = new GlideRecord(this.TABLE_STUDENT_FEE);
+            feeGR.addQuery('student', stuId);
+            feeGR.addQuery('status', 'IN', 'Unpaid,Due,Overdue');
+            feeGR.setLimit(1);
+            feeGR.query();
+            if (feeGR.hasNext()) {
+                feePassed = false;
+                res.reasons.push('Pending/Overdue StudentFee exists');
+            }
+        }
+
+        res.fee_ok = feePassed;
+        res.eligible = res.valid && res.attendance_ok && res.fee_ok;
+        return res;
+    },
+
+    /**
+     * Creates or updates a HallTicket for (studentId, examEventId),
+     * preserving terminal/approved states (approved, issued, cancelled).
+     */
+    upsertHallTicketEligibility: function(studentId, examEventId) {
+        var stuId = this._str(studentId);
+        var examId = this._str(examEventId);
+        var evalRes = this.evaluateStudentEligibility(stuId, examId);
+
+        if (!evalRes.valid) {
+            return {
+                sys_id: '',
+                action: 'skipped',
+                status: '',
+                attendance_ok: false,
+                fee_ok: false,
+                rejection_reason: evalRes.reasons.join('; ')
+            };
+        }
+
+        var htGR = new GlideRecord(this.TABLE_HALL_TICKET);
+        htGR.addQuery('student', stuId);
+        htGR.addQuery('exam', examId);
+        htGR.setLimit(1);
+        htGR.query();
+
+        var isExisting = htGR.next();
+        if (isExisting) {
+            var curStatus = this._str(htGR.getValue('status'));
+            if (curStatus === 'approved' || curStatus === 'issued' || curStatus === 'cancelled') {
+                return {
+                    sys_id: htGR.getUniqueValue(),
+                    action: 'skipped',
+                    status: curStatus,
+                    attendance_ok: this._bool(htGR.getValue('attendance_ok')),
+                    fee_ok: this._bool(htGR.getValue('fee_ok')),
+                    rejection_reason: this._str(htGR.getValue('rejection_reason'))
+                };
+            }
+        } else {
+            htGR.initialize();
+            htGR.setValue('student', stuId);
+            htGR.setValue('exam', examId);
+        }
+
+        var newStatus = evalRes.eligible ? 'eligible' : 'on_hold';
+        var reasonText = evalRes.eligible ? '' : evalRes.reasons.join('; ');
+
+        htGR.setValue('attendance_ok', evalRes.attendance_ok);
+        htGR.setValue('fee_ok', evalRes.fee_ok);
+        htGR.setValue('status', newStatus);
+        htGR.setValue('rejection_reason', reasonText);
+
+        var sysId = isExisting ? htGR.update() : htGR.insert();
+        return {
+            sys_id: this._str(sysId),
+            action: isExisting ? 'updated' : 'created',
+            status: newStatus,
+            attendance_ok: evalRes.attendance_ok,
+            fee_ok: evalRes.fee_ok,
+            rejection_reason: reasonText
+        };
+    },
+
+    /**
+     * Collects distinct eligible Active/Lateral Entry student sys_ids for an ExamEvent
+     * using student.semester with CourseRegistration fallback.
+     */
+    _getExamCandidateStudentIds: function(collegeId, semesterId) {
+        var ids = [];
+        var seen = {};
+
+        var stuGR = new GlideRecord(this.TABLE_STUDENT);
+        stuGR.addQuery('college', collegeId);
+        if (semesterId) {
+            stuGR.addQuery('semester', semesterId);
+        }
+        stuGR.addQuery('status', 'IN', 'Active,Lateral Entry');
+        stuGR.orderBy('roll_no');
+        stuGR.query();
+        while (stuGR.next()) {
+            var sid = stuGR.getUniqueValue();
+            if (sid && !seen[sid]) {
+                seen[sid] = true;
+                ids.push(sid);
+            }
+        }
+
+        if (semesterId) {
+            var crGR = new GlideRecord(this.TABLE_COURSE_REG);
+            crGR.addQuery('offering.college', collegeId);
+            crGR.addQuery('offering.semester', semesterId);
+            crGR.addQuery('status', 'Approved');
+            crGR.addQuery('student.status', 'IN', 'Active,Lateral Entry');
+            crGR.query();
+            while (crGR.next()) {
+                var crStuId = this._str(crGR.getValue('student'));
+                if (crStuId && !seen[crStuId]) {
+                    seen[crStuId] = true;
+                    ids.push(crStuId);
+                }
+            }
+        }
+
+        return ids;
+    },
+
+    /**
+     * Paged batch generator for HallTicket records of an ExamEvent (default batchSize=200 for NFR-03).
+     */
+    generateHallTicketsForExam: function(examEventId, offset, batchSize) {
+        var examId = this._str(examEventId);
+        var startIdx = parseInt(offset, 10);
+        if (isNaN(startIdx) || startIdx < 0) startIdx = 0;
+
+        var limit = parseInt(batchSize, 10);
+        if (isNaN(limit) || limit <= 0) limit = 200;
+
+        var summary = {
+            exam_event: examId,
+            total_matched: 0,
+            processed: 0,
+            created: 0,
+            updated: 0,
+            skipped: 0,
+            eligible_count: 0,
+            on_hold_count: 0,
+            next_offset: startIdx,
+            has_more: false
+        };
+
+        if (!examId) return summary;
+
+        var examGR = new GlideRecord(this.TABLE_EXAM_EVENT);
+        if (!examGR.get(examId)) return summary;
+
+        var collegeId = this._str(examGR.getValue('college'));
+        var semesterId = this._str(examGR.getValue('semester'));
+        var candidateIds = this._getExamCandidateStudentIds(collegeId, semesterId);
+
+        summary.total_matched = candidateIds.length;
+        var endIdx = Math.min(startIdx + limit, candidateIds.length);
+
+        for (var i = startIdx; i < endIdx; i++) {
+            var result = this.upsertHallTicketEligibility(candidateIds[i], examId);
+            summary.processed++;
+            if (result.action === 'created') summary.created++;
+            else if (result.action === 'updated') summary.updated++;
+            else summary.skipped++;
+
+            if (result.status === 'eligible') summary.eligible_count++;
+            else if (result.status === 'on_hold') summary.on_hold_count++;
+        }
+
+        summary.next_offset = endIdx;
+        summary.has_more = endIdx < candidateIds.length;
+        return summary;
+    },
+
+    /**
+     * Refreshes pending/on_hold HallTickets for a student (used on AttendanceSummary,
+     * EligibilityApplication, or StudentFee updates and nightly JOB-EXM-002).
+     */
+    refreshEligibilityForStudentSemester: function(studentId, semesterId) {
+        var stuId = this._str(studentId);
+        var semId = this._str(semesterId);
+        var out = {
+            refreshed: 0,
+            promoted_to_eligible: 0,
+            still_on_hold: 0
+        };
+
+        if (!stuId) return out;
+
+        var htGR = new GlideRecord(this.TABLE_HALL_TICKET);
+        htGR.addQuery('student', stuId);
+        htGR.addQuery('status', 'IN', 'pending,on_hold');
+        htGR.addQuery('exam.status', 'IN', 'Scheduled,Published');
+        if (semId) {
+            htGR.addQuery('exam.semester', semId);
+        }
+        htGR.query();
+
+        while (htGR.next()) {
+            var res = this.upsertHallTicketEligibility(stuId, htGR.getValue('exam'));
+            out.refreshed++;
+            if (res.status === 'eligible') out.promoted_to_eligible++;
+            else if (res.status === 'on_hold') out.still_on_hold++;
+        }
+
+        return out;
+    },
+
+    type: 'ExamEligibilityService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-NikhilN</sys_created_by>
+        <sys_created_on>2026-12-08 10:52:18</sys_created_on>
+        <sys_id>583ad69dc301d390d70532f1b4013198</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ExamEligibilityService</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_583ad69dc301d390d70532f1b4013198</sys_update_name>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-08 10:52:18</sys_updated_on>
+    </sys_script_include>
+</record_update>

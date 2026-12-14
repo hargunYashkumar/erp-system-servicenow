@@ -24,6 +24,16 @@ AcademicStructureEngine.prototype = {
     TABLE_STUDENT: 'x_1790229_edusph_0_student',
     TABLE_COLLEGE_PROGRAM: 'x_1790229_edusph_0_coll_prog',
 
+	//----- Schedulejob ------
+	TABLE_EMPLOYEE: 'x_1790229_edusph_0_employee',
+    ROLE_HOD: 'x_erp.hod',
+    // startsInDays: how many days from today the semester's start_date must be
+    REGISTRATION_TRIGGERS: [
+        { startsInDays: 14, event: 'x_1790229_edusph_0.registration.window_o', notifyHods: true, lockStudents: false },
+        { startsInDays: 0, event: 'x_1790229_edusph_0.registration.late_sta', notifyHods: false, lockStudents: false },
+        { startsInDays: -7, event: 'x_1790229_edusph_0.registration.window_c', notifyHods: false, lockStudents: true }
+    ],
+
     // ---------- Rules (HLD 7.3) ----------
     SEMESTERS_PER_YEAR: 2,
     LAB_BATCH_CAP: 30,
@@ -528,6 +538,121 @@ AcademicStructureEngine.prototype = {
         return count;
     },
 
+	// =====================================================================
+    // 5. sendRegistrationNotifications  (called by JOB-ACA-001)
+    //    For each trigger, finds Semesters whose start_date is exactly
+    //    "today + startsInDays" and queues one event per recipient.
+    //    Students: Active students whose current semester has the same
+    //    college and program and number one less than the upcoming semester.
+    //    HODs (window_open only): HOD-role employees of the semester's college.
+    //    window_closed also sets is_lock = true on those students.
+    // =====================================================================
+    sendRegistrationNotifications: function() {
+        var queued = 0;
+
+        for (var t = 0; t < this.REGISTRATION_TRIGGERS.length; t++) {
+            var trigger = this.REGISTRATION_TRIGGERS[t];
+
+            var semGR = new GlideRecord(this.TABLE_SEMESTER);
+            semGR.addQuery('start_date', this._dateFromToday(trigger.startsInDays));
+            semGR.query();
+
+            while (semGR.next()) {
+                var recipients = this._registrationRecipients(semGR, trigger.notifyHods);
+                for (var r = 0; r < recipients.length; r++) {
+                    gs.eventQueue(trigger.event, semGR, recipients[r]);
+                    queued++;
+                }
+
+                if (trigger.lockStudents) {
+                    this._lockStudents(semGR);
+                }
+            }
+        }
+
+        this._log('sendRegistrationNotifications: ' + queued + ' event(s) queued.');
+        return queued;
+    },
+
+    _registrationRecipients: function(semGR, notifyHods) {
+        var ids = this._studentUserIds(semGR);
+        if (notifyHods) {
+            ids = ids.concat(this._hodUserIds(semGR.getValue('college')));
+        }
+        return this._unique(ids);
+    },
+
+    // Active students sitting in the semester just before the upcoming one
+    // (same college and program, number - 1)
+    _eligibleStudents: function(semGR) {
+        var stuGR = new GlideRecord(this.TABLE_STUDENT);
+        stuGR.addQuery('status', 'Active');
+        stuGR.addQuery('semester.college', semGR.getValue('college'));
+        stuGR.addQuery('semester.program', semGR.getValue('program'));
+        stuGR.addQuery('semester.number', parseInt(semGR.getValue('number'), 10) - 1);
+        return stuGR;
+    },
+
+    _studentUserIds: function(semGR) {
+        var ids = [];
+        var stuGR = this._eligibleStudents(semGR);
+        stuGR.query();
+        while (stuGR.next()) {
+            ids.push(stuGR.getValue('user'));
+        }
+        return ids;
+    },
+
+    _lockStudents: function(semGR) {
+        var stuGR = this._eligibleStudents(semGR);
+        stuGR.setValue('is_lock', true);
+        stuGR.setWorkflow(false); // system update; skip student BR side effects
+        stuGR.updateMultiple();
+    },
+
+    // Users of active employees of the college who hold the HOD role
+    _hodUserIds: function(collegeId) {
+        var employeeUserIds = [];
+        var empGR = new GlideRecord(this.TABLE_EMPLOYEE);
+        empGR.addQuery('college', collegeId);
+        empGR.addQuery('active', true);
+        empGR.query();
+        while (empGR.next()) {
+            employeeUserIds.push(empGR.getValue('user'));
+        }
+        if (!employeeUserIds.length) {
+            return [];
+        }
+
+        var ids = [];
+        var roleGR = new GlideRecord('sys_user_has_role');
+        roleGR.addQuery('role.name', this.ROLE_HOD);
+        roleGR.addQuery('user', 'IN', employeeUserIds.join(','));
+        roleGR.query();
+        while (roleGR.next()) {
+            ids.push(roleGR.getValue('user'));
+        }
+        return ids;
+    },
+
+    // Date (yyyy-MM-dd) that is "days" away from today; negative = past
+    _dateFromToday: function(days) {
+        var gdt = new GlideDateTime();
+        gdt.addDaysLocalTime(days);
+        return gdt.getLocalDate().getValue();
+    },
+
+    _unique: function(list) {
+        var seen = {};
+        return list.filter(function(id) {
+            if (!id || seen[id]) {
+                return false;
+            }
+            seen[id] = true;
+            return true;
+        });
+    },
+
     // =====================================================================
     // Helpers (public so they can be tested from Scripts - Background)
     // =====================================================================
@@ -886,13 +1011,13 @@ AcademicStructureEngine.prototype = {
         <sys_created_by>Developer-Vayu</sys_created_by>
         <sys_created_on>2026-12-01 09:41:32</sys_created_on>
         <sys_id>dd56c203c37c9350d70532f1b40131db</sys_id>
-        <sys_mod_count>11</sys_mod_count>
+        <sys_mod_count>13</sys_mod_count>
         <sys_name>AcademicStructureEngine</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_dd56c203c37c9350d70532f1b40131db</sys_update_name>
-        <sys_updated_by>Developer-Vayu</sys_updated_by>
-        <sys_updated_on>2026-12-03 11:23:43</sys_updated_on>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-07 12:16:37</sys_updated_on>
     </sys_script_include>
 </record_update>

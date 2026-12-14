@@ -1,0 +1,416 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.ExamSeatingEngine</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>SI-EXM-003: Alternate-seating generator (max 30/room, min block 10, anti-adjacency interleaving, 1:30 invigilators), adjacent seat validator, and finalized seating Timetable sync.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>ExamSeatingEngine</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var ExamSeatingEngine = Class.create();
+ExamSeatingEngine.prototype = {
+    TABLE_EXAM_EVENT: 'x_1790229_edusph_0_exam_event',
+    TABLE_EXAM_SCHEDULE: 'x_1790229_edusph_0_exam_schedule',
+    TABLE_SEATING_PLAN: 'x_1790229_edusph_0_seating_plan',
+    TABLE_SEAT_ASSIGNMENT: 'x_1790229_edusph_0_seat_assignment',
+    TABLE_HALL_TICKET: 'x_1790229_edusph_0_hall_ticket',
+    TABLE_COURSE_REG: 'x_1790229_edusph_0_course_registration',
+    TABLE_STUDENT: 'x_1790229_edusph_0_student',
+    TABLE_ROOM: 'x_1790229_edusph_0_room',
+    TABLE_TIMETABLE_ENTRY: 'x_1790229_edusph_0_timetable_entry',
+    TABLE_TIMETABLE_CHANGE: 'x_1790229_edusph_0_timetable_change',
+
+    PROP_MAX_CANDIDATES: 'x_1790229_edusph_0.exam.seating.max_classroom_candidates',
+    PROP_MIN_BLOCK: 'x_1790229_edusph_0.exam.seating.min_room_block',
+    PROP_INVIGILATOR_RATIO: 'x_1790229_edusph_0.exam.seating.students_per_invigilator',
+
+    initialize: function() {},
+
+    _str: function(val) {
+        return (val !== null && val !== undefined) ? ('' + val).trim() : '';
+    },
+
+    _intProp: function(propName, defVal) {
+        var parsed = parseInt(gs.getProperty(propName, '' + defVal), 10);
+        return (isNaN(parsed) || parsed <= 0) ? defVal : parsed;
+    },
+
+    /**
+     * Computes effective exam capacity for a Room record:
+     * Labs use min(capacity, 30); Classrooms/Halls use alternate seating min(floor(capacity/2), 30).
+     */
+    getEffectiveRoomCapacity: function(roomGR) {
+        if (!roomGR) return 0;
+        var maxCap = this._intProp(this.PROP_MAX_CANDIDATES, 30);
+        var cap = parseInt(roomGR.getValue('capacity'), 10);
+        if (isNaN(cap) || cap <= 0) return 0;
+
+        var rType = this._str(roomGR.getValue('type'));
+        if (rType === 'Laboratory' || rType === 'Computer Lab') {
+            return Math.min(cap, maxCap);
+        }
+        return Math.min(Math.floor(cap / 2), maxCap);
+    },
+
+    /**
+     * Collects scheduled courses for (examEventId, scheduleDate, shift) and maps eligible
+     * HallTicket students into (semester + course) buckets, then interleaves them round-robin
+     * so same-semester / same-subject students never sit adjacent.
+     */
+    _buildInterleavedCandidates: function(examEventId, scheduleDate, shift) {
+        var normShift = this._str(shift).toLowerCase();
+        var schedCourses = {};
+        var hasScheduleFilter = Boolean(scheduleDate || normShift);
+
+        if (hasScheduleFilter) {
+            var schGR = new GlideRecord(this.TABLE_EXAM_SCHEDULE);
+            schGR.addQuery('exam', examEventId);
+            if (scheduleDate) schGR.addQuery('date', scheduleDate);
+            if (normShift) schGR.addQuery('shift', normShift);
+            schGR.query();
+            while (schGR.next()) {
+                var cid = this._str(schGR.getValue('course'));
+                if (cid) schedCourses[cid] = true;
+            }
+        }
+
+        // Load eligible/approved/issued HallTicket students for this ExamEvent
+        var htStudents = [];
+        var htGR = new GlideRecord(this.TABLE_HALL_TICKET);
+        htGR.addQuery('exam', examEventId);
+        htGR.addQuery('status', 'IN', 'eligible,approved,issued');
+        htGR.orderBy('student.roll_no');
+        htGR.query();
+        while (htGR.next()) {
+            var sid = this._str(htGR.getValue('student'));
+            if (sid) {
+                htStudents.push({
+                    student_id: sid,
+                    semester_id: this._str(htGR.student.semester)
+                });
+            }
+        }
+
+        if (htStudents.length === 0) return [];
+
+        // Map students to scheduled courses via Approved CourseRegistrations when schedule filter is active
+        var stuCourseMap = {};
+        var crGR = new GlideRecord(this.TABLE_COURSE_REG);
+        crGR.addQuery('status', 'Approved');
+        crGR.addQuery('student', 'IN', htStudents.map(function(s) { return s.student_id; }).join(','));
+        crGR.query();
+        while (crGR.next()) {
+            var sId = this._str(crGR.getValue('student'));
+            var cId = this._str(crGR.offering.course);
+            if (!sId || !cId) continue;
+            if (hasScheduleFilter && !schedCourses[cId]) continue;
+            if (!stuCourseMap[sId]) stuCourseMap[sId] = cId;
+        }
+
+        var buckets = {};
+        var bucketKeys = [];
+        for (var i = 0; i < htStudents.length; i++) {
+            var st = htStudents[i];
+            var courseKey = stuCourseMap[st.student_id] || 'GENERAL';
+            if (hasScheduleFilter && Object.keys(schedCourses).length > 0 && courseKey === 'GENERAL') {
+                continue;
+            }
+            var bKey = (st.semester_id || 'SEM') + '::' + courseKey;
+            if (!buckets[bKey]) {
+                buckets[bKey] = [];
+                bucketKeys.push(bKey);
+            }
+            buckets[bKey].push({
+                student_id: st.student_id,
+                semester_id: st.semester_id,
+                course_id: courseKey
+            });
+        }
+
+        // Round-robin interleave across buckets to prevent same-semester/same-course adjacency
+        var interleaved = [];
+        var remaining = true;
+        while (remaining) {
+            remaining = false;
+            for (var k = 0; k < bucketKeys.length; k++) {
+                var arr = buckets[bucketKeys[k]];
+                if (arr.length > 0) {
+                    interleaved.push(arr.shift());
+                    remaining = true;
+                }
+            }
+        }
+        return interleaved;
+    },
+
+    /**
+     * Generates alternate-seating SeatingPlan and SeatAssignment records for an ExamEvent.
+     */
+    generateAlternateSeating: function(examEventId, scheduleDate, shift) {
+        var examId = this._str(examEventId);
+        var out = {
+            success: false,
+            exam_event: examId,
+            total_candidates: 0,
+            rooms_allocated: 0,
+            total_invigilators_required: 0,
+            unseated_count: 0,
+            plans: [],
+            message: ''
+        };
+
+        if (!examId) {
+            out.message = 'examEventId is required';
+            return out;
+        }
+
+        var examGR = new GlideRecord(this.TABLE_EXAM_EVENT);
+        if (!examGR.get(examId)) {
+            out.message = 'ExamEvent not found';
+            return out;
+        }
+
+        var collegeId = this._str(examGR.getValue('college'));
+        var candidates = this._buildInterleavedCandidates(examId, this._str(scheduleDate), this._str(shift));
+        out.total_candidates = candidates.length;
+
+        if (candidates.length === 0) {
+            out.message = 'No eligible HallTicket candidates found for seating';
+            return out;
+        }
+
+        var minBlock = this._intProp(this.PROP_MIN_BLOCK, 10);
+        var invigRatio = this._intProp(this.PROP_INVIGILATOR_RATIO, 30);
+
+        // Find rooms in college not already finalized for this ExamEvent
+        var finalizedRooms = {};
+        var existingPlanGR = new GlideRecord(this.TABLE_SEATING_PLAN);
+        existingPlanGR.addQuery('exam', examId);
+        existingPlanGR.addQuery('finalized', true);
+        existingPlanGR.query();
+        while (existingPlanGR.next()) {
+            finalizedRooms[this._str(existingPlanGR.getValue('room'))] = true;
+        }
+
+        var roomGR = new GlideRecord(this.TABLE_ROOM);
+        roomGR.addQuery('college', collegeId);
+        roomGR.addQuery('type', 'IN', 'Classroom,Examination Hall,Laboratory,Computer Lab,Smart Classroom');
+        roomGR.orderBy('code');
+        roomGR.query();
+
+        var cursor = 0;
+        while (roomGR.next() && cursor < candidates.length) {
+            var roomId = roomGR.getUniqueValue();
+            if (finalizedRooms[roomId]) continue;
+
+            var effCap = this.getEffectiveRoomCapacity(roomGR);
+            if (effCap < minBlock) continue;
+
+            var remainingCount = candidates.length - cursor;
+            var takeCount = Math.min(effCap, remainingCount);
+            if (remainingCount > effCap && (remainingCount - effCap) < minBlock && effCap > minBlock) {
+                takeCount = Math.max(minBlock, remainingCount - minBlock);
+                if (takeCount > effCap) takeCount = effCap;
+            }
+
+            // Upsert non-finalized SeatingPlan for (exam, room)
+            var planGR = new GlideRecord(this.TABLE_SEATING_PLAN);
+            planGR.addQuery('exam', examId);
+            planGR.addQuery('room', roomId);
+            planGR.setLimit(1);
+            planGR.query();
+
+            var planId = '';
+            if (planGR.next()) {
+                planId = planGR.getUniqueValue();
+                // Clear prior unfinalized SeatAssignments before regenerating
+                var delSA = new GlideRecord(this.TABLE_SEAT_ASSIGNMENT);
+                delSA.addQuery('plan', planId);
+                delSA.deleteMultiple();
+            } else {
+                planGR.initialize();
+                planGR.setValue('exam', examId);
+                planGR.setValue('room', roomId);
+                planGR.setValue('finalized', false);
+                planId = this._str(planGR.insert());
+            }
+
+            for (var s = 1; s <= takeCount && cursor < candidates.length; s++) {
+                var saGR = new GlideRecord(this.TABLE_SEAT_ASSIGNMENT);
+                saGR.initialize();
+                saGR.setValue('plan', planId);
+                saGR.setValue('student', candidates[cursor].student_id);
+                saGR.setValue('seat_no', String(s));
+                saGR.insert();
+                cursor++;
+            }
+
+            var invigilators = Math.ceil(takeCount / invigRatio);
+            out.rooms_allocated++;
+            out.total_invigilators_required += invigilators;
+            out.plans.push({
+                plan_id: planId,
+                room_code: this._str(roomGR.getValue('code')),
+                seats_assigned: takeCount,
+                effective_capacity: effCap,
+                invigilators_required: invigilators
+            });
+        }
+
+        out.unseated_count = candidates.length - cursor;
+        out.success = out.unseated_count === 0;
+        out.message = out.success ? 'Seating plan generated successfully' : ('Insufficient room capacity: ' + out.unseated_count + ' candidates unseated');
+        return out;
+    },
+
+    /**
+     * Validates that a proposed seatNo in planId does not place two students from the
+     * same semester adjacent to each other.
+     */
+    validateAdjacentSeatConflict: function(planId, studentId, seatNo) {
+        var pId = this._str(planId);
+        var stuId = this._str(studentId);
+        var numSeat = parseInt(seatNo, 10);
+
+        if (!pId || !stuId || isNaN(numSeat)) {
+            return { valid: true, conflict_seat: '', reason: '' };
+        }
+
+        var stuGR = new GlideRecord(this.TABLE_STUDENT);
+        if (!stuGR.get(stuId)) {
+            return { valid: false, conflict_seat: '', reason: 'Student not found' };
+        }
+        var stuSem = this._str(stuGR.getValue('semester'));
+        if (!stuSem) {
+            return { valid: true, conflict_seat: '', reason: '' };
+        }
+
+        var adjSeats = [String(numSeat - 1), String(numSeat + 1)];
+        var saGR = new GlideRecord(this.TABLE_SEAT_ASSIGNMENT);
+        saGR.addQuery('plan', pId);
+        saGR.addQuery('seat_no', 'IN', adjSeats.join(','));
+        saGR.addQuery('student', '!=', stuId);
+        saGR.query();
+
+        while (saGR.next()) {
+            var adjSem = this._str(saGR.student.semester);
+            if (adjSem && adjSem === stuSem) {
+                return {
+                    valid: false,
+                    conflict_seat: this._str(saGR.getValue('seat_no')),
+                    reason: 'Adjacent seat ' + saGR.getValue('seat_no') + ' has a student from the same semester'
+                };
+            }
+        }
+        return { valid: true, conflict_seat: '', reason: '' };
+    },
+
+    /**
+     * Syncs a finalized SeatingPlan to Published TimetableEntry records via TimetableChange overrides.
+     */
+    syncFinalizedSeatingToTimetable: function(seatingPlanId) {
+        var pId = this._str(seatingPlanId);
+        var res = { synced: false, overrides_created: 0, skipped_existing: 0 };
+        if (!pId) return res;
+
+        var planGR = new GlideRecord(this.TABLE_SEATING_PLAN);
+        if (!planGR.get(pId) || this._str(planGR.getValue('finalized')) !== 'true' && this._str(planGR.getValue('finalized')) !== '1') {
+            return res;
+        }
+
+        var examId = this._str(planGR.getValue('exam'));
+        var roomId = this._str(planGR.getValue('room'));
+        var roomCode = this._str(planGR.room.code);
+        var collegeId = this._str(planGR.exam.college);
+
+        // Collect scheduled exam dates
+        var examDates = [];
+        var schGR = new GlideRecord(this.TABLE_EXAM_SCHEDULE);
+        schGR.addQuery('exam', examId);
+        schGR.query();
+        while (schGR.next()) {
+            var d = this._str(schGR.getValue('date'));
+            if (d && examDates.indexOf(d) === -1) examDates.push(d);
+        }
+        if (examDates.length === 0) return res;
+
+        // Collect affected sections from SeatAssignments
+        var sectionIds = [];
+        var saGR = new GlideRecord(this.TABLE_SEAT_ASSIGNMENT);
+        saGR.addQuery('plan', pId);
+        saGR.query();
+        while (saGR.next()) {
+            var sec = this._str(saGR.student.section);
+            if (sec && sectionIds.indexOf(sec) === -1) sectionIds.push(sec);
+        }
+
+        // Resolve requested_by Employee (current user's Employee or college Principal)
+        var resolver = new ERPHierarchyResolver();
+        var curEmp = resolver.getEmployeeByUserId(gs.getUserID());
+        var reqEmpId = curEmp ? curEmp.employee_sys_id : resolver.getPrincipalEmployee(collegeId);
+        if (!reqEmpId) return res;
+
+        // Find Published TimetableEntries matching the exam room or affected sections
+        var tteGR = new GlideRecord(this.TABLE_TIMETABLE_ENTRY);
+        tteGR.addQuery('timetable.status', 'Published');
+        var qc = tteGR.addQuery('room', roomId);
+        if (sectionIds.length > 0) {
+            qc.addOrCondition('timetable.section', 'IN', sectionIds.join(','));
+        }
+        tteGR.query();
+
+        var reasonText = 'Examination Seating Override - Room ' + (roomCode || roomId);
+        var nowDT = new GlideDateTime().getValue();
+
+        while (tteGR.next()) {
+            var entryId = tteGR.getUniqueValue();
+            for (var i = 0; i < examDates.length; i++) {
+                var exDate = examDates[i];
+                var chk = new GlideRecord(this.TABLE_TIMETABLE_CHANGE);
+                chk.addQuery('entry', entryId);
+                chk.addQuery('date', exDate);
+                chk.addQuery('reason', reasonText);
+                chk.setLimit(1);
+                chk.query();
+                if (chk.hasNext()) {
+                    res.skipped_existing++;
+                    continue;
+                }
+
+                var tcGR = new GlideRecord(this.TABLE_TIMETABLE_CHANGE);
+                tcGR.initialize();
+                tcGR.setValue('entry', entryId);
+                tcGR.setValue('date', exDate);
+                tcGR.setValue('reason', reasonText);
+                tcGR.setValue('requested_by', reqEmpId);
+                tcGR.setValue('approval_status', 'Approved');
+                tcGR.setValue('approved_by', reqEmpId);
+                tcGR.setValue('approved_on', nowDT);
+                if (tcGR.insert()) {
+                    res.overrides_created++;
+                }
+            }
+        }
+
+        res.synced = true;
+        return res;
+    },
+
+    type: 'ExamSeatingEngine'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-NikhilN</sys_created_by>
+        <sys_created_on>2026-12-08 11:19:00</sys_created_on>
+        <sys_id>9340e21dc341d390d70532f1b401316d</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ExamSeatingEngine</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_9340e21dc341d390d70532f1b401316d</sys_update_name>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-08 11:19:00</sys_updated_on>
+    </sys_script_include>
+</record_update>

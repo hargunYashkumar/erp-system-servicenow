@@ -1,0 +1,491 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.ExamResultEngine</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>SI-EXM-004: 60/40 marks aggregation with grace_marks, 40%/24/16 pass &amp; AB rules, &lt;=5/sem grace allocation, backlog eligibility/fee cap (any semester), and re-evaluation 3-fail/2-attempt guard.</description>
+        <mobile_callable>false</mobile_callable>
+        <name>ExamResultEngine</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var ExamResultEngine = Class.create();
+ExamResultEngine.prototype = {
+    TABLE_MARK: 'x_1790229_edusph_0_mark',
+    TABLE_RESULT: 'x_1790229_edusph_0_result',
+    TABLE_COURSE: 'x_1790229_edusph_0_course',
+    TABLE_OFFERING: 'x_1790229_edusph_0_course_offering',
+    TABLE_EXAM_EVENT: 'x_1790229_edusph_0_exam_event',
+    TABLE_STUDENT: 'x_1790229_edusph_0_student',
+    TABLE_BACKLOG: 'x_1790229_edusph_0_backlog_registration',
+
+    PROP_INT_MAX: 'x_1790229_edusph_0.exam.marks.internal_max',
+    PROP_EXT_MAX: 'x_1790229_edusph_0.exam.marks.external_max',
+    PROP_PASS_TOTAL: 'x_1790229_edusph_0.exam.pass.overall_pct',
+    PROP_PASS_INT: 'x_1790229_edusph_0.exam.pass.internal_min',
+    PROP_PASS_EXT: 'x_1790229_edusph_0.exam.pass.external_min',
+    PROP_MAX_GRACE: 'x_1790229_edusph_0.exam.grace.max_per_semester',
+    PROP_BACKLOG_THEORY: 'x_1790229_edusph_0.exam.backlog.theory_fee',
+    PROP_BACKLOG_LAB: 'x_1790229_edusph_0.exam.backlog.practical_fee',
+    PROP_BACKLOG_CAP: 'x_1790229_edusph_0.exam.backlog.max_cap',
+    PROP_REEVAL_FEES: 'x_1790229_edusph_0.exam.reeval.fees_json',
+    PROP_REEVAL_MAX_ATT: 'x_1790229_edusph_0.exam.reeval.max_attempts',
+    PROP_REEVAL_FAIL_LIMIT: 'x_1790229_edusph_0.exam.reeval.max_fail_limit',
+
+    INTERNAL_COMPONENTS: {
+        mid_sem_1: true,
+        mid_sem_2: true,
+        lab_record: true,
+        lab_mid_1: true,
+        lab_mid_2: true
+    },
+
+    EXTERNAL_COMPONENTS: {
+        end_sem_theory: true,
+        final_practical: true,
+        viva: true
+    },
+
+    initialize: function() {},
+
+    _str: function(val) {
+        return (val !== null && val !== undefined) ? ('' + val).trim() : '';
+    },
+
+    _num: function(val, defVal) {
+        var n = parseFloat(val);
+        return isNaN(n) ? (defVal !== undefined ? defVal : 0) : n;
+    },
+
+    _numProp: function(propName, defVal) {
+        return this._num(gs.getProperty(propName, '' + defVal), defVal);
+    },
+
+    _bool: function(val) {
+        var s = this._str(val).toLowerCase();
+        return s === 'true' || s === '1';
+    },
+
+    _computeGrade: function(internalVal, externalVal, totalVal, isAbsent) {
+        if (isAbsent) return 'AB';
+        var minTotal = this._numProp(this.PROP_PASS_TOTAL, 40);
+        var minInt = this._numProp(this.PROP_PASS_INT, 24);
+        var minExt = this._numProp(this.PROP_PASS_EXT, 16);
+
+        if (totalVal < minTotal || internalVal < minInt || externalVal < minExt) {
+            return 'F';
+        }
+        if (totalVal >= 90) return 'O';
+        if (totalVal >= 80) return 'A+';
+        if (totalVal >= 70) return 'A';
+        if (totalVal >= 60) return 'B+';
+        if (totalVal >= 50) return 'B';
+        if (totalVal >= 45) return 'C';
+        return 'P';
+    },
+
+    /**
+     * Aggregates Mark components for (studentId, semesterId, offeringId) into Result
+     * using 60/40 weighting, grace_marks, total = internal + external + grace_marks,
+     * and 40%/24/16 pass & AB rules.
+     */
+    recomputeSubjectResult: function(studentId, semesterId, offeringId, forceRepublish) {
+        var stuId = this._str(studentId);
+        var semId = this._str(semesterId);
+        var offId = this._str(offeringId);
+
+        var out = {
+            updated: false,
+            result_id: '',
+            internal: 0,
+            external: 0,
+            grace_marks: 0,
+            total: 0,
+            grade: '',
+            passed: false
+        };
+
+        if (!stuId || !semId) return out;
+
+        var intMax = this._numProp(this.PROP_INT_MAX, 60);
+        var extMax = this._numProp(this.PROP_EXT_MAX, 40);
+
+        var markGR = new GlideRecord(this.TABLE_MARK);
+        markGR.addQuery('student', stuId);
+        if (offId) {
+            markGR.addQuery('offering', offId);
+        } else {
+            markGR.addQuery('offering.semester', semId);
+        }
+        markGR.query();
+
+        var intSum = 0;
+        var extSum = 0;
+        var isAbsent = false;
+
+        while (markGR.next()) {
+            var comp = this._str(markGR.getValue('component')).toLowerCase();
+            var obt = this._num(markGR.getValue('obtained'), 0);
+
+            if (comp === 'absent') {
+                isAbsent = true;
+            } else if (this.INTERNAL_COMPONENTS[comp]) {
+                intSum += obt;
+            } else if (this.EXTERNAL_COMPONENTS[comp]) {
+                extSum += obt;
+            } else {
+                // Legacy mark row without component: treat up to intMax/extMax split or raw total
+                var maxVal = this._num(markGR.getValue('max'), 100);
+                if (maxVal <= extMax) {
+                    extSum += obt;
+                } else if (maxVal <= intMax) {
+                    intSum += obt;
+                } else {
+                    intSum += Math.min(obt, intMax);
+                    extSum += Math.max(0, obt - intMax);
+                }
+            }
+        }
+
+        intSum = Math.min(Math.max(0, intSum), intMax);
+        extSum = Math.min(Math.max(0, extSum), extMax);
+
+        var resGR = new GlideRecord(this.TABLE_RESULT);
+        resGR.addQuery('student', stuId);
+        resGR.addQuery('semester', semId);
+        resGR.setLimit(1);
+        resGR.query();
+
+        var isExisting = resGR.next();
+        if (isExisting && this._bool(resGR.getValue('published')) && !forceRepublish) {
+            out.result_id = resGR.getUniqueValue();
+            out.internal = this._num(resGR.getValue('internal'), 0);
+            out.external = this._num(resGR.getValue('external'), 0);
+            out.grace_marks = this._num(resGR.getValue('grace_marks'), 0);
+            out.total = this._num(resGR.getValue('total'), 0);
+            out.grade = this._str(resGR.getValue('grade'));
+            out.passed = (out.grade !== 'F' && out.grade !== 'AB');
+            return out;
+        }
+
+        if (!isExisting) {
+            resGR.initialize();
+            resGR.setValue('student', stuId);
+            resGR.setValue('semester', semId);
+            resGR.setValue('published', false);
+        }
+
+        var graceVal = isExisting ? Math.max(0, this._num(resGR.getValue('grace_marks'), 0)) : 0;
+        var totalVal = intSum + extSum + graceVal;
+        var grade = this._computeGrade(intSum, extSum, totalVal, isAbsent);
+
+        resGR.setValue('internal', String(intSum));
+        resGR.setValue('external', String(extSum));
+        resGR.setValue('grace_marks', graceVal);
+        resGR.setValue('total', String(totalVal));
+        resGR.setValue('grade', grade);
+
+        var recId = isExisting ? resGR.update() : resGR.insert();
+
+        out.updated = true;
+        out.result_id = this._str(recId);
+        out.internal = intSum;
+        out.external = extSum;
+        out.grace_marks = graceVal;
+        out.total = totalVal;
+        out.grade = grade;
+        out.passed = (grade !== 'F' && grade !== 'AB');
+        return out;
+    },
+
+    /**
+     * Allocates up to exam.grace.max_per_semester (5) grace marks across unpublished failed
+     * non-AB Result records for (studentId, semesterId) where grace achieves pass criteria.
+     */
+    allocateSemesterGraceMarks: function(studentId, semesterId) {
+        var stuId = this._str(studentId);
+        var semId = this._str(semesterId);
+        var maxGrace = this._numProp(this.PROP_MAX_GRACE, 5);
+        var minTotal = this._numProp(this.PROP_PASS_TOTAL, 40);
+        var minInt = this._numProp(this.PROP_PASS_INT, 24);
+        var minExt = this._numProp(this.PROP_PASS_EXT, 16);
+
+        var out = {
+            applied_grace: 0,
+            remaining_budget: maxGrace,
+            updated_results: []
+        };
+
+        if (!stuId || !semId) return out;
+
+        // First calculate already-used grace marks in this semester
+        var usedGrace = 0;
+        var allGR = new GlideRecord(this.TABLE_RESULT);
+        allGR.addQuery('student', stuId);
+        allGR.addQuery('semester', semId);
+        allGR.query();
+        while (allGR.next()) {
+            usedGrace += Math.max(0, this._num(allGR.getValue('grace_marks'), 0));
+        }
+
+        var budget = Math.max(0, maxGrace - usedGrace);
+        out.remaining_budget = budget;
+        if (budget <= 0) return out;
+
+        var resGR = new GlideRecord(this.TABLE_RESULT);
+        resGR.addQuery('student', stuId);
+        resGR.addQuery('semester', semId);
+        resGR.addQuery('published', false);
+        resGR.query();
+
+        while (resGR.next() && budget > 0) {
+            var grade = this._str(resGR.getValue('grade'));
+            if (grade === 'AB') continue;
+
+            var intVal = this._num(resGR.getValue('internal'), 0);
+            var extVal = this._num(resGR.getValue('external'), 0);
+            var curGrace = Math.max(0, this._num(resGR.getValue('grace_marks'), 0));
+            var curTotal = intVal + extVal + curGrace;
+
+            if (curTotal >= minTotal && intVal >= minInt && extVal >= minExt) continue;
+
+            // Need both component minimums met OR total deficit covered within remaining budget
+            if (intVal < minInt || extVal < minExt) continue;
+
+            var deficit = minTotal - curTotal;
+            if (deficit > 0 && deficit <= budget) {
+                var newGrace = curGrace + deficit;
+                var newTotal = intVal + extVal + newGrace;
+                resGR.setValue('grace_marks', newGrace);
+                resGR.setValue('total', String(newTotal));
+                resGR.setValue('grade', 'P');
+                resGR.update();
+
+                budget -= deficit;
+                out.applied_grace += deficit;
+                out.remaining_budget = budget;
+                out.updated_results.push(resGR.getUniqueValue());
+            }
+        }
+
+        return out;
+    },
+
+    /**
+     * Validates backlog exam eligibility for (studentId, examEventId, courseId).
+     * Allows backlog registration across any prior/current semester (not restricted to final semester),
+     * blocks mid-semester exams, checks failed/AB history for courseId, and applies Theory (1000) / Lab (1500)
+     * fee with 6000 cycle cap.
+     */
+    validateBacklogEligibility: function(studentId, examEventId, courseId) {
+        var stuId = this._str(studentId);
+        var examId = this._str(examEventId);
+        var cId = this._str(courseId);
+
+        var out = {
+            eligible: false,
+            fee_amount: 0,
+            remaining_cap: 0,
+            reasons: []
+        };
+
+        if (!stuId || !examId || !cId) {
+            out.reasons.push('studentId, examEventId, and courseId are required');
+            return out;
+        }
+
+        var examGR = new GlideRecord(this.TABLE_EXAM_EVENT);
+        if (!examGR.get(examId)) {
+            out.reasons.push('ExamEvent not found');
+            return out;
+        }
+        if (this._str(examGR.getValue('type')) !== 'backlog') {
+            out.reasons.push('Backlog registration is only permitted for Backlog ExamEvents (not mid-semester/regular)');
+            return out;
+        }
+
+        var stuGR = new GlideRecord(this.TABLE_STUDENT);
+        if (!stuGR.get(stuId)) {
+            out.reasons.push('Student not found');
+            return out;
+        }
+        var stuStatus = this._str(stuGR.getValue('status'));
+        if (stuStatus !== 'Active' && stuStatus !== 'Lateral Entry' && stuStatus !== 'Semester Repeat') {
+            out.reasons.push('Student status (' + stuStatus + ') is not eligible for backlog exam');
+            return out;
+        }
+        if (this._str(stuGR.getValue('college')) !== this._str(examGR.getValue('college'))) {
+            out.reasons.push('Student college does not match ExamEvent college');
+            return out;
+        }
+
+        // Verify failed/AB history for this course across student's marks/results
+        var hasFailure = false;
+        var intSum = 0;
+        var extSum = 0;
+        var sawMarks = false;
+
+        var markGR = new GlideRecord(this.TABLE_MARK);
+        markGR.addQuery('student', stuId);
+        markGR.addQuery('offering.course', cId);
+        markGR.query();
+        while (markGR.next()) {
+            sawMarks = true;
+            var comp = this._str(markGR.getValue('component')).toLowerCase();
+            var obt = this._num(markGR.getValue('obtained'), 0);
+            if (comp === 'absent') {
+                hasFailure = true;
+                break;
+            } else if (this.INTERNAL_COMPONENTS[comp]) {
+                intSum += obt;
+            } else if (this.EXTERNAL_COMPONENTS[comp]) {
+                extSum += obt;
+            } else {
+                var maxVal = this._num(markGR.getValue('max'), 100);
+                if (maxVal <= 40) extSum += obt;
+                else if (maxVal <= 60) intSum += obt;
+                else {
+                    if (obt < this._numProp(this.PROP_PASS_TOTAL, 40)) hasFailure = true;
+                    intSum += Math.min(obt, 60);
+                    extSum += Math.max(0, obt - 60);
+                }
+            }
+        }
+
+        if (sawMarks && !hasFailure) {
+            if ((intSum + extSum) < this._numProp(this.PROP_PASS_TOTAL, 40) ||
+                intSum < this._numProp(this.PROP_PASS_INT, 24) ||
+                extSum < this._numProp(this.PROP_PASS_EXT, 16)) {
+                hasFailure = true;
+            }
+        }
+
+        if (!hasFailure) {
+            var resChk = new GlideRecord(this.TABLE_RESULT);
+            resChk.addQuery('student', stuId);
+            resChk.addQuery('grade', 'IN', 'F,AB');
+            resChk.setLimit(1);
+            resChk.query();
+            if (resChk.hasNext() && !sawMarks) {
+                hasFailure = true;
+            }
+        }
+
+        if (!hasFailure) {
+            out.reasons.push('No failed or Absent (AB) record found for this course');
+            return out;
+        }
+
+        // Compute fee by course.type (Theory vs Lab) and enforce cycle cap
+        var courseGR = new GlideRecord(this.TABLE_COURSE);
+        if (!courseGR.get(cId)) {
+            out.reasons.push('Course not found');
+            return out;
+        }
+
+        var cType = this._str(courseGR.getValue('type'));
+        var subjectFee = (cType === 'Lab')
+            ? this._numProp(this.PROP_BACKLOG_LAB, 1500)
+            : this._numProp(this.PROP_BACKLOG_THEORY, 1000);
+        var maxCap = this._numProp(this.PROP_BACKLOG_CAP, 6000);
+
+        var existingFeeTotal = 0;
+        var brGR = new GlideRecord(this.TABLE_BACKLOG);
+        brGR.addQuery('student', stuId);
+        brGR.addQuery('exam_event', examId);
+        brGR.addQuery('status', 'NOT IN', 'cancelled,rejected');
+        brGR.query();
+        while (brGR.next()) {
+            if (brGR.getValue('fee')) {
+                existingFeeTotal += this._num(brGR.fee.amount, 0);
+            }
+        }
+
+        var remainingCap = Math.max(0, maxCap - existingFeeTotal);
+        out.remaining_cap = remainingCap;
+        out.fee_amount = Math.min(subjectFee, remainingCap);
+        out.eligible = true;
+        return out;
+    },
+
+    /**
+     * Validates Re-evaluation eligibility:
+     * - attempt_no <= 2
+     * - Failed/AB subject count in Result for (student, semester) < 3 (3+ fails must repeat semester)
+     * - Computes tiered fee from exam.reeval.fees_json (1: 800, 2: 1500, all: 2500)
+     */
+    validateReevalEligibility: function(studentId, semesterId, scope, attemptNo) {
+        var stuId = this._str(studentId);
+        var semId = this._str(semesterId);
+        var normScope = this._str(scope).toLowerCase();
+        var att = parseInt(attemptNo, 10);
+        if (isNaN(att) || att <= 0) att = 1;
+
+        var maxAttempts = parseInt(this._numProp(this.PROP_REEVAL_MAX_ATT, 2), 10);
+        var failLimit = parseInt(this._numProp(this.PROP_REEVAL_FAIL_LIMIT, 3), 10);
+
+        var out = {
+            eligible: false,
+            fee_amount: 0,
+            failed_count: 0,
+            reasons: []
+        };
+
+        if (!stuId || !semId) {
+            out.reasons.push('studentId and semesterId are required');
+            return out;
+        }
+
+        if (att > maxAttempts) {
+            out.reasons.push('Maximum ' + maxAttempts + ' re-evaluation attempts allowed');
+            return out;
+        }
+
+        // Count failed/AB results for this student & semester
+        var resGR = new GlideRecord(this.TABLE_RESULT);
+        resGR.addQuery('student', stuId);
+        resGR.addQuery('semester', semId);
+        resGR.addQuery('grade', 'IN', 'F,AB');
+        resGR.query();
+        out.failed_count = resGR.getRowCount();
+
+        if (out.failed_count >= failLimit) {
+            out.reasons.push('Student failed ' + out.failed_count + ' subjects (>= ' + failLimit + '); re-evaluation is blocked and Semester Repeat is required');
+            return out;
+        }
+
+        var feeMap = { '1': 800, '2': 1500, 'all': 2500 };
+        try {
+            var rawJson = gs.getProperty(this.PROP_REEVAL_FEES, '{"1":800,"2":1500,"all":2500}');
+            var parsed = JSON.parse(rawJson);
+            if (parsed) feeMap = parsed;
+        } catch (e) {}
+
+        var feeAmt = feeMap['1'] || 800;
+        if (normScope === 'two_subjects' || normScope === '2') {
+            feeAmt = feeMap['2'] || 1500;
+        } else if (normScope === 'all_subjects' || normScope === 'all') {
+            feeAmt = feeMap['all'] || 2500;
+        }
+
+        out.fee_amount = this._num(feeAmt, 800);
+        out.eligible = true;
+        return out;
+    },
+
+    type: 'ExamResultEngine'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-NikhilN</sys_created_by>
+        <sys_created_on>2026-12-09 06:11:27</sys_created_on>
+        <sys_id>f37326e5c38d1790d70532f1b4013173</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>ExamResultEngine</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_f37326e5c38d1790d70532f1b4013173</sys_update_name>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-09 06:11:27</sys_updated_on>
+    </sys_script_include>
+</record_update>

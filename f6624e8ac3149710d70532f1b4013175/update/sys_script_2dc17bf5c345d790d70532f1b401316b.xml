@@ -1,0 +1,196 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_mark</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Mark Scope, Bounds &amp; Publish Lock</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+    var stuId = current.getValue('student');
+    var offId = current.getValue('offering');
+    var examId = current.getValue('exam_event');
+    var comp = (current.getValue('component') || '').toLowerCase().trim();
+
+    // Load referenced records for college, faculty, and semester checks
+    var stuCollege = '';
+    if (stuId) {
+        var stuGR = new GlideRecord('x_1790229_edusph_0_student');
+        if (stuGR.get(stuId)) {
+            stuCollege = stuGR.getValue('college') || '';
+        }
+    }
+
+    var offCollege = '';
+    var offFaculty = '';
+    var offSemester = '';
+    if (offId) {
+        var offGR = new GlideRecord('x_1790229_edusph_0_course_offering');
+        if (offGR.get(offId)) {
+            offCollege = offGR.getValue('college') || '';
+            offFaculty = offGR.getValue('faculty') || '';
+            offSemester = offGR.getValue('semester') || '';
+        }
+    }
+
+    var examCollege = '';
+    if (examId) {
+        var examGR = new GlideRecord('x_1790229_edusph_0_exam_event');
+        if (examGR.get(examId)) {
+            examCollege = examGR.getValue('college') || '';
+        }
+    }
+
+    // 1. College consistency & Staff/Faculty Scope
+    if (stuCollege && offCollege && stuCollege !== offCollege) {
+        gs.addErrorMessage('Student college does not match Course Offering college.');
+        current.setAbortAction(true);
+        return;
+    }
+    if (examCollege && offCollege && examCollege !== offCollege) {
+        gs.addErrorMessage('Exam Event college does not match Course Offering college.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    var sec = new ERPSecurityUtils();
+    if (!sec.isUniversityLeadership()) {
+        if (offCollege && !sec.canAccessCollege(offCollege, current)) {
+            gs.addErrorMessage('You do not have permission to enter or modify marks for another college.');
+            current.setAbortAction(true);
+            return;
+        }
+        if (sec.isPureFaculty() && offFaculty) {
+            var myEmpId = sec.getEmployeeId();
+            if (!myEmpId || String(myEmpId) !== String(offFaculty)) {
+                gs.addErrorMessage('Marks can only be entered or modified by the faculty assigned to this Course Offering.');
+                current.setAbortAction(true);
+                return;
+            }
+        }
+    }
+
+    // 2. Mark Bounds & Absent Handling
+    var intMaxProp = parseFloat(gs.getProperty('x_1790229_edusph_0.exam.marks.internal_max', '60')) || 60;
+    var extMaxProp = parseFloat(gs.getProperty('x_1790229_edusph_0.exam.marks.external_max', '40')) || 40;
+    var internalComps = { mid_sem_1: true, mid_sem_2: true, lab_record: true, lab_mid_1: true, lab_mid_2: true };
+    var externalComps = { end_sem_theory: true, final_practical: true, viva: true };
+
+    var obtainedRaw = current.getValue('obtained');
+    var maxRaw = current.getValue('max');
+    var obtained = (obtainedRaw !== null && obtainedRaw !== '') ? parseFloat(obtainedRaw) : 0;
+    var maxVal = (maxRaw !== null && maxRaw !== '') ? parseFloat(maxRaw) : NaN;
+
+    if (isNaN(obtained) || obtained < 0) {
+        gs.addErrorMessage('Obtained marks cannot be negative.');
+        current.setAbortAction(true);
+        return;
+    }
+    if (!isNaN(maxVal) && maxVal < 0) {
+        gs.addErrorMessage('Max marks cannot be negative.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    if (comp === 'absent') {
+        current.setValue('obtained', '0');
+        if (isNaN(maxVal)) {
+            current.setValue('max', '0');
+        }
+    } else {
+        if (isNaN(maxVal)) {
+            if (internalComps[comp]) {
+                maxVal = intMaxProp;
+                current.setValue('max', String(maxVal));
+            } else if (externalComps[comp]) {
+                maxVal = extMaxProp;
+                current.setValue('max', String(maxVal));
+            }
+        }
+        if (!isNaN(maxVal) && maxVal > 0 && obtained > maxVal) {
+            gs.addErrorMessage('Obtained marks (' + obtained + ') cannot exceed Max marks (' + maxVal + ').');
+            current.setAbortAction(true);
+            return;
+        }
+        if (internalComps[comp] && isNaN(parseFloat(maxRaw)) && obtained > intMaxProp) {
+            gs.addErrorMessage('Internal component marks cannot exceed ' + intMaxProp + '.');
+            current.setAbortAction(true);
+            return;
+        }
+        if (externalComps[comp] && isNaN(parseFloat(maxRaw)) && obtained > extMaxProp) {
+            gs.addErrorMessage('External component marks cannot exceed ' + extMaxProp + '.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    // 3. Publish Lock (with Approved Re-evaluation Request exception & admin override)
+    if (stuId && offSemester) {
+        var resGR = new GlideRecord('x_1790229_edusph_0_result');
+        resGR.addQuery('student', stuId);
+        resGR.addQuery('semester', offSemester);
+        resGR.addQuery('published', true);
+        resGR.setLimit(1);
+        resGR.query();
+        if (resGR.hasNext()) {
+            var hasApprovedReeval = false;
+            if (offId) {
+                var revGR = new GlideRecord('x_1790229_edusph_0_re_evaluation_request');
+                revGR.addQuery('student', stuId);
+                revGR.addQuery('courses', offId);
+                revGR.addQuery('status', 'approved');
+                revGR.setLimit(1);
+                revGR.query();
+                hasApprovedReeval = revGR.hasNext();
+            }
+
+            var isAdmin = gs.hasRole('admin') || gs.hasRole('x_1790229_edusph_0.admin');
+            if (!hasApprovedReeval && !isAdmin) {
+                gs.addErrorMessage('Marks are locked because the semester Result is already published. An approved Re-evaluation Request is required to revise marks.');
+                current.setAbortAction(true);
+                return;
+            }
+        }
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-NikhilN</sys_created_by>
+        <sys_created_on>2026-12-10 06:31:55</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>2dc17bf5c345d790d70532f1b401316b</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Mark Scope, Bounds &amp; Publish Lock</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_2dc17bf5c345d790d70532f1b401316b</sys_update_name>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-10 06:31:55</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=2dc17bf5c345d790d70532f1b401316b"/>
+</record_update>

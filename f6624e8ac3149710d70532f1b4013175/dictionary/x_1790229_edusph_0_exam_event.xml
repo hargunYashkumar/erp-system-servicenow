@@ -12,6 +12,7 @@
                 <element inactive_on_update="false" label="End-Semester" sequence="2" value="end_semester"/>
             </choice>
         </element>
+        <element attributes="ignore_filter_on_new=true" default="javascript:global.getNextObjNumberPadded();" display="true" label="Number" max_length="40" name="number" type="string"/>
         <element label="Level" max_length="100" name="level" type="string"/>
         <element attributes="edge_encryption_enabled=true" choice="1" label="Status" mandatory="true" max_length="40" name="status" type="choice">
             <choice>

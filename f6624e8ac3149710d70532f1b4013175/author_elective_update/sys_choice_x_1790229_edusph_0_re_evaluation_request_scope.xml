@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update>
+    <sys_choice action="INSERT_OR_UPDATE" field="scope" table="x_1790229_edusph_0_re_evaluation_request" version="3">
+        <sys_choice_set action="INSERT_OR_UPDATE">
+            <element>scope</element>
+            <name>x_1790229_edusph_0_re_evaluation_request</name>
+            <sys_class_name>sys_choice_set</sys_class_name>
+            <sys_created_by>Developer-NikhilN</sys_created_by>
+            <sys_created_on>2026-12-10 05:32:30</sys_created_on>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_name>scope</sys_name>
+            <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+            <sys_policy/>
+            <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+            <sys_update_name>sys_choice_x_1790229_edusph_0_re_evaluation_request_scope</sys_update_name>
+            <sys_updated_by>Developer-NikhilN</sys_updated_by>
+            <sys_updated_on>2026-12-10 05:32:30</sys_updated_on>
+        </sys_choice_set>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>scope</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>1 Subject (INR 800)</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_re_evaluation_request</name>
+            <sequence>0</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilN</sys_created_by>
+            <sys_created_on>2026-12-10 05:32:30</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilN</sys_updated_by>
+            <sys_updated_on>2026-12-10 05:32:30</sys_updated_on>
+            <value>1</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>scope</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>2 Subjects (INR 1,500)</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_re_evaluation_request</name>
+            <sequence>1</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilN</sys_created_by>
+            <sys_created_on>2026-12-10 05:32:31</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilN</sys_updated_by>
+            <sys_updated_on>2026-12-10 05:32:31</sys_updated_on>
+            <value>2</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>scope</element>
+            <hint/>
+            <inactive>false</inactive>
+            <label>All Subjects (INR 2,500)</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_re_evaluation_request</name>
+            <sequence>2</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilN</sys_created_by>
+            <sys_created_on>2026-12-10 05:32:32</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilN</sys_updated_by>
+            <sys_updated_on>2026-12-10 05:32:32</sys_updated_on>
+            <value>all</value>
+        </sys_choice>
+    </sys_choice>
+</record_update>

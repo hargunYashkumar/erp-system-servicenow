@@ -1,0 +1,158 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_backlog_registration</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Backlog Fee &amp; Registration Orchestrator</name>
+        <order>200</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+    var status = current.getValue('status');
+    var justSubmitted = (status === 'submitted') && (current.operation() === 'insert' || !previous || previous.getValue('status') !== 'submitted');
+    if (!justSubmitted) {
+        return;
+    }
+
+    var stuId = current.getValue('student');
+    var examId = current.getValue('exam_event');
+    var courseId = current.getValue('course');
+
+    var engine = new ExamResultEngine();
+    var check = engine.validateBacklogEligibility(stuId, examId, courseId);
+    if (!check.eligible) {
+        return;
+    }
+
+    var feeAmount = parseFloat(check.fee_amount || 0);
+    var feeId = current.getValue('fee');
+    var feeAlreadyPaid = false;
+
+    if (feeId) {
+        var existingFee = new GlideRecord('x_1790229_edusph_0_student_fee');
+        if (existingFee.get(feeId) && existingFee.getValue('status') === 'Paid') {
+            feeAlreadyPaid = true;
+        }
+    }
+
+    var regGR = new GlideRecord('x_1790229_edusph_0_backlog_registration');
+    if (!regGR.get(current.getUniqueValue())) {
+        return;
+    }
+
+    if (feeAlreadyPaid || feeAmount <= 0) {
+        // Fee already paid: link latest successful payment, register, upsert hall ticket, notify
+        if (feeId && !regGR.getValue('payment')) {
+            var payGR = new GlideRecord('x_1790229_edusph_0_payment_transaction');
+            payGR.addQuery('fee', feeId);
+            payGR.addQuery('status', 'Successful');
+            payGR.orderByDesc('sys_created_on');
+            payGR.setLimit(1);
+            payGR.query();
+            if (payGR.next()) {
+                regGR.setValue('payment', payGR.getUniqueValue());
+            }
+        }
+        regGR.setValue('status', 'registered');
+        regGR.setValue('registered_on', new GlideDateTime().getValue());
+        regGR.update();
+
+        // Upsert Hall Ticket for backlog exam
+        var ht = new GlideRecord('x_1790229_edusph_0_hall_ticket');
+        ht.addQuery('student', stuId);
+        ht.addQuery('exam', examId);
+        ht.setLimit(1);
+        ht.query();
+        if (ht.next()) {
+            ht.setValue('fee_ok', true);
+            ht.setValue('attendance_ok', true);
+            var htSt = ht.getValue('status');
+            if (htSt === 'pending' || htSt === 'on_hold' || !htSt) {
+                ht.setValue('status', 'eligible');
+                ht.setValue('rejection_reason', '');
+            }
+            ht.update();
+        } else {
+            var newHt = new GlideRecord('x_1790229_edusph_0_hall_ticket');
+            newHt.initialize();
+            newHt.setValue('student', stuId);
+            newHt.setValue('exam', examId);
+            newHt.setValue('fee_ok', true);
+            newHt.setValue('attendance_ok', true);
+            newHt.setValue('status', 'eligible');
+            newHt.insert();
+        }
+
+        gs.eventQueue('x_1790229_edusph_0.exam.backlog_register', regGR, '', '');
+        return;
+    }
+
+    // Fee not paid yet: create StudentFee if none linked, move to fee_pending, notify
+    if (!feeId) {
+        var dueDate = '';
+        var examGR = new GlideRecord('x_1790229_edusph_0_exam_event');
+        if (examGR.get(examId) && examGR.getValue('start_date')) {
+            dueDate = examGR.getValue('start_date');
+        } else {
+            var gd = new GlideDate();
+            gd.addDaysUTC(7);
+            dueDate = gd.getValue();
+        }
+
+        var feeGR = new GlideRecord('x_1790229_edusph_0_student_fee');
+        feeGR.initialize();
+        feeGR.setValue('student', stuId);
+        feeGR.setValue('amount', feeAmount);
+        feeGR.setValue('due_date', dueDate);
+        feeGR.setValue('status', 'Unpaid');
+        feeId = feeGR.insert();
+    }
+
+    if (feeId) {
+        regGR.setValue('fee', feeId);
+    }
+    regGR.setValue('status', 'fee_pending');
+    regGR.update();
+
+    gs.eventQueue('x_1790229_edusph_0.exam.backlog_fee_due', regGR, '', '');
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-NikhilN</sys_created_by>
+        <sys_created_on>2026-12-09 11:44:03</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>00afaf2dc3095790d70532f1b4013110</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Backlog Fee &amp; Registration Orchestrator</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_00afaf2dc3095790d70532f1b4013110</sys_update_name>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-09 11:44:03</sys_updated_on>
+        <template/>
+        <when>after</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=00afaf2dc3095790d70532f1b4013110"/>
+</record_update>

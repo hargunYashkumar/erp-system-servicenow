@@ -9,367 +9,472 @@
         <mobile_callable>false</mobile_callable>
         <name>ExaminationRefQual</name>
         <sandbox_callable>false</sandbox_callable>
-        <script><![CDATA[var ExaminationRefQual= Class.create();
+        <script><![CDATA[var ExaminationRefQual = Class.create();
 ExaminationRefQual.prototype = {
     initialize: function() {},
 
-  // exam event 
-   getLoggedInCollege: function() {
-        var userId = gs.getUserID();
-        var collegeId = '';
-
-        // 1. Check Student table first
-        var student = new GlideRecord('x_1790229_edusph_0_student');
-        student.addQuery('user', userId);
-        student.setLimit(1);
-        student.query();
-
-        if (student.next()) {
-            collegeId = student.getValue('college');
-        } else {
-            // 2. Fallback to Employee table if not found in Student
-            var emp = new GlideRecord('x_1790229_edusph_0_employee');
-            emp.addQuery('user', userId);
-            emp.addQuery('active', true);
-            emp.setLimit(1);
-            emp.query();
-
-            if (emp.next()) {
-                collegeId = emp.getValue('college');
-            }
+    _getActiveUserCollegeId: function() {
+        var sec = new ERPSecurityUtils();
+        if (sec.isUniversityLeadership()) {
+            return { isLeadership: true, collegeId: '' };
         }
 
-        // 3. Validate that the resolved college exists and is active
+        var collegeId = sec.getUserCollege();
         if (collegeId) {
             var college = new GlideRecord('x_1790229_edusph_0_college');
             college.addQuery('sys_id', collegeId);
             college.addQuery('status', 'active');
             college.setLimit(1);
             college.query();
-
             if (college.next()) {
-                return 'sys_idIN' + collegeId;
+                return { isLeadership: false, collegeId: collegeId };
             }
         }
+        return { isLeadership: false, collegeId: '' };
+    },
 
+    // Exam Event
+    getLoggedInCollege: function() {
+        var ctx = this._getActiveUserCollegeId();
+        if (ctx.isLeadership) {
+            return 'status=active';
+        }
+        if (ctx.collegeId) {
+            return 'sys_idIN' + ctx.collegeId;
+        }
         return 'sys_idINempty';
     },
-	
-	getSemesterByCollege: function(collegeId) {
-    if (!collegeId) {
+
+    getSemesterByCollege: function(collegeId) {
+        if (!collegeId) {
+            return 'sys_idINempty';
+        }
+        return 'college=' + collegeId;
+    },
+
+    // Exam Schedule
+    getExamByCollege: function() {
+        var ctx = this._getActiveUserCollegeId();
+        if (ctx.isLeadership) {
+            return '';
+        }
+        if (ctx.collegeId) {
+            return 'college=' + ctx.collegeId;
+        }
         return 'sys_idINempty';
-    }
+    },
 
-    return 'college=' + collegeId;
-},
-  
- 
- // Exam Schedule 	
-getExamByCollege: function() {
-    var collegeQuery = this.getLoggedInCollege();
+    getCourseByExam: function(examId) {
+        if (!examId) {
+            return 'sys_idINempty';
+        }
+        var exam = new GlideRecord('x_1790229_edusph_0_exam_event');
+        if (!exam.get(examId)) {
+            return 'sys_idINempty';
+        }
+        var collegeId = exam.getValue('college');
+        if (!collegeId) {
+            return 'sys_idINempty';
+        }
+        var college = new GlideRecord('x_1790229_edusph_0_college');
+        if (!college.get(collegeId)) {
+            return 'sys_idINempty';
+        }
+        var universityId = college.getValue('university');
+        if (!universityId) {
+            return 'sys_idINempty';
+        }
+        return 'university=' + universityId;
+    },
 
-    if (!collegeQuery || collegeQuery == 'sys_idINempty') {
+    // Seating Plan
+    getRoomByCollege: function() {
+        var ctx = this._getActiveUserCollegeId();
+        if (ctx.isLeadership) {
+            return '';
+        }
+        if (ctx.collegeId) {
+            return 'college=' + ctx.collegeId;
+        }
         return 'sys_idINempty';
-    }
+    },
 
-    // Strip 'sys_idIN' so it becomes 'college=<sys_id>'
-    var collegeId = collegeQuery.replace('sys_idIN', '');
-    return 'college=' + collegeId;
-},
-
-getCourseByExam: function(examId) {
-
-    if (!examId) {
+    // Seat Assignment (includes draft/unfinalized plans since seats must be added before finalizing)
+    getFinalizedPlanByCollege: function() {
+        var ctx = this._getActiveUserCollegeId();
+        if (ctx.isLeadership) {
+            return '';
+        }
+        if (ctx.collegeId) {
+            return 'exam.college=' + ctx.collegeId;
+        }
         return 'sys_idINempty';
-    }
+    },
 
-    // Get selected Exam Event
-    var exam = new GlideRecord('x_1790229_edusph_0_exam_event');
-
-    if (!exam.get(examId)) {
+    getStudentByCollege: function() {
+        var ctx = this._getActiveUserCollegeId();
+        if (ctx.isLeadership) {
+            return '';
+        }
+        if (ctx.collegeId) {
+            return 'college=' + ctx.collegeId;
+        }
         return 'sys_idINempty';
-    }
+    },
 
-    // Get College associated with selected Exam
-    var collegeId = exam.getValue('college');
+    // Hall Ticket
+    getStudentByExam: function(examId) {
+        if (!examId) {
+            return 'sys_idINempty';
+        }
+        var ctx = this._getActiveUserCollegeId();
+        if (!ctx.isLeadership && !ctx.collegeId) {
+            return 'sys_idINempty';
+        }
 
-    if (!collegeId) {
-        return 'sys_idINempty';
-    }
+        var exam = new GlideRecord('x_1790229_edusph_0_exam_event');
+        if (!exam.get(examId)) {
+            return 'sys_idINempty';
+        }
 
-    // Get University's College
-    var college = new GlideRecord('x_1790229_edusph_0_college');
+        var examCollege = exam.getValue('college');
+        var semesterId = exam.getValue('semester');
 
-    if (!college.get(collegeId)) {
-        return 'sys_idINempty';
-    }
+        if (!ctx.isLeadership && examCollege != ctx.collegeId) {
+            return 'sys_idINempty';
+        }
 
-    var universityId = college.getValue('university');
+        var parts = [];
+        if (examCollege) {
+            parts.push('college=' + examCollege);
+        }
+        if (semesterId) {
+            parts.push('semester=' + semesterId);
+        }
+        return parts.length > 0 ? parts.join('^') : 'sys_idINempty';
+    },
 
-    if (!universityId) {
-        return 'sys_idINempty';
-    }
-
-    // Return courses belonging to that University
-    return 'university=' + universityId;
-},
-
-  // seating Plan
-
-	getRoomByCollege: function() {
-
-    var collegeQuery = this.getLoggedInCollege();
-
-    if (!collegeQuery || collegeQuery == 'sys_idINempty') {
-        return 'sys_idINempty';
-    }
-
-    var collegeId = collegeQuery.replace('sys_idIN', '');
-	
-    return 'college=' + collegeId;
-},
-
-   // seat Assignment 
-
-  getFinalizedPlanByCollege: function() {
-
-    var collegeQuery = this.getLoggedInCollege();
-	var collegeId = collegeQuery.replace('sys_idIN', '');
-    gs.addInfoMessage('Seat Plan Qualifier - College ID: ' + collegeId);
-
-    if (!collegeId) {
-        return 'sys_id=-1';
-    }
-
-    var plan = new GlideRecord('x_1790229_edusph_0_seating_plan');
-
-    plan.addQuery('finalized', true);
-    plan.addQuery('exam.college', collegeId);
-    plan.query();
-	gs.addInfoMessage("Plan row Count "+plan.getRowCount());
-    var planIds = [];
-
-    while (plan.next()) {
-        planIds.push(plan.getUniqueValue());
-    }
-
-    gs.info('Seat Plan Qualifier - Matching Plans: ' + planIds.length);
-
-    if (planIds.length > 0) {
-        return 'sys_idIN' + planIds.join(',');
-    }
-
-    return 'sys_id=-1';
-},
-
-getStudentByCollege: function() {
-
-    var collegeQuery = this.getLoggedInCollege();
-	
-    if (!collegeQuery) {
-        return 'sys_idINempty';
-    }
-	var collegeId = collegeQuery.replace('sys_idIN', '');
-	
-    return 'college=' + collegeId;
-},
-
-
- // hall ticket 
-
- getStudentByExam: function(examId) {
-
-    var collegeId = this.getLoggedInCollege();
-    
-    if (!collegeId || !examId) {
-        return 'sys_idINempty';
-    }
-
-    // Get selected Exam Event
-    var exam = new GlideRecord('x_1790229_edusph_0_exam_event');
-
-    if (!exam.get(examId)) {
-        return 'sys_idINempty';
-    }
-
-    // Get College and Semester from Exam
-    var examCollege = exam.getValue('college');
-    var semesterId = exam.getValue('semester');
-	
-	collegeId = collegeId.replace('sys_idIN', '');
-    // Validate Exam belongs to logged-in user's College
-    if (examCollege != collegeId || !semesterId) {
-        return 'sys_idINempty';
-    }
-
-    // Filter Students by College and Semester
-    return 'college=' + collegeId +
-           '^semester=' + semesterId;
-},
-
-// mark
-
- getOfferingByStudent: function(studentId) {
-
-    if (!studentId) {
-        return 'sys_idINempty';
-    }
-
-    // Get selected Student
-    var student = new GlideRecord('x_1790229_edusph_0_student');
-
-    if (!student.get(studentId)) {
-        return 'sys_idINempty';
-    }
-
-    var collegeId = student.getValue('college');
-    var semesterId = student.getValue('semester');
-    var sectionId = student.getValue('section');
-
-    if (!collegeId || !semesterId || !sectionId) {
-        return 'sys_idINempty';
-    }
-
-    // Match College, Semester and Section
-    return 'college=' + collegeId +
-           '^semester=' + semesterId +
-           '^section=' + sectionId;
-},
-
-// Result 
-
- getSemesterForLoggedInCollege: function() {
-
-    var collegeId = this.getLoggedInCollege();
-	collegeId = collegeId.replace('sys_idIN', '');
-    if (!collegeId) {
-        return 'sys_idINempty';
-    }
-
-    return 'college=' + collegeId;
-},
-
- getStudentsBySemester: function(semesterId) {
-
-    var collegeId = this.getLoggedInCollege();
-     collegeId = collegeId.replace('sys_idIN', '');
-    if (!collegeId || !semesterId) {
-        return 'sys_idINempty';
-    }
-
-    return 'college=' + collegeId +
-           '^semester=' + semesterId;
-},
-
-// backlog 
-
-  getEligibleBacklogStudents: function() {
-
-    var collegeId = this.getLoggedInCollege();
-  collegeId = collegeId.replace('sys_idIN', '');
-    if (!collegeId) {
-        return 'sys_idINempty';
-    }
-
-    var eligibleStudents = {};
-
-    var mark = new GlideRecord('x_1790229_edusph_0_mark');
-    mark.addQuery('obtained', '<', 36);
-    mark.query();
-
-    while (mark.next()) {
-
-        var studentId = mark.getValue('student');
-
+    // Mark
+    getOfferingByStudent: function(studentId) {
         if (!studentId) {
-            continue;
+            return 'sys_idINempty';
         }
 
         var student = new GlideRecord('x_1790229_edusph_0_student');
-
-        if (student.get(studentId) &&
-            student.getValue('college') == collegeId) {
-
-            eligibleStudents[studentId] = true;
+        if (!student.get(studentId)) {
+            return 'sys_idINempty';
         }
-    }
 
-    var studentIds = Object.keys(eligibleStudents);
+        var collegeId = student.getValue('college');
+        var semesterId = student.getValue('semester');
+        var sectionId = student.getValue('section');
 
-    if (studentIds.length > 0) {
-        return 'sys_idIN' + studentIds.join(',');
-    }
-
-    return 'sys_idINempty';
-},
-
-getEligibleBacklogCourses: function(studentId) {
-    if (!studentId) {
-        return 'sys_idINempty';
-    }
-
-    var eligibleOfferings = {};
-    var mark = new GlideRecord('x_1790229_edusph_0_mark');
-    mark.addQuery('student', studentId);
-    mark.addQuery('obtained', '<', 36);
-    mark.addNotNullQuery('offering.sys_id'); // Validates the offering record exists without a 2nd GlideRecord
-    mark.query();
-
-    while (mark.next()) {
-        var offeringId = mark.getValue('offering');
-        if (offeringId) {
-            eligibleOfferings[offeringId] = true;
+        if (!collegeId) {
+            return 'sys_idINempty';
         }
-    }
 
-    var offeringIds = Object.keys(eligibleOfferings);
-    if (offeringIds.length > 0) {
-        return 'sys_idIN' + offeringIds.join(',');
-    }
+        var parts = ['college=' + collegeId];
+        if (semesterId) {
+            parts.push('semester=' + semesterId);
+        }
+        if (sectionId) {
+            parts.push('section=' + sectionId);
+        }
+        return parts.join('^');
+    },
 
-    return 'sys_idINempty';
-},
- getPaidFeeByStudent: function(studentId) {
-
-    if (!studentId) {
+    // Result
+    getSemesterForLoggedInCollege: function() {
+        var ctx = this._getActiveUserCollegeId();
+        if (ctx.isLeadership) {
+            return '';
+        }
+        if (ctx.collegeId) {
+            return 'college=' + ctx.collegeId;
+        }
         return 'sys_idINempty';
-    }
+    },
 
-    return 'student=' + studentId + '^status=paid';
-},
-
-getPaymentByFee: function(feeId) {
-
-    if (!feeId) {
+    getStudentsBySemester: function(semesterId) {
+        if (!semesterId) {
+            return 'sys_idINempty';
+        }
+        var ctx = this._getActiveUserCollegeId();
+        if (ctx.isLeadership) {
+            return 'semester=' + semesterId;
+        }
+        if (ctx.collegeId) {
+            return 'college=' + ctx.collegeId + '^semester=' + semesterId;
+        }
         return 'sys_idINempty';
-    }
+    },
 
-    return 'fee=' + feeId;
-},
+    // Backlog Helpers
+    _isFailedResult: function(resGR) {
+        var grade = (resGR.getValue('grade') || '').toUpperCase();
+        if (grade === 'F') {
+            return true;
+        }
+        var totalStr = resGR.getValue('total');
+        var internalStr = resGR.getValue('internal');
+        var externalStr = resGR.getValue('external');
+        if (totalStr !== null && totalStr !== '' && parseFloat(totalStr) < 40) {
+            return true;
+        }
+        if (internalStr !== null && internalStr !== '' && parseFloat(internalStr) < 24) {
+            return true;
+        }
+        if (externalStr !== null && externalStr !== '' && parseFloat(externalStr) < 16) {
+            return true;
+        }
+        return false;
+    },
 
-getBacklogExamByCollege: function() {
+    _getFailedOfferingsAndCourses: function(studentId) {
+        var offeringMap = {};
+        var courseMap = {};
 
-    var collegeId = this.getLoggedInCollege();
-     collegeId = collegeId.replace('sys_idIN', '');
-    if (!collegeId) {
+        // 1. Absent marks always indicate backlog eligibility for that offering/course
+        var absMark = new GlideRecord('x_1790229_edusph_0_mark');
+        absMark.addQuery('student', studentId);
+        absMark.addQuery('component', 'absent');
+        absMark.query();
+        while (absMark.next()) {
+            var offId = absMark.getValue('offering');
+            if (offId) {
+                offeringMap[offId] = true;
+                var cId = absMark.offering.course.toString();
+                if (cId) {
+                    courseMap[cId] = true;
+                }
+            }
+        }
+
+        // 2. Failed Result records (total < 40, internal < 24, external < 16, or grade F)
+        var failedSemesters = {};
+        var res = new GlideRecord('x_1790229_edusph_0_result');
+        res.addQuery('student', studentId);
+        res.query();
+        while (res.next()) {
+            if (this._isFailedResult(res)) {
+                var semId = res.getValue('semester');
+                if (semId) {
+                    failedSemesters[semId] = true;
+                }
+            }
+        }
+
+        var semIds = Object.keys(failedSemesters);
+        if (semIds.length > 0) {
+            var stu = new GlideRecord('x_1790229_edusph_0_student');
+            if (stu.get(studentId)) {
+                var stuMarks = new GlideRecord('x_1790229_edusph_0_mark');
+                stuMarks.addQuery('student', studentId);
+                stuMarks.addQuery('offering.semester', 'IN', semIds.join(','));
+                stuMarks.query();
+                var foundFromMarks = false;
+                while (stuMarks.next()) {
+                    var mOff = stuMarks.getValue('offering');
+                    if (mOff) {
+                        foundFromMarks = true;
+                        offeringMap[mOff] = true;
+                        var mCourse = stuMarks.offering.course.toString();
+                        if (mCourse) {
+                            courseMap[mCourse] = true;
+                        }
+                    }
+                }
+                if (!foundFromMarks) {
+                    var offGR = new GlideRecord('x_1790229_edusph_0_course_offering');
+                    offGR.addQuery('semester', 'IN', semIds.join(','));
+                    if (stu.getValue('college')) {
+                        offGR.addQuery('college', stu.getValue('college'));
+                    }
+                    if (stu.getValue('section')) {
+                        offGR.addQuery('section', stu.getValue('section'));
+                    }
+                    offGR.query();
+                    while (offGR.next()) {
+                        offeringMap[offGR.getUniqueValue()] = true;
+                        if (offGR.getValue('course')) {
+                            courseMap[offGR.getValue('course')] = true;
+                        }
+                    }
+                }
+            }
+        }
+
+        return {
+            offeringIds: Object.keys(offeringMap),
+            courseIds: Object.keys(courseMap)
+        };
+    },
+
+    getEligibleBacklogStudents: function() {
+        var ctx = this._getActiveUserCollegeId();
+        if (!ctx.isLeadership && !ctx.collegeId) {
+            return 'sys_idINempty';
+        }
+
+        var eligibleStudents = {};
+
+        var res = new GlideRecord('x_1790229_edusph_0_result');
+        if (!ctx.isLeadership) {
+            res.addQuery('student.college', ctx.collegeId);
+        }
+        res.query();
+        while (res.next()) {
+            if (this._isFailedResult(res)) {
+                var rStu = res.getValue('student');
+                if (rStu) {
+                    eligibleStudents[rStu] = true;
+                }
+            }
+        }
+
+        var mark = new GlideRecord('x_1790229_edusph_0_mark');
+        mark.addQuery('component', 'absent');
+        if (!ctx.isLeadership) {
+            mark.addQuery('student.college', ctx.collegeId);
+        }
+        mark.query();
+        while (mark.next()) {
+            var mStu = mark.getValue('student');
+            if (mStu) {
+                eligibleStudents[mStu] = true;
+            }
+        }
+
+        var studentIds = Object.keys(eligibleStudents);
+        if (studentIds.length > 0) {
+            return 'sys_idIN' + studentIds.join(',');
+        }
         return 'sys_idINempty';
-    }
+    },
 
-    return 'college=' + collegeId + '^type=backlog';
-},
+    getEligibleBacklogCourses: function(studentId) {
+        if (!studentId) {
+            return 'sys_idINempty';
+        }
+        var data = this._getFailedOfferingsAndCourses(studentId);
+        if (data.offeringIds.length > 0) {
+            return 'sys_idIN' + data.offeringIds.join(',');
+        }
+        return 'sys_idINempty';
+    },
+
+    getEligibleBacklogCourseIds: function(studentId) {
+        if (!studentId) {
+            return 'sys_idINempty';
+        }
+        var data = this._getFailedOfferingsAndCourses(studentId);
+        if (data.courseIds.length > 0) {
+            return 'sys_idIN' + data.courseIds.join(',');
+        }
+        return 'sys_idINempty';
+    },
+
+    // Re-evaluation
+    getReevalEligibleStudents: function() {
+        var ctx = this._getActiveUserCollegeId();
+        if (!ctx.isLeadership && !ctx.collegeId) {
+            return 'sys_idINempty';
+        }
+
+        var eligibleStudents = {};
+
+        var mark = new GlideRecord('x_1790229_edusph_0_mark');
+        if (!ctx.isLeadership) {
+            mark.addQuery('student.college', ctx.collegeId);
+        }
+        mark.query();
+        while (mark.next()) {
+            var mStu = mark.getValue('student');
+            if (mStu) {
+                eligibleStudents[mStu] = true;
+            }
+        }
+
+        var res = new GlideRecord('x_1790229_edusph_0_result');
+        if (!ctx.isLeadership) {
+            res.addQuery('student.college', ctx.collegeId);
+        }
+        res.query();
+        while (res.next()) {
+            var rStu = res.getValue('student');
+            if (rStu) {
+                eligibleStudents[rStu] = true;
+            }
+        }
+
+        var studentIds = Object.keys(eligibleStudents);
+        if (studentIds.length > 0) {
+            return 'sys_idIN' + studentIds.join(',');
+        }
+        return 'sys_idINempty';
+    },
+
+    getReevalOfferingsByStudent: function(studentId) {
+        if (!studentId) {
+            return 'sys_idINempty';
+        }
+
+        var offeringMap = {};
+        var mark = new GlideRecord('x_1790229_edusph_0_mark');
+        mark.addQuery('student', studentId);
+        mark.query();
+        while (mark.next()) {
+            var offId = mark.getValue('offering');
+            if (offId) {
+                offeringMap[offId] = true;
+            }
+        }
+
+        var offeringIds = Object.keys(offeringMap);
+        if (offeringIds.length > 0) {
+            return 'sys_idIN' + offeringIds.join(',');
+        }
+        return this.getOfferingByStudent(studentId);
+    },
+
+    getPaidFeeByStudent: function(studentId) {
+        if (!studentId) {
+            return 'sys_idINempty';
+        }
+        return 'student=' + studentId + '^status=Paid';
+    },
+
+    getPaymentByFee: function(feeId) {
+        if (!feeId) {
+            return 'sys_idINempty';
+        }
+        return 'fee=' + feeId;
+    },
+
+    getBacklogExamByCollege: function() {
+        var ctx = this._getActiveUserCollegeId();
+        if (ctx.isLeadership) {
+            return 'type=backlog';
+        }
+        if (ctx.collegeId) {
+            return 'college=' + ctx.collegeId + '^type=backlog';
+        }
+        return 'sys_idINempty';
+    },
+
     type: 'ExaminationRefQual'
 };]]></script>
         <sys_class_name>sys_script_include</sys_class_name>
         <sys_created_by>Developer-Rakshit</sys_created_by>
         <sys_created_on>2026-11-16 06:25:45</sys_created_on>
         <sys_id>a5b9005ec3e45f10d70532f1b401310b</sys_id>
-        <sys_mod_count>69</sys_mod_count>
+        <sys_mod_count>71</sys_mod_count>
         <sys_name>ExaminationRefQual</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy>read</sys_policy>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_a5b9005ec3e45f10d70532f1b401310b</sys_update_name>
-        <sys_updated_by>Developer-Vayu</sys_updated_by>
-        <sys_updated_on>2026-12-08 10:03:20</sys_updated_on>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-09 10:50:24</sys_updated_on>
     </sys_script_include>
 </record_update>

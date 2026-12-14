@@ -1,9 +1,16 @@
 <?xml version="1.0" encoding="UTF-8"?><database>
     <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="671a2be2c3589b10d70532f1b401312e" label="Exam Schedule" max_length="40" name="x_1790229_edusph_0_exam_schedule" type="collection">
+        <element attributes="ignore_filter_on_new=true" default="javascript:global.getNextObjNumberPadded();" display="true" label="Number" max_length="40" name="number" type="string"/>
         <element label="Date" mandatory="true" max_length="40" name="date" type="glide_date"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Exam" max_length="32" name="exam" reference="x_1790229_edusph_0_exam_event" reference_qual="javascript:new ExaminationRefQual().getExamByCollege();" type="reference" use_reference_qualifier="advanced"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Course" mandatory="true" max_length="32" name="course" reference="x_1790229_edusph_0_course" reference_qual="javascript:new ExaminationRefQual().getCourseByExam(current.getValue('exam'));" type="reference" use_reference_qualifier="advanced"/>
-        <element label="Shift" max_length="100" name="shift" type="string"/>
+        <element choice="1" label="Shift" max_length="40" name="shift" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Afternoon" sequence="1" value="afternoon"/>
+                <element inactive_on_update="false" label="Morning" sequence="0" value="morning"/>
+                <element inactive_on_update="false" label="Evening" sequence="2" value="evening"/>
+            </choice>
+        </element>
         <index name="index">
             <element name="course"/>
         </index>

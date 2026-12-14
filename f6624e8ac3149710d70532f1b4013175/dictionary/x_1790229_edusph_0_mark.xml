@@ -1,11 +1,24 @@
 <?xml version="1.0" encoding="UTF-8"?><database>
     <element attributes="enforce_dot_walk_cross_scope_access=true" db_object_id="092aabe2c3589b10d70532f1b4013148" label="Mark" max_length="40" name="x_1790229_edusph_0_mark" type="collection">
+        <element attributes="ignore_filter_on_new=true" default="javascript:global.getNextObjNumberPadded();" display="true" label="Number" max_length="40" name="number" type="string"/>
         <element attributes="edge_encryption_enabled=true" label="Obtained" max_length="15" name="obtained" type="decimal"/>
         <element attributes="edge_encryption_enabled=true" label="Max" max_length="15" name="max" type="decimal"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Student" mandatory="true" max_length="32" name="student" reference="x_1790229_edusph_0_student" reference_qual="javascript:new ExaminationRefQual().getStudentByCollege();" type="reference" use_reference_qualifier="advanced"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Offering" mandatory="true" max_length="32" name="offering" reference="x_1790229_edusph_0_course_offering" reference_qual="javascript:new ExaminationRefQual().getOfferingByStudent(current.getValue('student'));" type="reference" use_reference_qualifier="advanced"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Exam event" mandatory="true" max_length="32" name="exam_event" reference="x_1790229_edusph_0_exam_event" reference_qual="javascript:new ExaminationRefQual().getExamByCollege();" type="reference" use_reference_qualifier="advanced"/>
-        <element label="Component" max_length="100" name="component" type="string"/>
+        <element choice="1" label="Component" max_length="40" name="component" type="choice">
+            <choice>
+                <element inactive_on_update="false" label="Mid-Semester 2" sequence="1" value="mid_sem_2"/>
+                <element inactive_on_update="false" label="Lab Mid-Sem 2" sequence="4" value="lab_mid_2"/>
+                <element inactive_on_update="false" label="Absent (AB)" sequence="8" value="absent"/>
+                <element inactive_on_update="false" label="End-Semester Theory" sequence="5" value="end_sem_theory"/>
+                <element inactive_on_update="false" label="Viva" sequence="7" value="viva"/>
+                <element inactive_on_update="false" label="Lab Mid-Sem 1" sequence="3" value="lab_mid_1"/>
+                <element inactive_on_update="false" label="Final Practical" sequence="6" value="final_practical"/>
+                <element inactive_on_update="false" label="Lab Record" sequence="2" value="lab_record"/>
+                <element inactive_on_update="false" label="Mid-Semester 1" sequence="0" value="mid_sem_1"/>
+            </choice>
+        </element>
         <index name="index">
             <element name="exam_event"/>
         </index>

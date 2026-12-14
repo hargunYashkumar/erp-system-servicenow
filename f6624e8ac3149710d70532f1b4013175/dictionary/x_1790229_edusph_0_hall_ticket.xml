@@ -9,6 +9,7 @@
         <element label="Issued On" max_length="40" name="issued_on" type="glide_date_time"/>
         <element label="Approval1" max_length="32" name="approval1" reference="x_1790229_edusph_0_employee" type="reference"/>
         <element label="Rejection Reason" max_length="255" name="rejection_reason" type="string"/>
+        <element attributes="ignore_filter_on_new=true" default="javascript:global.getNextObjNumberPadded();" display="true" label="Number" max_length="40" name="number" type="string"/>
         <element attributes="edge_encryption_enabled=true" choice="1" label="Status" mandatory="true" max_length="40" name="status" type="choice">
             <choice>
                 <element inactive_on_update="false" label="On Hold" sequence="2" value="on_hold"/>

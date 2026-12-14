@@ -3,6 +3,7 @@
         <element label="Seat No" mandatory="true" max_length="40" name="seat_no" type="string"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Plan" max_length="32" name="plan" reference="x_1790229_edusph_0_seating_plan" reference_qual="javascript:new ExaminationRefQual().getFinalizedPlanByCollege();" type="reference" use_reference_qualifier="advanced"/>
         <element attributes="edge_encryption_enabled=true,encode_utf8=false" label="Student" mandatory="true" max_length="32" name="student" reference="x_1790229_edusph_0_student" reference_qual="javascript:new ExaminationRefQual().getStudentByCollege();" type="reference" use_reference_qualifier="advanced"/>
+        <element attributes="ignore_filter_on_new=true" default="javascript:global.getNextObjNumberPadded();" display="true" label="Number" max_length="40" name="number" type="string"/>
         <index name="index">
             <element name="plan"/>
         </index>

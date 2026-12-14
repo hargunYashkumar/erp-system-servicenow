@@ -1,0 +1,192 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_result</collection>
+        <condition/>
+        <description/>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>Result Pass Criteria, Grace &amp; Publish Lo</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+    var intMax = parseFloat(gs.getProperty('x_1790229_edusph_0.exam.marks.internal_max', '60')) || 60;
+    var extMax = parseFloat(gs.getProperty('x_1790229_edusph_0.exam.marks.external_max', '40')) || 40;
+    var minTotal = parseFloat(gs.getProperty('x_1790229_edusph_0.exam.pass.overall_pct', '40')) || 40;
+    var minInt = parseFloat(gs.getProperty('x_1790229_edusph_0.exam.pass.internal_min', '24')) || 24;
+    var minExt = parseFloat(gs.getProperty('x_1790229_edusph_0.exam.pass.external_min', '16')) || 16;
+    var maxGrace = parseFloat(gs.getProperty('x_1790229_edusph_0.exam.grace.max_per_semester', '5')) || 5;
+
+    var isUpdate = (current.operation() === 'update' && previous);
+    var prevPublished = isUpdate && (previous.getValue('published') === 'true' || previous.getValue('published') === '1');
+    var curPublished = (current.getValue('published') === 'true' || current.getValue('published') === '1');
+
+    // 1. Publish Lock: block tampering once published == true (unless approved/just-completed ReEvaluationRequest or admin)
+    if (prevPublished) {
+        var tampered = (
+            current.getValue('student') !== previous.getValue('student') ||
+            current.getValue('semester') !== previous.getValue('semester') ||
+            String(current.getValue('internal')) !== String(previous.getValue('internal')) ||
+            String(current.getValue('external')) !== String(previous.getValue('external')) ||
+            String(current.getValue('grace_marks')) !== String(previous.getValue('grace_marks')) ||
+            String(current.getValue('total')) !== String(previous.getValue('total')) ||
+            String(current.getValue('grade')) !== String(previous.getValue('grade')) ||
+            !curPublished
+        );
+
+        if (tampered) {
+            var isAllowed = gs.hasRole('admin') || gs.hasRole('x_1790229_edusph_0.admin');
+
+            if (!isAllowed) {
+                var stuIdLock = current.getValue('student');
+                if (stuIdLock) {
+                    var revGR = new GlideRecord('x_1790229_edusph_0_re_evaluation_request');
+                    revGR.addQuery('student', stuIdLock);
+                    revGR.addQuery('status', 'IN', 'approved,completed');
+                    revGR.orderByDesc('sys_updated_on');
+                    revGR.setLimit(5);
+                    revGR.query();
+                    var nowMs = new GlideDateTime().getNumericValue();
+                    while (revGR.next()) {
+                        if (revGR.getValue('status') === 'approved') {
+                            isAllowed = true;
+                            break;
+                        }
+                        var updGdt = new GlideDateTime(revGR.getValue('sys_updated_on'));
+                        if ((nowMs - updGdt.getNumericValue()) <= 60000) {
+                            isAllowed = true;
+                            break;
+                        }
+                    }
+                }
+            }
+
+            if (!isAllowed) {
+                gs.addErrorMessage('Result is published and locked. Modifications require an approved Re-evaluation Request.');
+                current.setAbortAction(true);
+                return;
+            }
+        }
+    }
+
+    // 2. Bounds & Total Calculation
+    var intRaw = current.getValue('internal');
+    var extRaw = current.getValue('external');
+    var graceRaw = current.getValue('grace_marks');
+    var hasMarks = (intRaw !== null && intRaw !== '') || (extRaw !== null && extRaw !== '');
+
+    var intVal = (intRaw !== null && intRaw !== '') ? parseFloat(intRaw) : 0;
+    var extVal = (extRaw !== null && extRaw !== '') ? parseFloat(extRaw) : 0;
+    var graceVal = (graceRaw !== null && graceRaw !== '') ? parseFloat(graceRaw) : 0;
+
+    if (isNaN(intVal) || intVal < 0 || isNaN(extVal) || extVal < 0 || isNaN(graceVal) || graceVal < 0) {
+        gs.addErrorMessage('Internal, External, and Grace Marks cannot be negative.');
+        current.setAbortAction(true);
+        return;
+    }
+    if (intVal > intMax) {
+        gs.addErrorMessage('Internal marks (' + intVal + ') cannot exceed ' + intMax + '.');
+        current.setAbortAction(true);
+        return;
+    }
+    if (extVal > extMax) {
+        gs.addErrorMessage('External marks (' + extVal + ') cannot exceed ' + extMax + '.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    // 3. Semester Grace Marks Budget (<= 5 per student per semester)
+    var curGrade = (current.getValue('grade') || '').trim().toUpperCase();
+    if (curGrade === 'AB' && graceVal > 0) {
+        gs.addErrorMessage('Grace marks cannot be applied to an Absent (AB) result.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    var stuId = current.getValue('student');
+    var semId = current.getValue('semester');
+    if (graceVal > 0 && stuId && semId) {
+        var otherGrace = 0;
+        var sumGR = new GlideRecord('x_1790229_edusph_0_result');
+        sumGR.addQuery('student', stuId);
+        sumGR.addQuery('semester', semId);
+        if (current.getUniqueValue()) {
+            sumGR.addQuery('sys_id', '!=', current.getUniqueValue());
+        }
+        sumGR.query();
+        while (sumGR.next()) {
+            var g = parseFloat(sumGR.getValue('grace_marks'));
+            if (!isNaN(g) && g > 0) {
+                otherGrace += g;
+            }
+        }
+        if ((otherGrace + graceVal) > maxGrace) {
+            gs.addErrorMessage('Total grace marks for this student and semester cannot exceed ' + maxGrace + ' (already used: ' + otherGrace + ').');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    // 4. Total & Pass Criteria / Grade Evaluation
+    if (hasMarks || graceVal > 0) {
+        var totalVal = intVal + extVal + graceVal;
+        current.setValue('total', String(totalVal));
+
+        if (curGrade !== 'AB') {
+            var computedGrade = 'F';
+            if (totalVal >= minTotal && intVal >= minInt && extVal >= minExt) {
+                if (totalVal >= 90) computedGrade = 'O';
+                else if (totalVal >= 80) computedGrade = 'A+';
+                else if (totalVal >= 70) computedGrade = 'A';
+                else if (totalVal >= 60) computedGrade = 'B+';
+                else if (totalVal >= 50) computedGrade = 'B';
+                else if (totalVal >= 45) computedGrade = 'C';
+                else computedGrade = 'P';
+            }
+            current.setValue('grade', computedGrade);
+        }
+    }
+
+    // 5. Stamp published_on when published turns true
+    if (curPublished && current.published_on.nil()) {
+        current.published_on = new GlideDateTime();
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-NikhilN</sys_created_by>
+        <sys_created_on>2026-12-10 08:56:40</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>3de2540ec349d790d70532f1b4013199</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Result Pass Criteria, Grace &amp; Publish Lo</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_3de2540ec349d790d70532f1b4013199</sys_update_name>
+        <sys_updated_by>Developer-NikhilN</sys_updated_by>
+        <sys_updated_on>2026-12-10 08:56:40</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=3de2540ec349d790d70532f1b4013199"/>
+</record_update>
