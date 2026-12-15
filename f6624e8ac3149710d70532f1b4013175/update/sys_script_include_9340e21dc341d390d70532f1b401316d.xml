@@ -76,35 +76,46 @@ ExamSeatingEngine.prototype = {
             }
         }
 
-        // Load eligible/approved/issued HallTicket students for this ExamEvent
+        // Load eligible/exam_head_approved/approved/issued HallTicket students for this ExamEvent
         var htStudents = [];
+        var htStudentIds = [];
         var htGR = new GlideRecord(this.TABLE_HALL_TICKET);
         htGR.addQuery('exam', examEventId);
-        htGR.addQuery('status', 'IN', 'eligible,approved,issued');
+        htGR.addQuery('status', 'IN', 'eligible,exam_head_approved,approved,issued');
         htGR.orderBy('student.roll_no');
         htGR.query();
         while (htGR.next()) {
             var sid = this._str(htGR.getValue('student'));
-            if (sid) {
-                htStudents.push({
-                    student_id: sid,
-                    semester_id: this._str(htGR.student.semester)
-                });
-            }
+            if (!sid) continue;
+            var stuGR = new GlideRecord(this.TABLE_STUDENT);
+            var semId = (stuGR.get(sid)) ? this._str(stuGR.getValue('semester')) : '';
+            htStudents.push({
+                student_id: sid,
+                semester_id: semId
+            });
+            htStudentIds.push(sid);
         }
 
         if (htStudents.length === 0) return [];
 
         // Map students to scheduled courses via Approved CourseRegistrations when schedule filter is active
         var stuCourseMap = {};
+        var offCourseCache = {};
         var crGR = new GlideRecord(this.TABLE_COURSE_REG);
         crGR.addQuery('status', 'Approved');
-        crGR.addQuery('student', 'IN', htStudents.map(function(s) { return s.student_id; }).join(','));
+        crGR.addQuery('student', 'IN', htStudentIds.join(','));
         crGR.query();
         while (crGR.next()) {
             var sId = this._str(crGR.getValue('student'));
-            var cId = this._str(crGR.offering.course);
-            if (!sId || !cId) continue;
+            var offId = this._str(crGR.getValue('offering'));
+            if (!sId || !offId) continue;
+
+            if (!offCourseCache.hasOwnProperty(offId)) {
+                var offGR = new GlideRecord('x_1790229_edusph_0_course_offering');
+                offCourseCache[offId] = offGR.get(offId) ? this._str(offGR.getValue('course')) : '';
+            }
+            var cId = offCourseCache[offId];
+            if (!cId) continue;
             if (hasScheduleFilter && !schedCourses[cId]) continue;
             if (!stuCourseMap[sId]) stuCourseMap[sId] = cId;
         }
@@ -130,6 +141,11 @@ ExamSeatingEngine.prototype = {
         }
 
         // Round-robin interleave across buckets to prevent same-semester/same-course adjacency
+        this._lastDiag = {
+            schedCourses: Object.keys(schedCourses).length,
+            hallTickets: htStudents.length,
+            courseRegsMatched: Object.keys(stuCourseMap).length
+        };
         var interleaved = [];
         var remaining = true;
         while (remaining) {
@@ -144,7 +160,6 @@ ExamSeatingEngine.prototype = {
         }
         return interleaved;
     },
-
     /**
      * Generates alternate-seating SeatingPlan and SeatAssignment records for an ExamEvent.
      */
@@ -177,7 +192,12 @@ ExamSeatingEngine.prototype = {
         out.total_candidates = candidates.length;
 
         if (candidates.length === 0) {
-            out.message = 'No eligible HallTicket candidates found for seating';
+            var diag = this._lastDiag || {};
+            out.message = 'No eligible HallTicket candidates found for seating [date=' + this._str(scheduleDate) +
+                ', shift=' + this._str(shift) +
+                ', schedCourses=' + (diag.schedCourses || 0) +
+                ', hallTickets=' + (diag.hallTickets || 0) +
+                ', courseRegsMatched=' + (diag.courseRegsMatched || 0) + ']';
             return out;
         }
 
@@ -404,13 +424,13 @@ ExamSeatingEngine.prototype = {
         <sys_created_by>Developer-NikhilN</sys_created_by>
         <sys_created_on>2026-12-08 11:19:00</sys_created_on>
         <sys_id>9340e21dc341d390d70532f1b401316d</sys_id>
-        <sys_mod_count>0</sys_mod_count>
+        <sys_mod_count>2</sys_mod_count>
         <sys_name>ExamSeatingEngine</sys_name>
         <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
         <sys_policy/>
         <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
         <sys_update_name>sys_script_include_9340e21dc341d390d70532f1b401316d</sys_update_name>
-        <sys_updated_by>Developer-NikhilN</sys_updated_by>
-        <sys_updated_on>2026-12-08 11:19:00</sys_updated_on>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-14 10:54:00</sys_updated_on>
     </sys_script_include>
 </record_update>

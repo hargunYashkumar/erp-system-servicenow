@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_ui_page">
+    <sys_ui_page action="INSERT_OR_UPDATE">
+        <category>general</category>
+        <client_script><![CDATA[function getExamEventId() {
+    if (typeof g_form !== 'undefined' && g_form.getUniqueValue) {
+        var gid = g_form.getUniqueValue();
+        if (gid && gid !== '-1') return gid;
+    }
+    var el = gel('exam_event_id');
+    var val = el ? (el.value || '').trim() : '';
+    return (val && val !== 'null' && val !== 'undefined') ? val : '';
+}
+
+(function() {
+    var examId = getExamEventId();
+    if (!examId) return;
+
+    var gaDates = new GlideAjax('x_1790229_edusph_0.ExamUIActionAjax');
+    gaDates.addParam('sysparm_name', 'getScheduledDates');
+    gaDates.addParam('sysparm_exam_id', examId);
+    gaDates.getXMLAnswer(function(ans) {
+        try {
+            var slots = JSON.parse(ans || '[]');
+            var sel = gel('seating_slot');
+            if (!sel) return;
+            sel.innerHTML = '';
+            if (slots.length === 0) {
+                var opt0 = document.createElement('option');
+                opt0.value = '';
+                opt0.text = 'No Exam Schedules found';
+                sel.appendChild(opt0);
+                return;
+            }
+            for (var i = 0; i < slots.length; i++) {
+                var s = slots[i];
+                var opt = document.createElement('option');
+                opt.value = s.date + '|' + s.shift;
+                opt.text = s.date + ' | ' + (s.shift || 'any') + ' (' + (s.courses || []).join(', ') + ')';
+                sel.appendChild(opt);
+            }
+            onSlotChange();
+        } catch (e) {}
+    });
+})();
+
+function onSlotChange() {
+    var val = (gel('seating_slot').value || '').split('|');
+    if (val[0]) gel('seating_date').value = val[0];
+    if (val[1]) gel('seating_shift').value = val[1];
+}
+
+function submitGenerateSeating() {
+    var examId = getExamEventId();
+    var schedDate = (gel('seating_date').value || '').trim();
+    var shift = (gel('seating_shift').value || '').trim();
+    var msgEl = gel('seating_modal_msg');
+
+    if (!examId || !schedDate || !shift) {
+        msgEl.style.display = 'block';
+        msgEl.className = 'alert alert-danger';
+        msgEl.innerHTML = 'Exam Event, Schedule Date, and Shift are required.';
+        return;
+    }
+
+    var btn = gel('btn_gen_seating');
+    btn.disabled = true;
+    btn.innerHTML = 'Generating...';
+
+    var ga = new GlideAjax('x_1790229_edusph_0.ExamUIActionAjax');
+    ga.addParam('sysparm_name', 'generateAlternateSeating');
+    ga.addParam('sysparm_exam_id', examId);
+    ga.addParam('sysparm_schedule_date', schedDate);
+    ga.addParam('sysparm_shift', shift);
+    ga.getXMLAnswer(function(answer) {
+        btn.disabled = false;
+        btn.innerHTML = 'Generate Seating';
+        try {
+            var res = JSON.parse(answer || '{}');
+            if (res.success) {
+                if (typeof g_form !== 'undefined') {
+                    g_form.addInfoMessage(
+                        'Seating generated: ' + (res.rooms_allocated || 0) + ' room(s), ' +
+                        (res.total_candidates || 0) + ' candidate(s), ' +
+                        (res.total_invigilators_required || 0) + ' invigilator(s) required.'
+                    );
+                }
+                GlideDialogWindow.get().destroy();
+                location.reload();
+            } else {
+                msgEl.style.display = 'block';
+                msgEl.className = 'alert alert-danger';
+                msgEl.innerHTML = res.message || 'Failed to generate seating plan.';
+            }
+        } catch (ex) {
+            msgEl.style.display = 'block';
+            msgEl.className = 'alert alert-danger';
+            msgEl.innerHTML = 'Unexpected response from server.';
+        }
+    });
+}]]></client_script>
+        <description>Modal dialog for selecting Schedule Date and Shift when auto-generating alternate Seating Plans from Exam Event.</description>
+        <direct>false</direct>
+        <endpoint>x_1790229_edusph_0_generate_seating_modal.do</endpoint>
+        <html><![CDATA[<?xml version="1.0" encoding="utf-8" ?>
+<j:jelly trim="false" xmlns:j="jelly:core" xmlns:g="glide" xmlns:j2="null" xmlns:g2="null">
+    <g:evaluate var="jvar_exam_id" expression="RP.getWindowProperties().get('sysparm_exam_id')" />
+    <div style="padding: 12px 16px;">
+        <input type="hidden" id="exam_event_id" value="${jvar_exam_id}" />
+        <div id="seating_modal_msg" style="display:none; margin-bottom:10px;"></div>
+        <div class="form-group">
+            <label for="seating_slot" class="control-label">Scheduled Exam Slot</label>
+            <select id="seating_slot" class="form-control" onchange="onSlotChange();">
+                <option value="">Loading schedules...</option>
+            </select>
+        </div>
+        <div class="form-group">
+            <label for="seating_date" class="control-label">Schedule Date *</label>
+            <input type="date" id="seating_date" class="form-control" />
+        </div>
+        <div class="form-group">
+            <label for="seating_shift" class="control-label">Shift *</label>
+            <select id="seating_shift" class="form-control">
+                <option value="morning">Morning</option>
+                <option value="afternoon">Afternoon</option>
+                <option value="evening">Evening</option>
+            </select>
+        </div>
+        <div class="text-right" style="margin-top: 16px;">
+            <button type="button" class="btn btn-default" onclick="GlideDialogWindow.get().destroy();">Cancel</button>
+            <button type="button" id="btn_gen_seating" class="btn btn-primary" onclick="submitGenerateSeating();">Generate Seating</button>
+        </div>
+    </div>
+</j:jelly>]]></html>
+        <name>generate_seating_modal</name>
+        <processing_script/>
+        <sys_class_name>sys_ui_page</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-14 09:06:05</sys_created_on>
+        <sys_id>ea6b70d7c34d5710d70532f1b40131c7</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>generate_seating_modal</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_ui_page_ea6b70d7c34d5710d70532f1b40131c7</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-14 10:32:28</sys_updated_on>
+    </sys_ui_page>
+</record_update>

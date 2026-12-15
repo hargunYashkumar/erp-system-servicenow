@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_ui_action">
+    <sys_ui_action action="INSERT_OR_UPDATE">
+        <action_name>approve_hall_ticket</action_name>
+        <active>true</active>
+        <client>false</client>
+        <client_script_v2/>
+        <comments/>
+        <condition>!current.isNewRecord() &amp;&amp; ((current.status == 'eligible' &amp;&amp; (gs.hasRole('x_erp.exam_head') || gs.hasRole('admin'))) || (current.status == 'exam_head_approved' &amp;&amp; (gs.hasRole('x_erp.dean') || gs.hasRole('admin'))))</condition>
+        <form_action>true</form_action>
+        <form_button>true</form_button>
+        <form_button_icon/>
+        <form_button_v2>false</form_button_v2>
+        <form_context_menu>false</form_context_menu>
+        <form_link>false</form_link>
+        <form_menu_button_v2>false</form_menu_button_v2>
+        <form_style/>
+        <format_for_configurable_workspace>false</format_for_configurable_workspace>
+        <hint/>
+        <isolate_script>false</isolate_script>
+        <list_action>false</list_action>
+        <list_banner_button>false</list_banner_button>
+        <list_button>false</list_button>
+        <list_button_icon/>
+        <list_choice>false</list_choice>
+        <list_context_menu>false</list_context_menu>
+        <list_link>false</list_link>
+        <list_save_with_form_button>false</list_save_with_form_button>
+        <list_style/>
+        <messages/>
+        <name>Approve Hall Ticket</name>
+        <onclick/>
+        <order>100</order>
+        <script><![CDATA[/**
+ * Advances 2-tier Hall Ticket approval (Stage 1: Exam Head, Stage 2: University Dean).
+ * Approves the user's open sysapproval_approver record if present (so the Decision BR
+ * handles sibling cleanup, timestamps & events), or advances directly for Admin.
+ */
+(function() {
+    var htId = current.getUniqueValue();
+    var curStatus = ('' + (current.getValue('status') || '')).toLowerCase();
+    var userId = gs.getUserID();
+
+    // 1. Check if current user has an open sysapproval_approver record for this Hall Ticket
+    var appGR = new GlideRecord('sysapproval_approver');
+    appGR.addQuery('source_table', 'x_1790229_edusph_0_hall_ticket');
+    appGR.addQuery('document_id', htId);
+    appGR.addQuery('approver', userId);
+    appGR.addQuery('state', 'requested');
+    appGR.setLimit(1);
+    appGR.query();
+
+    if (appGR.next()) {
+        appGR.setValue('state', 'approved');
+        appGR.update();
+        gs.addInfoMessage('Hall Ticket approved.');
+        action.setRedirectURL(current);
+        return;
+    }
+
+    // 2. Fallback: close any open requested approvals and advance directly
+    var svc = new x_1790229_edusph_0.HallTicketApprovalService();
+    var empId = svc.resolveEmployeeId(userId);
+    var nowGdt = new GlideDateTime().getValue();
+
+    var openApp = new GlideRecord('sysapproval_approver');
+    openApp.addQuery('source_table', 'x_1790229_edusph_0_hall_ticket');
+    openApp.addQuery('document_id', htId);
+    openApp.addQuery('state', 'requested');
+    openApp.query();
+    while (openApp.next()) {
+        openApp.setValue('state', 'not_required');
+        openApp.update();
+    }
+
+    if (curStatus === 'eligible') {
+        if (empId) current.setValue('approval1', empId);
+        current.setValue('approval1_on', nowGdt);
+        current.setValue('status', 'exam_head_approved');
+        if (current.update()) {
+            gs.addInfoMessage('Stage 1 (Exam Head) approved. Routed to University Dean.');
+        }
+    } else if (curStatus === 'exam_head_approved') {
+        if (empId) current.setValue('approval2', empId);
+        current.setValue('approval2_on', nowGdt);
+        current.setValue('issued_on', nowGdt);
+        current.setValue('status', 'issued');
+        if (current.update()) {
+            var stuUserId = (current.student && current.student.user) ? '' + current.student.user : '';
+            new x_1790229_edusph_0.ERPNotificationService().fireEvent(
+                'x_1790229_edusph_0.exam.ht_issued',
+                current,
+                stuUserId,
+                ''
+            );
+            gs.addInfoMessage('Stage 2 (University Dean) approved. Hall Ticket issued.');
+        }
+    }
+
+    action.setRedirectURL(current);
+})();]]></script>
+        <show_form_icon_only>false</show_form_icon_only>
+        <show_insert>true</show_insert>
+        <show_list_icon_only>false</show_list_icon_only>
+        <show_multiple_update>false</show_multiple_update>
+        <show_query>false</show_query>
+        <show_update>true</show_update>
+        <sys_class_name>sys_ui_action</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-14 09:06:40</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>d38bb4d7c34d5710d70532f1b4013152</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>Approve Hall Ticket</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_ui_action_d38bb4d7c34d5710d70532f1b4013152</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-14 09:06:40</sys_updated_on>
+        <table>x_1790229_edusph_0_hall_ticket</table>
+        <ui11_compatible>true</ui11_compatible>
+        <ui16_compatible>false</ui16_compatible>
+    </sys_ui_action>
+</record_update>
