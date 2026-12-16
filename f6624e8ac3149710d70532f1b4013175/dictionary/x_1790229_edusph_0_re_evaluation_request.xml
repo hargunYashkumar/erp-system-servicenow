@@ -9,6 +9,7 @@
                 <element inactive_on_update="false" label="Submitted" sequence="0" value="submitted"/>
                 <element inactive_on_update="false" label="Rejected" sequence="3" value="rejected"/>
                 <element inactive_on_update="false" label="Fee Pending" sequence="1" value="fee_pending"/>
+                <element inactive_on_update="false" label="Draft" sequence="-1" value="draft"/>
                 <element inactive_on_update="false" label="Approved" sequence="2" value="approved"/>
                 <element inactive_on_update="false" label="Completed" sequence="4" value="completed"/>
             </choice>

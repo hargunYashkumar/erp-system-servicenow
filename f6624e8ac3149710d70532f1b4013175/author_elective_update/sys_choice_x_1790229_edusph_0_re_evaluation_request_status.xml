@@ -20,6 +20,25 @@
             <element>status</element>
             <hint/>
             <inactive>false</inactive>
+            <label>Draft</label>
+            <language>en</language>
+            <name>x_1790229_edusph_0_re_evaluation_request</name>
+            <sequence>-1</sequence>
+            <synonyms/>
+            <sys_created_by>Developer-NikhilN</sys_created_by>
+            <sys_created_on>2026-12-14 10:29:26</sys_created_on>
+            <sys_domain>global</sys_domain>
+            <sys_domain_path>/</sys_domain_path>
+            <sys_mod_count>0</sys_mod_count>
+            <sys_updated_by>Developer-NikhilN</sys_updated_by>
+            <sys_updated_on>2026-12-14 10:29:26</sys_updated_on>
+            <value>draft</value>
+        </sys_choice>
+        <sys_choice action="INSERT_OR_UPDATE">
+            <dependent_value/>
+            <element>status</element>
+            <hint/>
+            <inactive>false</inactive>
             <label>Submitted</label>
             <language>en</language>
             <name>x_1790229_edusph_0_re_evaluation_request</name>
