@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_email">
+    <sys_script_email action="INSERT_OR_UPDATE">
+        <name>event_registration_email_body</name>
+        <new_lines_to_html>false</new_lines_to_html>
+        <script><![CDATA[(function runMailScript(/* GlideRecord */ current, /* TemplatePrinter */ template,
+/* Optional EmailOutbound */ email, /* Optional GlideRecord */ email_action,
+/* Optional GlideRecord */ event) {
+    if (!current || !current.isValidRecord()) {
+        return;
+    }
+
+    var esc = function(v) {
+        return GlideStringUtil.escapeHTML((v !== null && v !== undefined) ? String(v) : '');
+    };
+
+    var buildQrPassHtml = function(token) {
+        if (!token) return '';
+        var qrApiUrl = (gs.getProperty('x_1790229_edusph_0.event.qr.api_url', 'https://api.qrserver.com/v1/create-qr-code/') ||
+            'https://api.qrserver.com/v1/create-qr-code/').trim();
+        var sep = (qrApiUrl.indexOf('?') === -1) ? '?' : '&';
+        var qrImgSrc = qrApiUrl + sep + 'size=140x140&ecc=M&format=png&data=' + encodeURIComponent(token);
+        return '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="margin:14px 0;">' +
+            '<tr><td align="center">' +
+            '<div style="display:inline-block;padding:10px 14px;border:1px solid #cbd5e1;border-radius:8px;background:#ffffff;text-align:center;">' +
+            '<div style="font-size:11px;font-weight:bold;color:#1e3a8a;margin-bottom:6px;">Event Entry QR Pass</div>' +
+            '<img src="' + esc(qrImgSrc) + '" alt="Event QR Pass" width="130" height="130" style="display:block;margin:0 auto;" />' +
+            '<div style="font-family:monospace;font-size:10px;color:#475569;margin-top:6px;">' + esc(token) + '</div>' +
+            '</div>' +
+            '</td></tr></table>';
+    };
+
+    var regNum = String(current.getValue('number') || '');
+    var qrCode = String(current.getValue('qr_code') || '');
+
+    // Dot-walk current.student and current.event directly in script so "event" never collides with sysevent
+    var stuGR = current.student.getRefRecord();
+    var stuName = (stuGR && stuGR.isValidRecord())
+        ? (stuGR.getValue('display_name') || stuGR.getDisplayValue('user') || current.getDisplayValue('student'))
+        : (current.getDisplayValue('student') || 'Student');
+
+    var evGR = current.event.getRefRecord();
+    var evTitle = (evGR && evGR.isValidRecord()) ? String(evGR.getValue('title') || '') : '';
+    var evNum = (evGR && evGR.isValidRecord()) ? String(evGR.getValue('number') || '') : '';
+    var evVenue = (evGR && evGR.isValidRecord()) ? (evGR.getDisplayValue('venue') || 'TBD') : 'TBD';
+    var evStart = (evGR && evGR.isValidRecord()) ? (evGR.getDisplayValue('start') || 'TBD') : 'TBD';
+    var evEnd = (evGR && evGR.isValidRecord()) ? (evGR.getDisplayValue('end') || 'TBD') : 'TBD';
+
+    var evName = (event && event.getValue('name')) ? String(event.getValue('name')) : '';
+    if (!evName && email_action) {
+        evName = String(email_action.getValue('event_name') || '');
+    }
+
+    var eventLabel = evTitle + (evNum ? (' (' + evNum + ')') : '');
+
+    if (evName === 'x_1790229_edusph_0.event.reg_fee_due') {
+        var feeGR = current.fee.getRefRecord();
+        var feeNum = (feeGR && feeGR.isValidRecord()) ? String(feeGR.getValue('number') || current.getDisplayValue('fee')) : (current.getDisplayValue('fee') || 'N/A');
+        var feeAmt = (feeGR && feeGR.isValidRecord()) ? (feeGR.getDisplayValue('amount') || feeGR.getValue('amount')) : '';
+        var feeDue = (feeGR && feeGR.isValidRecord()) ? (feeGR.getDisplayValue('due_date') || '') : '';
+
+        if (email) {
+            email.setSubject('Event Registration Fee Due: ' + evTitle + ' (' + regNum + ')');
+        }
+        template.print('<p>Dear ' + esc(stuName) + ',</p>');
+        template.print('<p>Your registration <strong>' + esc(regNum) + '</strong> for <strong>' + esc(eventLabel) + '</strong> is pending entry fee payment.</p>');
+        template.print('<ul>');
+        template.print('<li><strong>Fee Record:</strong> ' + esc(feeNum) + '</li>');
+        template.print('<li><strong>Amount Due:</strong> ' + esc(feeAmt) + '</li>');
+        template.print('<li><strong>Due Date:</strong> ' + esc(feeDue) + '</li>');
+        template.print('<li><strong>Venue:</strong> ' + esc(evVenue) + '</li>');
+        template.print('<li><strong>Schedule:</strong> ' + esc(evStart) + ' to ' + esc(evEnd) + '</li>');
+        template.print('</ul>');
+        template.print('<p>Please complete payment in the Student Portal to confirm your registration and unlock your Event QR Pass.</p>');
+        return;
+    }
+
+    if (evName === 'x_1790229_edusph_0.event.reminder') {
+        var leadLabel = (event && event.getValue('parm2')) ? String(event.getValue('parm2')) : 'Upcoming';
+        if (email) {
+            email.setSubject('Reminder (' + leadLabel + '): ' + evTitle + ' on ' + evStart);
+        }
+        template.print('<p>Dear ' + esc(stuName) + ',</p>');
+        template.print('<p>Reminder: Your registered event <strong>' + esc(eventLabel) + '</strong> is coming up soon (' + esc(leadLabel) + ').</p>');
+        template.print('<ul>');
+        template.print('<li><strong>Registration:</strong> ' + esc(regNum) + '</li>');
+        template.print('<li><strong>Venue:</strong> ' + esc(evVenue) + '</li>');
+        template.print('<li><strong>Schedule:</strong> ' + esc(evStart) + ' to ' + esc(evEnd) + '</li>');
+        template.print('<li><strong>QR Pass Token:</strong> <code>' + esc(qrCode) + '</code></li>');
+        template.print('</ul>');
+        if (qrCode) {
+            template.print(buildQrPassHtml(qrCode));
+        }
+        template.print('<p>Please keep your QR Pass ready at the event gate for attendance check-in.</p>');
+        return;
+    }
+
+    // Default: x_1790229_edusph_0.event.reg_confirm
+    if (email) {
+        email.setSubject('Event Registration Confirmed: ' + evTitle + ' (' + regNum + ')');
+    }
+    template.print('<p>Dear ' + esc(stuName) + ',</p>');
+    template.print('<p>Your registration <strong>' + esc(regNum) + '</strong> for <strong>' + esc(eventLabel) + '</strong> is <strong>Confirmed</strong>.</p>');
+    template.print('<ul>');
+    template.print('<li><strong>Venue:</strong> ' + esc(evVenue) + '</li>');
+    template.print('<li><strong>Schedule:</strong> ' + esc(evStart) + ' to ' + esc(evEnd) + '</li>');
+    template.print('<li><strong>QR Pass Token:</strong> <code>' + esc(qrCode) + '</code></li>');
+    template.print('</ul>');
+    if (qrCode) {
+        template.print(buildQrPassHtml(qrCode));
+    }
+    template.print('<p>Your scannable QR Pass (<code>event_qr.png</code>) is attached to this email and also available anytime on the <strong>Campus Events &amp; QR Passes</strong> page in the Student Portal.</p>');
+})(current, template, email, email_action, event);]]></script>
+        <sys_class_name>sys_script_email</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-18 08:39:43</sys_created_on>
+        <sys_id>e7bb5da0c351df10d70532f1b401318d</sys_id>
+        <sys_mod_count>2</sys_mod_count>
+        <sys_name>event_registration_email_body</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_email_e7bb5da0c351df10d70532f1b401318d</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-18 09:39:44</sys_updated_on>
+    </sys_script_email>
+</record_update>

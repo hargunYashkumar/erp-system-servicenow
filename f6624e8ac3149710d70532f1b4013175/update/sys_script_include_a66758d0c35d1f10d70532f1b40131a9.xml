@@ -1,0 +1,352 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_include">
+    <sys_script_include action="INSERT_OR_UPDATE">
+        <access>package_private</access>
+        <active>true</active>
+        <api_name>x_1790229_edusph_0.EventLifecycleService</api_name>
+        <caller_access/>
+        <client_callable>false</client_callable>
+        <description>SI-EVT-002: Events module lifecycle service (venue clash guard, QR token &amp; PNG attachment, waitlist promotion, and paid registration fee sync).</description>
+        <mobile_callable>false</mobile_callable>
+        <name>EventLifecycleService</name>
+        <sandbox_callable>false</sandbox_callable>
+        <script><![CDATA[var EventLifecycleService = Class.create();
+EventLifecycleService.prototype = {
+    initialize: function() {},
+
+    /**
+     * Parse a date/time string into GlideDateTime; return null if blank/invalid.
+     */
+    _parseGdt: function(val) {
+        if (!val) return null;
+        var gdt = new GlideDateTime();
+        gdt.setValue(String(val));
+        return gdt.isValid() ? gdt : null;
+    },
+
+    /**
+     * Parse a currency/numeric field string safely to float.
+     */
+    _parseAmount: function(val) {
+        if (val === null || val === undefined || val === '') return 0;
+        var num = parseFloat(String(val).replace(/[^0-9.-]/g, ''));
+        return isNaN(num) ? 0 : num;
+    },
+
+    /**
+     * Resolve GlideRecord from either a GlideRecord or a sys_id string.
+     */
+    _resolveRecord: function(tableName, recordOrId) {
+        if (!recordOrId) return null;
+        if (typeof recordOrId === 'object' && typeof recordOrId.getUniqueValue === 'function') {
+            return recordOrId;
+        }
+        var gr = new GlideRecord(tableName);
+        return gr.get(String(recordOrId)) ? gr : null;
+    },
+
+    /**
+     * Check whether two [start, end] GlideDateTime intervals overlap.
+     */
+    _intervalsOverlap: function(startA, endA, startB, endB) {
+        var sA = this._parseGdt(startA);
+        var eA = this._parseGdt(endA);
+        var sB = this._parseGdt(startB);
+        var eB = this._parseGdt(endB);
+        if (!sA || !eA || !sB || !eB) return false;
+        return (sA.getNumericValue() < eB.getNumericValue()) &&
+               (eA.getNumericValue() > sB.getNumericValue());
+    },
+
+    /**
+     * Prevent double-booking a Room across Approved, Published, or Ongoing Events.
+     */
+    checkVenueClash: function(venueId, startDt, endDt, excludeEventId) {
+        if (!venueId || !startDt || !endDt) {
+            return { ok: true, conflictEvent: '', conflictNumber: '', conflictTitle: '', message: '' };
+        }
+
+        var evGR = new GlideRecord('x_1790229_edusph_0_event');
+        evGR.addQuery('venue', String(venueId));
+        evGR.addQuery('status', 'IN', 'Approved,Published,Ongoing');
+        if (excludeEventId) {
+            evGR.addQuery('sys_id', '!=', String(excludeEventId));
+        }
+        evGR.query();
+
+        while (evGR.next()) {
+            var otherStart = evGR.getValue('start');
+            var otherEnd = evGR.getValue('end');
+            if (this._intervalsOverlap(startDt, endDt, otherStart, otherEnd)) {
+                var num = evGR.getValue('number') || evGR.getUniqueValue();
+                var title = evGR.getValue('title') || '';
+                return {
+                    ok: false,
+                    conflictEvent: evGR.getUniqueValue(),
+                    conflictNumber: num,
+                    conflictTitle: title,
+                    message: 'Venue clash detected with ' + num + (title ? (' (' + title + ')') : '') +
+                        ' from ' + evGR.getDisplayValue('start') + ' to ' + evGR.getDisplayValue('end') + '.'
+                };
+            }
+        }
+
+        return { ok: true, conflictEvent: '', conflictNumber: '', conflictTitle: '', message: '' };
+    },
+
+    /**
+     * Generate a unique QR token: <prefix>|<evt8>|<rollNo>|<rand6>.
+     */
+    generateQrToken: function(eventGr, studentGr) {
+        var evObj = this._resolveRecord('x_1790229_edusph_0_event', eventGr);
+        var stuObj = this._resolveRecord('x_1790229_edusph_0_student', studentGr);
+
+        var prefix = (gs.getProperty('x_1790229_edusph_0.event.qr.prefix', 'EDUEVT') || 'EDUEVT').trim();
+        var evtId = evObj ? evObj.getUniqueValue() : String(eventGr || '00000000');
+        var evt8 = evtId.substring(0, 8);
+
+        var rollNo = (stuObj && stuObj.getValue('roll_no')) ? String(stuObj.getValue('roll_no')).trim() : '';
+        if (!rollNo) {
+            var stuId = stuObj ? stuObj.getUniqueValue() : String(studentGr || 'STUDENT');
+            rollNo = stuId.substring(0, 8);
+        }
+
+        for (var attempt = 0; attempt < 5; attempt++) {
+            var rand6 = gs.generateGUID().replace(/-/g, '').substring(0, 6).toUpperCase();
+            var token = prefix + '|' + evt8 + '|' + rollNo + '|' + rand6;
+
+            var dupGR = new GlideRecord('x_1790229_edusph_0_event_registration');
+            dupGR.addQuery('qr_code', token);
+            dupGR.setLimit(1);
+            dupGR.query();
+            if (!dupGR.hasNext()) {
+                return token;
+            }
+        }
+
+        return prefix + '|' + evt8 + '|' + rollNo + '|' + String(new GlideDateTime().getNumericValue()).slice(-6);
+    },
+
+    /**
+     * Fetch a 300x300 scannable PNG from QR Server API and attach as event_qr.png (non-blocking on failure).
+     */
+    attachQrImage: function(regGr) {
+        var regObj = this._resolveRecord('x_1790229_edusph_0_event_registration', regGr);
+        if (!regObj) {
+            return { attached: false, statusCode: 0, message: 'Event Registration record not found.' };
+        }
+
+        var regId = regObj.getUniqueValue();
+        var qrCode = regObj.getValue('qr_code');
+        if (!qrCode) {
+            return { attached: false, statusCode: 0, message: 'QR token is empty on Event Registration.' };
+        }
+
+        // Skip if event_qr.png is already attached
+        var attGR = new GlideRecord('sys_attachment');
+        attGR.addQuery('table_name', 'x_1790229_edusph_0_event_registration');
+        attGR.addQuery('table_sys_id', regId);
+        attGR.addQuery('file_name', 'event_qr.png');
+        attGR.setLimit(1);
+        attGR.query();
+        if (attGR.hasNext()) {
+            return { attached: true, statusCode: 200, message: 'QR image already attached.' };
+        }
+
+        var apiUrl = (gs.getProperty('x_1790229_edusph_0.event.qr.api_url', 'https://api.qrserver.com/v1/create-qr-code/') ||
+            'https://api.qrserver.com/v1/create-qr-code/').trim();
+        var sep = (apiUrl.indexOf('?') === -1) ? '?' : '&';
+        var endpoint = apiUrl + sep + 'size=300x300&format=png&data=' + encodeURIComponent(qrCode);
+
+        try {
+            var rm = new sn_ws.RESTMessageV2();
+            rm.setEndpoint(endpoint);
+            rm.setHttpMethod('GET');
+            rm.setHttpTimeout(5000);
+            rm.saveResponseBodyAsAttachment('x_1790229_edusph_0_event_registration', regId, 'event_qr.png');
+
+            var resp = rm.execute();
+            var statusCode = resp ? resp.getStatusCode() : 0;
+            if (statusCode >= 200 && statusCode < 300) {
+                gs.info('[EduSphere][SI-EVT-002] Attached event_qr.png to ' + (regObj.getValue('number') || regId));
+                return { attached: true, statusCode: statusCode, message: 'QR PNG attached successfully.' };
+            }
+
+            gs.warn('[EduSphere][SI-EVT-002] QR API returned HTTP ' + statusCode + ' for ' + regId);
+            return { attached: false, statusCode: statusCode, message: 'QR API returned HTTP ' + statusCode };
+        } catch (ex) {
+            gs.warn('[EduSphere][SI-EVT-002] Non-blocking QR attachment failure for ' + regId + ': ' + ex.message);
+            return { attached: false, statusCode: 0, message: String(ex.message || ex) };
+        }
+    },
+
+    /**
+     * Count confirmed registrations (registered + attended) for capacity checks.
+     */
+    getConfirmedCount: function(eventId) {
+        if (!eventId) return 0;
+        var ga = new GlideAggregate('x_1790229_edusph_0_event_registration');
+        ga.addQuery('event', String(eventId));
+        ga.addQuery('status', 'IN', 'registered,attended');
+        ga.addAggregate('COUNT');
+        ga.query();
+        return ga.next() ? (parseInt(ga.getAggregate('COUNT'), 10) || 0) : 0;
+    },
+
+    /**
+     * Promote the oldest waitlisted registration if capacity allows.
+     */
+    promoteNextWaitlisted: function(eventId) {
+        var evGR = this._resolveRecord('x_1790229_edusph_0_event', eventId);
+        if (!evGR) {
+            return { promoted: false, regId: '', newStatus: '', message: 'Event not found.' };
+        }
+
+        var capacity = parseInt(evGR.getValue('capacity') || '0', 10) || 0;
+        if (capacity > 0 && this.getConfirmedCount(evGR.getUniqueValue()) >= capacity) {
+            return { promoted: false, regId: '', newStatus: '', message: 'Event capacity already full.' };
+        }
+
+        var waitGR = new GlideRecord('x_1790229_edusph_0_event_registration');
+        waitGR.addQuery('event', evGR.getUniqueValue());
+        waitGR.addQuery('status', 'waitlisted');
+        waitGR.orderBy('sys_created_on');
+        waitGR.setLimit(1);
+        waitGR.query();
+
+        if (!waitGR.next()) {
+            return { promoted: false, regId: '', newStatus: '', message: 'No waitlisted registrations.' };
+        }
+
+        var entryFee = this._parseAmount(evGR.getValue('entry_fee'));
+        var feePaid = false;
+        var existingFeeId = waitGR.getValue('fee');
+        if (existingFeeId) {
+            var feeGR = new GlideRecord('x_1790229_edusph_0_student_fee');
+            if (feeGR.get(existingFeeId) && feeGR.getValue('status') === 'Paid') {
+                feePaid = true;
+            }
+        }
+
+        var targetStatus = 'registered';
+        if (entryFee > 0 && !feePaid) {
+            if (!existingFeeId) {
+                var newFeeId = this.createRegistrationFee(waitGR);
+                if (newFeeId) {
+                    waitGR.setValue('fee', newFeeId);
+                }
+            }
+            targetStatus = 'pending_payment';
+        }
+
+        waitGR.setValue('status', targetStatus);
+        if (waitGR.update()) {
+            return {
+                promoted: true,
+                regId: waitGR.getUniqueValue(),
+                newStatus: targetStatus,
+                message: 'Waitlisted registration promoted to ' + targetStatus + '.'
+            };
+        }
+
+        return { promoted: false, regId: waitGR.getUniqueValue(), newStatus: '', message: 'Failed to update waitlisted registration.' };
+    },
+
+    /**
+     * Create an Unpaid StudentFee record for a paid Event Registration.
+     */
+    createRegistrationFee: function(regGr) {
+        var regObj = this._resolveRecord('x_1790229_edusph_0_event_registration', regGr);
+        if (!regObj) return '';
+
+        var existingFeeId = regObj.getValue('fee');
+        if (existingFeeId) return existingFeeId;
+
+        var evObj = regObj.event.getRefRecord();
+        if (!evObj || !evObj.isValidRecord()) return '';
+
+        var amount = this._parseAmount(evObj.getValue('entry_fee'));
+        if (amount <= 0) return '';
+
+        var dueDays = parseInt(gs.getProperty('x_1790229_edusph_0.event.reg.fee_due_days', '7'), 10);
+        if (isNaN(dueDays) || dueDays < 0) dueDays = 7;
+
+        var todayDate = new GlideDate();
+        var todayStr = todayDate.getValue();
+        var dueDateStr = todayStr;
+
+        var evStart = evObj.getValue('start');
+        if (evStart) {
+            var startGdt = this._parseGdt(evStart);
+            if (startGdt) {
+                startGdt.addDaysUTC(-dueDays);
+                var candidateDate = startGdt.getDate().getValue();
+                dueDateStr = (candidateDate && candidateDate > todayStr) ? candidateDate : todayStr;
+            }
+        }
+
+        var feeGR = new GlideRecord('x_1790229_edusph_0_student_fee');
+        feeGR.initialize();
+        feeGR.setValue('student', regObj.getValue('student'));
+        feeGR.setValue('amount', amount);
+        feeGR.setValue('due_date', dueDateStr);
+        feeGR.setValue('status', 'Unpaid');
+        return feeGR.insert() || '';
+    },
+
+    /**
+     * Complete pending_payment Event Registrations once the linked StudentFee is Paid.
+     */
+    completePaidRegistration: function(feeGr) {
+        var feeObj = this._resolveRecord('x_1790229_edusph_0_student_fee', feeGr);
+        if (!feeObj) return 0;
+
+        var feeId = feeObj.getUniqueValue();
+        if (feeObj.getValue('status') !== 'Paid') return 0;
+
+        // Locate latest Successful payment transaction for audit linkage
+        var payId = '';
+        var payGR = new GlideRecord('x_1790229_edusph_0_payment_transaction');
+        payGR.addQuery('fee', feeId);
+        payGR.addQuery('status', 'Successful');
+        payGR.orderByDesc('sys_created_on');
+        payGR.setLimit(1);
+        payGR.query();
+        if (payGR.next()) {
+            payId = payGR.getUniqueValue();
+        }
+
+        var updatedCount = 0;
+        var regGR = new GlideRecord('x_1790229_edusph_0_event_registration');
+        regGR.addQuery('fee', feeId);
+        regGR.addQuery('status', 'pending_payment');
+        regGR.query();
+
+        while (regGR.next()) {
+            if (payId) {
+                regGR.setValue('payment_transaction', payId);
+            }
+            regGR.setValue('status', 'registered');
+            if (regGR.update()) {
+                updatedCount++;
+            }
+        }
+
+        return updatedCount;
+    },
+
+    type: 'EventLifecycleService'
+};]]></script>
+        <sys_class_name>sys_script_include</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-17 09:02:43</sys_created_on>
+        <sys_id>a66758d0c35d1f10d70532f1b40131a9</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>EventLifecycleService</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_include_a66758d0c35d1f10d70532f1b40131a9</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-17 09:02:43</sys_updated_on>
+    </sys_script_include>
+</record_update>

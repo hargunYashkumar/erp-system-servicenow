@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update table="sys_script_email">
+    <sys_script_email action="INSERT_OR_UPDATE">
+        <name>event_budget_email_body</name>
+        <new_lines_to_html>false</new_lines_to_html>
+        <script><![CDATA[(function runMailScript(/* GlideRecord */ current, /* TemplatePrinter */ template,
+/* Optional EmailOutbound */ email, /* Optional GlideRecord */ email_action,
+/* Optional GlideRecord */ event) {
+    if (!current || !current.isValidRecord()) {
+        return;
+    }
+
+    var esc = function(v) {
+        return GlideStringUtil.escapeHTML((v !== null && v !== undefined) ? String(v) : '');
+    };
+
+    var num = String(current.getValue('number') || '');
+    var stautsVal = String(current.getDisplayValue('stauts') || current.getValue('stauts') || '');
+    var reqAmt = String(current.getDisplayValue('requested_amount') || current.getValue('requested_amount') || '');
+    var appAmt = String(current.getDisplayValue('approved_amount') || current.getValue('approved_amount') || '');
+    var approverName = String(current.getDisplayValue('approver') || 'N/A');
+    var decisionOn = String(current.getDisplayValue('decision_on') || 'N/A');
+
+    // Dot-walk current.event directly in script so "event" never collides with sysevent
+    var evGR = current.event.getRefRecord();
+    var evTitle = (evGR && evGR.isValidRecord()) ? String(evGR.getValue('title') || '') : '';
+    var evNum = (evGR && evGR.isValidRecord()) ? String(evGR.getValue('number') || '') : '';
+    var eventLabel = evTitle + (evNum ? (' (' + evNum + ')') : '');
+
+    if (email) {
+        email.setSubject('Event Budget ' + stautsVal + ': ' + evTitle + ' (' + num + ')');
+    }
+
+    template.print('<p>Dear Event Coordinator / Requester,</p>');
+    template.print('<p>A decision has been recorded for Event Budget <strong>' + esc(num) + '</strong> (' + esc(eventLabel) + ').</p>');
+    template.print('<ul>');
+    template.print('<li><strong>Decision Status:</strong> ' + esc(stautsVal) + '</li>');
+    template.print('<li><strong>Requested Amount:</strong> ' + esc(reqAmt) + '</li>');
+    template.print('<li><strong>Approved Amount:</strong> ' + esc(appAmt) + '</li>');
+    template.print('<li><strong>Approver:</strong> ' + esc(approverName) + '</li>');
+    template.print('<li><strong>Decision On:</strong> ' + esc(decisionOn) + '</li>');
+    template.print('</ul>');
+    template.print('<p>Please log in to EduSphere ERP to review the Event Budget details.</p>');
+})(current, template, email, email_action, event);]]></script>
+        <sys_class_name>sys_script_email</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-18 08:39:44</sys_created_on>
+        <sys_id>7fbb5da0c351df10d70532f1b4013197</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>event_budget_email_body</sys_name>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_email_7fbb5da0c351df10d70532f1b4013197</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-18 08:39:44</sys_updated_on>
+    </sys_script_email>
+</record_update>

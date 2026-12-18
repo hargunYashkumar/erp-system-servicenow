@@ -1,0 +1,177 @@
+<?xml version="1.0" encoding="UTF-8"?><record_update sys_domain="global" table="sys_script">
+    <sys_script action="INSERT_OR_UPDATE">
+        <abort_action>false</abort_action>
+        <access>package_private</access>
+        <action_delete>false</action_delete>
+        <action_insert>true</action_insert>
+        <action_query>false</action_query>
+        <action_update>true</action_update>
+        <active>true</active>
+        <add_message>false</add_message>
+        <advanced>true</advanced>
+        <change_fields>false</change_fields>
+        <client_callable>false</client_callable>
+        <collection>x_1790229_edusph_0_event_registration</collection>
+        <condition/>
+        <description>BR-EVT-003: Prevent duplicate active (student, event) registration, auto-generate QR token, enforce capacity/waitlist, and guard paid confirmation.</description>
+        <execute_function>false</execute_function>
+        <filter_condition/>
+        <is_rest>false</is_rest>
+        <message/>
+        <name>EventReg: Capacity, Duplicate &amp; QR Guard</name>
+        <order>100</order>
+        <priority>100</priority>
+        <rest_method/>
+        <rest_method_text/>
+        <rest_service/>
+        <rest_service_text/>
+        <rest_variables/>
+        <role_conditions/>
+        <script><![CDATA[(function executeRule(current, previous /*null when async*/) {
+    var stuId = current.getValue('student');
+    var evtId = current.getValue('event');
+    if (!stuId || !evtId) {
+        return;
+    }
+
+    var stuGR = new GlideRecord('x_1790229_edusph_0_student');
+    var evGR = new GlideRecord('x_1790229_edusph_0_event');
+    if (!stuGR.get(stuId) || !evGR.get(evtId)) {
+        gs.addErrorMessage('Valid Student and Event records are required.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    // 1. College alignment & Event lifecycle guard on insert
+    if (stuGR.getValue('college') !== evGR.getValue('college')) {
+        gs.addErrorMessage('Student college does not match Event college.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    var evStatus = evGR.getValue('status') || '';
+    if (current.isNewRecord() && (evStatus === 'Cancelled' || evStatus === 'Completed' || evStatus === 'Rejected')) {
+        gs.addErrorMessage('Cannot register for an Event in "' + evStatus + '" status.');
+        current.setAbortAction(true);
+        return;
+    }
+
+    var statusVal = current.getValue('status') || '';
+    var isInactiveStatus = (statusVal === 'cancelled' || statusVal === 'rejected');
+
+    // 2. Duplicate active registration check for (student, event)
+    if (!isInactiveStatus) {
+        var dupGR = new GlideRecord('x_1790229_edusph_0_event_registration');
+        dupGR.addQuery('student', stuId);
+        dupGR.addQuery('event', evtId);
+        dupGR.addQuery('status', 'NOT IN', 'cancelled,rejected');
+        if (!current.isNewRecord()) {
+            dupGR.addQuery('sys_id', '!=', current.getUniqueValue());
+        }
+        dupGR.setLimit(1);
+        dupGR.query();
+        if (dupGR.next()) {
+            gs.addErrorMessage('Student already has an active registration (' + (dupGR.getValue('number') || dupGR.getUniqueValue()) + ') for this Event.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    var svc = new x_1790229_edusph_0.EventLifecycleService();
+
+    // 3. Auto-generate QR token if empty; prevent manual duplicate QR tokens
+    var qrCode = (current.getValue('qr_code') || '').trim();
+    if (!qrCode) {
+        qrCode = svc.generateQrToken(evGR, stuGR);
+        current.setValue('qr_code', qrCode);
+    } else if (current.isNewRecord() || current.qr_code.changes()) {
+        var qrDup = new GlideRecord('x_1790229_edusph_0_event_registration');
+        qrDup.addQuery('qr_code', qrCode);
+        if (!current.isNewRecord()) {
+            qrDup.addQuery('sys_id', '!=', current.getUniqueValue());
+        }
+        qrDup.setLimit(1);
+        qrDup.query();
+        if (qrDup.hasNext()) {
+            gs.addErrorMessage('QR Code token "' + qrCode + '" is already assigned to another Event Registration.');
+            current.setAbortAction(true);
+            return;
+        }
+    }
+
+    if (isInactiveStatus) {
+        return;
+    }
+
+    // 4. Fee & Capacity evaluation
+    var entryFee = parseFloat(String(evGR.getValue('entry_fee') || '0').replace(/[^0-9.-]/g, '')) || 0;
+    var capacity = parseInt(evGR.getValue('capacity') || '0', 10) || 0;
+    var allowWaitlist = (gs.getProperty('x_1790229_edusph_0.event.reg.allow_waitlist', 'true') === 'true');
+
+    var feePaid = false;
+    var feeId = current.getValue('fee');
+    if (feeId) {
+        var feeGR = new GlideRecord('x_1790229_edusph_0_student_fee');
+        if (feeGR.get(feeId) && feeGR.getValue('status') === 'Paid') {
+            feePaid = true;
+        }
+    }
+
+    if (current.isNewRecord()) {
+        // On insert, check hard capacity first (waitlist if full), then coerce paid events to pending_payment
+        if (capacity > 0 && statusVal !== 'waitlisted' && svc.getConfirmedCount(evtId) >= capacity) {
+            if (allowWaitlist) {
+                current.setValue('status', 'waitlisted');
+                return;
+            }
+            gs.addErrorMessage('Event capacity (' + capacity + ') has been reached and waitlist is disabled.');
+            current.setAbortAction(true);
+            return;
+        }
+
+        if (statusVal !== 'waitlisted') {
+            if (entryFee > 0 && !feePaid) {
+                current.setValue('status', 'pending_payment');
+            } else if (!statusVal) {
+                current.setValue('status', 'registered');
+            }
+        }
+    } else {
+        // On update: block manual promotion to registered/attended when entry fee is unpaid
+        var movingToConfirmed = (current.status.changes() && (statusVal === 'registered' || statusVal === 'attended'));
+        if (movingToConfirmed) {
+            if (entryFee > 0 && !feePaid) {
+                gs.addErrorMessage('Cannot set status to "' + statusVal + '" until the Event Entry Fee (' + entryFee + ') is Paid.');
+                current.setAbortAction(true);
+                return;
+            }
+            var prevStatus = previous ? previous.getValue('status') : '';
+            var wasConfirmed = (prevStatus === 'registered' || prevStatus === 'attended');
+            if (!wasConfirmed && capacity > 0 && svc.getConfirmedCount(evtId) >= capacity) {
+                gs.addErrorMessage('Cannot confirm registration: Event capacity (' + capacity + ') is full.');
+                current.setAbortAction(true);
+                return;
+            }
+        }
+    }
+})(current, previous);]]></script>
+        <sys_class_name>sys_script</sys_class_name>
+        <sys_created_by>Developer-Vayu</sys_created_by>
+        <sys_created_on>2026-12-17 09:34:11</sys_created_on>
+        <sys_domain>global</sys_domain>
+        <sys_domain_path>/</sys_domain_path>
+        <sys_id>679e5850c39d1f10d70532f1b4013130</sys_id>
+        <sys_mod_count>0</sys_mod_count>
+        <sys_name>EventReg: Capacity, Duplicate &amp; QR Guard</sys_name>
+        <sys_overrides/>
+        <sys_package display_value="EduSphere University ERP System" source="x_1790229_edusph_0">f6624e8ac3149710d70532f1b4013175</sys_package>
+        <sys_policy/>
+        <sys_scope display_value="EduSphere University ERP System">f6624e8ac3149710d70532f1b4013175</sys_scope>
+        <sys_update_name>sys_script_679e5850c39d1f10d70532f1b4013130</sys_update_name>
+        <sys_updated_by>Developer-Vayu</sys_updated_by>
+        <sys_updated_on>2026-12-17 09:34:11</sys_updated_on>
+        <template/>
+        <when>before</when>
+    </sys_script>
+    <sys_translated_text action="delete_multiple" query="documentkey=679e5850c39d1f10d70532f1b4013130"/>
+</record_update>
